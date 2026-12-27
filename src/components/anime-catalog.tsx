@@ -1,13 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Search, Plus, LoaderCircle, Star } from "lucide-react";
+import { StatusSheet, type StatusSheetItem } from "@/components/status-sheet";
 import { useToast } from "@/components/toast-provider";
 import { useLocale } from "@/components/locale-provider";
-import { formatLabel, statusLabel } from "@/lib/i18n";
+import { formatLabel, formatRating, statusLabel } from "@/lib/i18n";
 import { isAnimeListStatus, type AnimeListStatusValue } from "@/lib/anime-status";
-import { playUiSound } from "@/lib/ui-sounds";
 
 type Result = {
   anilistId: number;
@@ -19,19 +18,23 @@ type Result = {
   format: string | null;
   seasonYear: number | null;
   averageScore: number | null;
-  episodeCount: number | null;
+  genres?: string[];
 };
 
+/**
+ * Adicionar da versão A (2026-12-27): busca → tocar no resultado →
+ * folha de status/nota → Salvar. Três toques, sem episódio.
+ */
 export function AnimeCatalog() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(false);
-  const [adding, setAdding] = useState<number | null>(null);
   const [profileId, setProfileId] = useState("");
   const [catalogError, setCatalogError] = useState("");
+  const [selected, setSelected] = useState<Result | null>(null);
   const toast = useToast();
   const { locale, t } = useLocale();
-  // Status padrão ao adicionar (configurações do perfil); WATCHLIST até carregar.
+  // Status pré-selecionado na folha (configurações do perfil).
   const [defaultAddStatus, setDefaultAddStatus] = useState<AnimeListStatusValue>("WATCHLIST");
 
   useEffect(() => {
@@ -70,13 +73,11 @@ export function AnimeCatalog() {
     try {
       const response = await fetch(`/api/anime${q ? `?q=${encodeURIComponent(q)}` : ""}`);
       const data = await response.json().catch(() => null);
-      if (seq !== searchSeq.current) return; // resposta velha do debounce
+      if (seq !== searchSeq.current) return;
       if (!response.ok) {
         setResults([]);
         setCatalogError(
-          typeof data?.message === "string"
-            ? data.message
-            : t("catalog.error"),
+          typeof data?.message === "string" ? data.message : t("catalog.error"),
         );
         if (notify) toast.error(t("catalog.errorToast"));
         return;
@@ -92,49 +93,76 @@ export function AnimeCatalog() {
     }
   }
 
-  async function add(item: Result) {
+  async function save(status: AnimeListStatusValue, rating: number | null): Promise<boolean> {
+    if (!selected) return false;
     if (!profileId) {
       toast.error(t("catalog.selectProfile"));
-      return;
+      return false;
     }
-    setAdding(item.anilistId);
     try {
       const response = await fetch("/api/anime", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ anilistId: item.anilistId, profileId, status: defaultAddStatus }),
+        body: JSON.stringify({
+          anilistId: selected.anilistId,
+          profileId,
+          status,
+          ...(rating !== null ? { rating } : {}),
+        }),
       });
       const body = await response.json().catch(() => null);
       if (!response.ok) {
         throw new Error(
-          typeof body?.message === "string"
-            ? body.message
-            : t("catalog.addError"),
+          typeof body?.message === "string" ? body.message : t("catalog.addError"),
         );
       }
-      if (!body?.alreadyInLibrary) {
-        playUiSound(defaultAddStatus === "COMPLETED" ? "complete" : "add");
+      // Já estava na biblioteca: o POST preserva o status antigo, então
+      // aplica a escolha da folha com um PUT no registro existente.
+      if (body?.alreadyInLibrary && typeof body?.anime?.id === "string") {
+        const put = await fetch(`/api/anime/${body.anime.id}/entries`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            profileId,
+            status,
+            ...(rating !== null ? { rating } : {}),
+          }),
+        });
+        if (!put.ok) throw new Error(t("catalog.addError"));
       }
       toast.success(
-        body?.alreadyInLibrary
-          ? t("catalog.alreadyInLibrary", { title: item.title })
-          : t("catalog.addedAs", { title: item.title, status: statusLabel(locale, defaultAddStatus) }),
+        t("sheet.saved", {
+          title: selected.title,
+          status: statusLabel(locale, status),
+        }),
       );
+      return true;
     } catch (error) {
       toast.error(
-        error instanceof Error && error.message
-          ? error.message
-          : t("catalog.addError"),
+        error instanceof Error && error.message ? error.message : t("catalog.addError"),
       );
-    } finally {
-      setAdding(null);
+      return false;
     }
   }
+
+  const sheetItem: StatusSheetItem | null = selected
+    ? {
+        title: selected.title,
+        posterUrl: selected.coverImageUrl,
+        meta: [
+          selected.genres?.[0],
+          selected.seasonYear ? String(selected.seasonYear) : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        status: defaultAddStatus,
+        rating: null,
+      }
+    : null;
 
   return (
     <section className="catalog-page">
       <header className="catalog-head">
-        <p className="profile-kicker">{t("catalog.kicker")}</p>
         <h1>{t("catalog.title")}</h1>
         <p>{t("catalog.lead")}</p>
       </header>
@@ -151,94 +179,80 @@ export function AnimeCatalog() {
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("catalog.searchPlaceholder")}
           aria-label={t("catalog.searchLabel")}
+          autoFocus
         />
         <button type="submit" disabled={loading} style={{ minHeight: 44 }}>
           {loading ? <LoaderCircle className="spin" size={18} aria-hidden /> : t("catalog.search")}
         </button>
       </form>
+
+      {!query.trim() && results.length > 0 && !loading && !catalogError ? (
+        <h2 className="catalog-suggestions-title">{t("dashboard.suggestions")}</h2>
+      ) : null}
+
       {catalogError ? (
         <p className="catalog-state catalog-error empty-state" role="alert">{catalogError}</p>
       ) : loading ? (
         <div>
           <p className="sr-only" role="status">{t("catalog.loading")}</p>
-          <div className="catalog-grid" aria-hidden="true">
-            {Array.from({ length: 8 }, (_, index) => (
-              <div className="catalog-card" key={index}>
-                <div className="skeleton" style={{ aspectRatio: "2 / 3", width: "100%" }} />
-                <div className="catalog-info">
-                  <div className="skeleton" style={{ height: 16, width: "85%" }} />
-                  <div className="skeleton" style={{ height: 12, width: "55%" }} />
-                  <div className="skeleton" style={{ height: 40, width: "100%" }} />
+          <div aria-hidden="true">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div className="catalog-result" key={index}>
+                <div className="skeleton" style={{ width: 52, height: 72, borderRadius: 10 }} />
+                <div style={{ flex: 1, display: "grid", gap: 8 }}>
+                  <div className="skeleton" style={{ height: 16, width: "60%" }} />
+                  <div className="skeleton" style={{ height: 12, width: "40%" }} />
                 </div>
               </div>
             ))}
           </div>
         </div>
       ) : results.length ? (
-        <div className="catalog-grid">
-          {results.map((item) => (
-            <article className="catalog-card" key={item.anilistId}>
-              <Link href={`/anime/anilist/${item.anilistId}`} className="catalog-poster">
-                {item.coverImageUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={item.coverImageUrl}
-                    alt={item.title}
-                    loading="lazy"
-                    style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
-                  />
-                ) : (
-                  <span>{t("common.noCover")}</span>
-                )}
-              </Link>
-              <div className="catalog-info">
-                <Link href={`/anime/anilist/${item.anilistId}`}>
-                  <strong>{item.title}</strong>
-                </Link>
-                <small>
-                  {item.seasonYear ?? "—"} · {item.format ? formatLabel(locale, item.format) : t(item.kind === "MOVIE" ? "common.movie" : "common.series")}
-                </small>
-                {item.averageScore !== null && item.averageScore !== undefined ? (
-                  <small
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: 4,
-                      color: "var(--ink)",
-                      fontSize: 13,
-                      fontWeight: 600,
-                    }}
-                  >
-                    <Star size={14} aria-hidden />
-                    <span className="sr-only">{t("common.rating")} AniList: </span>
-                    {item.averageScore}%
-                  </small>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => void add(item)}
-                  disabled={adding === item.anilistId}
-                  aria-busy={adding === item.anilistId}
-                  aria-label={`${t("catalog.addAs", { status: statusLabel(locale, defaultAddStatus) })}: ${item.title}`}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 6,
-                    minHeight: 44,
-                    width: "100%",
-                  }}
-                >
-                  {adding === item.anilistId ? (
-                    <LoaderCircle className="spin" size={16} aria-hidden />
+        <div className="catalog-results">
+          {results.map((item) => {
+            const meta = [
+              item.genres?.[0],
+              item.seasonYear ? String(item.seasonYear) : null,
+              item.format
+                ? formatLabel(locale, item.format)
+                : t(item.kind === "MOVIE" ? "common.movie" : "common.series"),
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <button
+                key={item.anilistId}
+                type="button"
+                className="catalog-result"
+                aria-label={t("catalog.openSheet", { title: item.title })}
+                onClick={() => setSelected(item)}
+              >
+                <span className="catalog-result-cover" aria-hidden="true">
+                  {item.coverImageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={item.coverImageUrl} alt="" loading="lazy" />
                   ) : (
-                    <Plus size={16} aria-hidden />
+                    item.title.slice(0, 1)
                   )}
-                  {t("catalog.addAs", { status: statusLabel(locale, defaultAddStatus) })}
-                </button>
-              </div>
-            </article>
-          ))}
+                </span>
+                <span className="catalog-result-who">
+                  <b>{item.title}</b>
+                  <small>
+                    {meta}
+                    {item.averageScore !== null && item.averageScore !== undefined ? (
+                      <>
+                        {" · "}
+                        <Star size={12} aria-hidden className="shelf-star" />{" "}
+                        <span className="sr-only">AniList: </span>
+                        {formatRating(locale, item.averageScore / 10)}
+                      </>
+                    ) : null}
+                  </small>
+                </span>
+                <Plus size={26} aria-hidden className="catalog-result-plus" />
+              </button>
+            );
+          })}
         </div>
       ) : (
         <p className="catalog-state empty-state">{t("catalog.noResults")}</p>
@@ -250,6 +264,8 @@ export function AnimeCatalog() {
         <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a>{" "}
         {t("catalog.attributionWhen")}
       </p>
+
+      <StatusSheet item={sheetItem} onClose={() => setSelected(null)} onSave={save} />
     </section>
   );
 }

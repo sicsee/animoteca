@@ -7,7 +7,6 @@ import {
   Play,
   Star,
   Trophy,
-  Tv,
 } from "lucide-react";
 import { resolveAnimePosterUrl } from "@/lib/tmdb-image";
 import { intlLocale, translator, type Locale } from "@/lib/i18n";
@@ -18,12 +17,11 @@ export type HistoryEventKind =
   | "completed"
   | "rating"
   | "favorite"
-  | "top10"
-  | "episodes";
+  | "top10";
 
 export type HistoryEvent = {
   id: string;
-  /** Instante do evento (ISO). Para episódios agrupados, o mais recente do grupo. */
+  /** Instante do evento (ISO). */
   at: string;
   kind: HistoryEventKind;
   heading: string;
@@ -45,7 +43,6 @@ const KIND_ICONS: Record<HistoryEventKind, typeof Play> = {
   rating: Star,
   favorite: Heart,
   top10: Trophy,
-  episodes: Tv,
 };
 
 /** Chave de dia (AAAA-MM-DD) no fuso de São Paulo, para agrupar sem depender do servidor. */

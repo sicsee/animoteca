@@ -13,18 +13,18 @@ export type AnimeListStatusValue =
   | "DROPPED"
   | "COMPLETED";
 
-/** Ordem de exibição dos status (abas/filtros da biblioteca). */
+/** Ordem de exibição dos status (prateleira, chips e abas) — versão A, 2026-12-27. */
 export const ANIME_STATUS_ORDER: readonly AnimeListStatusValue[] = [
-  "WATCHLIST",
   "WATCHING",
+  "WATCHLIST",
+  "COMPLETED",
   "PAUSED",
   "DROPPED",
-  "COMPLETED",
 ];
 
 /** Rótulos em português para a UI. */
 export const ANIME_STATUS_LABELS: Record<AnimeListStatusValue, string> = {
-  WATCHLIST: "Quero assistir",
+  WATCHLIST: "Quero ver",
   WATCHING: "Assistindo",
   PAUSED: "Pausado",
   DROPPED: "Dropado",

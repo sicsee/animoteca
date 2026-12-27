@@ -5,7 +5,6 @@ import { notFound, redirect } from "next/navigation";
 import { CalendarDays, Clapperboard, Star } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { AnimeDetailEditor } from "@/components/anime-detail-editor";
-import { AnimeEpisodeTracker } from "@/components/anime-episode-tracker";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
 import {
@@ -27,7 +26,6 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { computeEpisodeProgress } from "@/lib/episode-progress";
 
 export const dynamic = "force-dynamic";
 
@@ -100,20 +98,6 @@ export default async function AnimeDetailPage({
     include: {
       listEntries: { where: { profile: ownedProfile }, include: { profile: true } },
       ratings: { where: { profile: ownedProfile }, include: { profile: true } },
-      seasons: {
-        orderBy: { seasonNumber: "asc" },
-        include: {
-          episodes: {
-            orderBy: { episodeNumber: "asc" },
-            include: {
-              progress: {
-                where: { profile: ownedProfile },
-                select: { profileId: true },
-              },
-            },
-          },
-        },
-      },
     },
   });
   if (!anime) notFound();
@@ -155,32 +139,6 @@ export default async function AnimeDetailPage({
     };
   });
 
-  // Progresso do perfil ativo pela regra única (episode-progress.ts):
-  // mesmo total/próximo/auto-concluir da biblioteca e da API, sem
-  // especiais (temporada 0), futuros ou além do total do AniList.
-  const progressSummary = computeEpisodeProgress({
-    episodeCount: anime.episodeCount,
-    episodes: anime.seasons.flatMap((season) =>
-      season.episodes.map((episode) => ({
-        id: episode.id,
-        seasonNumber: season.seasonNumber,
-        episodeNumber: episode.episodeNumber,
-        airDate: episode.airDate,
-        watched: activeProfile
-          ? episode.progress.some(
-              (progress) => progress.profileId === activeProfile.id,
-            )
-          : false,
-      })),
-    ),
-  });
-  const watchedByActive = progressSummary.watchedEpisodes;
-  const knownEpisodeTotal = progressSummary.totalEpisodes;
-  const progressPercent =
-    knownEpisodeTotal && knownEpisodeTotal > 0
-      ? Math.min(100, Math.round((watchedByActive / knownEpisodeTotal) * 100))
-      : null;
-
   const backdropUrl = resolveAnimeBackdropUrl(anime);
   const posterUrl = resolveAnimePosterUrl(anime);
   const year = anime.releaseDate?.getFullYear() ?? anime.seasonYear ?? null;
@@ -204,7 +162,6 @@ export default async function AnimeDetailPage({
     : anime.seasonYear
       ? String(anime.seasonYear)
       : null;
-  const nextAiringDate = formatDatePtBr(anime.nextAiringAt, locale);
   const genres = toNameList(anime.genres as unknown);
   const tags = toNameList(anime.tags as unknown).slice(0, 8);
   const studios = toNameList(anime.studios as unknown);
@@ -262,21 +219,6 @@ export default async function AnimeDetailPage({
           [
             t("detail.anilistPopularity"),
             formatNumber(locale, Number(anime.popularity)),
-          ] as [string, string],
-        ]
-      : []),
-    ...(anime.nextAiringEpisodeNumber != null || nextAiringDate
-      ? [
-          [
-            t("detail.nextEpisode"),
-            [
-              anime.nextAiringEpisodeNumber != null
-                ? t("detail.episodeNumber", { number: anime.nextAiringEpisodeNumber })
-                : null,
-              nextAiringDate,
-            ]
-              .filter(Boolean)
-              .join(" · "),
           ] as [string, string],
         ]
       : []),
@@ -368,64 +310,6 @@ export default async function AnimeDetailPage({
               </div>
             )}
           </section>
-
-          {anime.kind === "SERIES" && (
-            <section className="anime-detail-entries">
-              <header>
-                <p className="profile-kicker">{t("detail.yourProgress")}</p>
-                <h2>
-                  {activeProfile
-                    ? t("detail.progressOf", { name: activeProfile.name })
-                    : t("detail.progressActive")}
-                </h2>
-              </header>
-              {activeProfile ? (
-                <>
-                  <p>
-                    {knownEpisodeTotal != null
-                      ? t("detail.episodesWatchedOf", { watched: formatNumber(locale, watchedByActive), total: formatNumber(locale, knownEpisodeTotal) })
-                      : t("detail.episodesWatchedCount", { watched: formatNumber(locale, watchedByActive) })}
-                    {progressPercent != null ? ` (${progressPercent}%)` : ""}
-                    {knownEpisodeTotal == null ? t("detail.unknownTotal") : ""}
-                  </p>
-                  {progressPercent != null && (
-                    <div
-                      role="progressbar"
-                      aria-valuenow={progressPercent}
-                      aria-valuemin={0}
-                      aria-valuemax={100}
-                      aria-label={t("detail.progressLabel", { name: activeProfile.name, title: anime.title })}
-                      style={{
-                        height: 10,
-                        borderRadius: 999,
-                        background: "rgba(127,127,127,0.3)",
-                        overflow: "hidden",
-                        maxWidth: 480,
-                      }}
-                    >
-                      <div
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          background: "var(--brand)",
-                          transform: `scaleX(${progressPercent / 100})`,
-                          transformOrigin: "left",
-                          transition: "transform var(--dur-slow) var(--ease-out)",
-                        }}
-                      />
-                    </div>
-                  )}
-                  <p>
-                    <a href="#seu-registro">{t("detail.changeEntry")}</a>
-                  </p>
-                </>
-              ) : (
-                <p className="anime-entry-empty">
-                  {t("detail.selectProfileProgress")}
-                </p>
-              )}
-            </section>
-          )}
 
           <section className="anime-detail-entries">
             <header>
@@ -654,26 +538,6 @@ export default async function AnimeDetailPage({
             </section>
           )}
 
-          {anime.kind === "SERIES" && (
-            <AnimeEpisodeTracker
-              animeId={anime.id}
-              canSyncTmdb={anime.tmdbId != null}
-              seasons={anime.seasons.map((season) => ({
-                id: season.id,
-                seasonNumber: season.seasonNumber,
-                name: season.name,
-                episodes: season.episodes.map((episode) => ({
-                  id: episode.id,
-                  episodeNumber: episode.episodeNumber,
-                  name: episode.name,
-                  airDate: episode.airDate?.toISOString() ?? null,
-                  watchedProfiles: episode.progress.map(
-                    (progress) => progress.profileId,
-                  ),
-                })),
-              }))}
-            />
-          )}
         </div>
       </div>
     </WorkspaceShell>

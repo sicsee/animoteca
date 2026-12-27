@@ -86,12 +86,15 @@ function parseSettings(data: unknown): Settings | null {
   if (!isLocale(record.locale)) return null;
   if (typeof record.soundsEnabled !== "boolean") return null;
   if (!isAnimeListStatus(record.defaultAddStatus)) return null;
-  if (!isLibrarySortKey(record.defaultLibrarySort)) return null;
   return {
     locale: record.locale,
     soundsEnabled: record.soundsEnabled,
     defaultAddStatus: record.defaultAddStatus,
-    defaultLibrarySort: record.defaultLibrarySort,
+    // Ordenação antiga removida (ex.: "progress", pré-versão A) volta
+    // para o padrão em vez de derrubar a tela de configurações.
+    defaultLibrarySort: isLibrarySortKey(record.defaultLibrarySort)
+      ? record.defaultLibrarySort
+      : "recent",
   };
 }
 

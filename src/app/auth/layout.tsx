@@ -23,7 +23,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           </Link>
 
           <div className="auth-side-copy">
-            <p className="auth-side-kicker">Seu espaço entre episódios</p>
+            <p className="auth-side-kicker">Sua prateleira de animes</p>
             <h2>Histórias que ficam com você.</h2>
             <p>Guarde o que assistiu, o que sentiu e o que quer ver a seguir.</p>
           </div>

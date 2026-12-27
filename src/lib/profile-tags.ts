@@ -63,7 +63,6 @@ export const LIBRARY_SORT_KEYS = [
   "title",
   "rating",
   "year",
-  "progress",
 ] as const;
 
 export type LibrarySortKey = (typeof LIBRARY_SORT_KEYS)[number];

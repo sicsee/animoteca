@@ -10,13 +10,13 @@ import {
   type TmdbMatchCandidate,
 } from "@/lib/anime-matching";
 import { prisma } from "@/lib/db";
-import { getMovieDetails, getTvDetails, getTvSeasonDetails } from "@/lib/tmdb";
-import { computeEpisodeProgress } from "@/lib/episode-progress";
+import { getMovieDetails, getTvDetails } from "@/lib/tmdb";
 
 /**
  * Service de catálogo: AniList é a fonte principal e o TMDB é complemento
- * (sinopse em pt-BR, pôster/backdrop e temporadas/episódios quando há
- * correspondência confiável — ver anime-matching.ts).
+ * (sinopse em pt-BR e pôster/backdrop quando há correspondência
+ * confiável — ver anime-matching.ts). Versão A "só status"
+ * (2026-12-27): adicionar não sincroniza temporadas/episódios.
  *
  * A normalização abaixo lê o AnilistAnime de forma defensiva (aceita tanto
  * os campos achatados do schema quanto objetos aninhados no estilo da API
@@ -463,115 +463,6 @@ async function ensureEntries(
   return results;
 }
 
-/**
- * Sincroniza temporadas/episódios de uma série a partir do TMDB.
- * Reutilizado pela rota de sync e pela adição via AniList/TMDB.
- */
-export async function syncTmdbSeasons(animeId: string, tmdbId: number) {
-  const [details, anime] = await Promise.all([
-    getTvDetails(tmdbId),
-    prisma.anime.findUnique({
-      where: { id: animeId },
-      select: { episodeCount: true },
-    }),
-  ]);
-  let synced = 0;
-  const syncedEpisodes: Array<{
-    id: string;
-    seasonNumber: number;
-    episodeNumber: number;
-    airDate: string | null;
-    watched: boolean;
-  }> = [];
-  for (const seasonInfo of details.seasons ?? []) {
-    const season = await getTvSeasonDetails(tmdbId, seasonInfo.season_number);
-    const savedSeason = await prisma.animeSeason.upsert({
-      where: { animeId_seasonNumber: { animeId, seasonNumber: season.season_number } },
-      create: {
-        animeId,
-        tmdbId: season.id,
-        seasonNumber: season.season_number,
-        name: season.name,
-        episodeCount: season.episodes.length,
-      },
-      update: {
-        tmdbId: season.id,
-        name: season.name,
-        episodeCount: season.episodes.length,
-      },
-    });
-    // Lotes pequenos para não estourar o pool, sem serializar tudo.
-    for (let index = 0; index < season.episodes.length; index += 10) {
-      const batch = season.episodes.slice(index, index + 10);
-      await Promise.all(
-        batch.map((episode) =>
-          prisma.animeEpisode.upsert({
-            where: {
-              seasonId_episodeNumber: {
-                seasonId: savedSeason.id,
-                episodeNumber: episode.episode_number,
-              },
-            },
-            create: {
-              seasonId: savedSeason.id,
-              tmdbId: episode.id,
-              episodeNumber: episode.episode_number,
-              name: episode.name || `Episódio ${episode.episode_number}`,
-              airDate: episode.air_date ? new Date(episode.air_date) : null,
-            },
-            update: {
-              tmdbId: episode.id,
-              name: episode.name || `Episódio ${episode.episode_number}`,
-              airDate: episode.air_date ? new Date(episode.air_date) : null,
-            },
-          }),
-        ),
-      );
-      synced += batch.length;
-    }
-    for (const episode of season.episodes) {
-      syncedEpisodes.push({
-        id: String(episode.id),
-        seasonNumber: season.season_number,
-        episodeNumber: episode.episode_number,
-        airDate: episode.air_date ?? null,
-        watched: false,
-      });
-    }
-  }
-  // O retorno conta o fluxo principal (episode-progress.ts), o mesmo
-  // total que a biblioteca/ficha exibem: temporadas >= 1 e episódios
-  // já exibidos, até o total do AniList. Especiais/futuros continuam
-  // sincronizados no banco, mas fora dessa conta (vão nos campos
-  // próprios para quem quiser detalhar).
-  const summary = computeEpisodeProgress({
-    episodeCount: anime?.episodeCount,
-    episodes: syncedEpisodes,
-  });
-  return {
-    seasons: summary.mainSeasonCount,
-    episodes: summary.windowEpisodes.length,
-    specialsEpisodes: summary.specialsEpisodes,
-    futureEpisodes: summary.futureEpisodes,
-    totalSyncedEpisodes: synced,
-  };
-}
-
-async function syncSeasonsBestEffort(anime: {
-  id: string;
-  kind: string;
-  tmdbId: number | null;
-}): Promise<number | null> {
-  if (anime.kind !== "SERIES" || !anime.tmdbId) return null;
-  try {
-    const result = await syncTmdbSeasons(anime.id, anime.tmdbId);
-    return result.episodes;
-  } catch {
-    // Episódios são complemento: falha de sync não desfaz a adição.
-    return null;
-  }
-}
-
 export async function addAnimeByAnilistId(input: {
   anilistId: number;
   profileIds?: string[];
@@ -663,8 +554,7 @@ export async function addAnimeByAnilistId(input: {
     };
   });
 
-  const episodesSynced = await syncSeasonsBestEffort(result.anime);
-  return { ...result, episodesSynced };
+  return result;
 }
 
 /** Fluxo legado: adicionar direto pelo TMDB (prévia antiga). */
@@ -720,6 +610,5 @@ export async function addAnimeByTmdb(input: {
     };
   });
 
-  const episodesSynced = await syncSeasonsBestEffort(result.anime);
-  return { ...result, episodesSynced };
+  return result;
 }

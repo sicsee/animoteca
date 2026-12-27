@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · Anime Plays",
   },
   description:
-    "Registre animes e episódios assistidos, avaliações e títulos que quer ver.",
+    "Sua prateleira de animes: assistindo, quero ver, concluído — com status e nota.",
   manifest: "/manifest.webmanifest",
   applicationName: "Anime Plays",
   appleWebApp: {
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
       title: "Anime Plays — Diário de animes",
     description:
-      "Registre episódios, avaliações e títulos para assistir.",
+      "Assistindo, quero ver, concluído: status e nota, só isso.",
     type: "website",
     locale: "pt_BR",
     siteName: "Anime Plays",

@@ -23,7 +23,7 @@ import { isLibrarySortKey, isProfileLocale } from "@/lib/profile-tags";
  *
  * Validações: locale "pt"|"en"; defaultAddStatus é um AnimeListStatus;
  * defaultLibrarySort é uma ordenação real da biblioteca
- * ("recent"|"added"|"title"|"rating"|"year"|"progress").
+ * ("recent"|"added"|"title"|"rating"|"year").
  */
 
 const SETTINGS_SELECT = {

@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Anime Plays",
     short_name: "Anime Plays",
-    description: "Registre animes, episódios, avaliações e títulos para assistir.",
+    description: "Sua prateleira de animes: status e nota, só isso.",
     start_url: "/",
     display: "standalone",
     background_color: "#0e1120",

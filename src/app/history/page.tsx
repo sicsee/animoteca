@@ -19,7 +19,6 @@ export const dynamic = "force-dynamic";
  * - AnimeRating.updatedAt (nota, review e favorito; não há createdAt,
  *   então o evento é "avaliação atualizada", não "criada")
  * - AnimeTop10Item.createdAt (+ rank atual)
- * - EpisodeProgress.watchedAt, agrupado por dia + perfil + anime
  *
  * Tetos por consulta para não carregar a conta inteira; quando um teto é
  * atingido, a UI avisa que eventos mais antigos podem ter ficado de fora.
@@ -27,7 +26,6 @@ export const dynamic = "force-dynamic";
 const ENTRY_LIMIT = 200;
 const RATING_LIMIT = 200;
 const TOP10_LIMIT = 100;
-const EPISODE_LIMIT = 600;
 /** Início/conclusão no mesmo instante da criação viram um evento só. */
 const SAME_MOMENT_MS = 2 * 60 * 1000;
 
@@ -67,39 +65,6 @@ function snippet(text: string, max = 160) {
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
 
-/** "T1 E3–E5, E7 · T2 E1" a partir de temporada -> episódios assistidos no dia. */
-function episodeRanges(bySeason: Map<number, number[]>) {
-  const parts: string[] = [];
-  for (const season of [...bySeason.keys()].sort((a, b) => a - b)) {
-    const numbers = [...new Set(bySeason.get(season))].sort((a, b) => a - b);
-    const ranges: string[] = [];
-    let start = numbers[0];
-    let previous = numbers[0];
-    for (const number of numbers.slice(1)) {
-      if (number === previous + 1) {
-        previous = number;
-      } else {
-        ranges.push(start === previous ? `E${start}` : `E${start}–E${previous}`);
-        start = previous = number;
-      }
-    }
-    ranges.push(start === previous ? `E${start}` : `E${start}–E${previous}`);
-    parts.push(`T${season} ${ranges.join(", ")}`);
-  }
-  return parts.join(" · ");
-}
-
-function dayKeySaoPaulo(date: Date) {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Sao_Paulo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")}`;
-}
-
 export default async function HistoryPage({
   searchParams,
 }: {
@@ -132,7 +97,7 @@ export default async function HistoryPage({
   let truncated = false;
 
   if (profileIds.length) {
-    const [entries, ratings, top10, progress] = await Promise.all([
+    const [entries, ratings, top10] = await Promise.all([
       prisma.animeListEntry.findMany({
         where: { profileId: { in: profileIds } },
         orderBy: { createdAt: "desc" },
@@ -173,33 +138,12 @@ export default async function HistoryPage({
           anime: { select: animeSelect },
         },
       }),
-      prisma.episodeProgress.findMany({
-        where: { profileId: { in: profileIds } },
-        orderBy: { watchedAt: "desc" },
-        take: EPISODE_LIMIT + 1,
-        select: {
-          profileId: true,
-          watchedAt: true,
-          episode: {
-            select: {
-              episodeNumber: true,
-              season: {
-                select: {
-                  seasonNumber: true,
-                  anime: { select: animeSelect },
-                },
-              },
-            },
-          },
-        },
-      }),
     ]);
 
     truncated =
       entries.length > ENTRY_LIMIT ||
       ratings.length > RATING_LIMIT ||
-      top10.length > TOP10_LIMIT ||
-      progress.length > EPISODE_LIMIT;
+      top10.length > TOP10_LIMIT;
 
     for (const entry of entries.slice(0, ENTRY_LIMIT)) {
       const profile = profileById.get(entry.profileId);
@@ -280,46 +224,6 @@ export default async function HistoryPage({
         kind: "top10",
         heading: t("history.top10"),
         detail: t("history.currentPosition", { rank: item.rank }),
-      });
-    }
-
-    // Episódios agrupados por dia (São Paulo) + perfil + anime.
-    type EpisodeGroup = {
-      anime: AnimeRef;
-      profile: { name: string; color: string };
-      latestAt: Date;
-      count: number;
-      bySeason: Map<number, number[]>;
-    };
-    const episodeGroups = new Map<string, EpisodeGroup>();
-    for (const row of progress.slice(0, EPISODE_LIMIT)) {
-      const profile = profileById.get(row.profileId);
-      if (!profile) continue;
-      const anime = row.episode.season.anime;
-      const key = `${dayKeySaoPaulo(row.watchedAt)}:${row.profileId}:${anime.id}`;
-      let group = episodeGroups.get(key);
-      if (!group) {
-        group = { anime, profile, latestAt: row.watchedAt, count: 0, bySeason: new Map() };
-        episodeGroups.set(key, group);
-      }
-      group.count += 1;
-      if (row.watchedAt > group.latestAt) group.latestAt = row.watchedAt;
-      const seasonNumber = row.episode.season.seasonNumber;
-      const list = group.bySeason.get(seasonNumber) ?? [];
-      list.push(row.episode.episodeNumber);
-      group.bySeason.set(seasonNumber, list);
-    }
-    for (const [key, group] of episodeGroups) {
-      events.push({
-        ...baseEvent(group.anime, group.profile),
-        id: `episodes-${key}`,
-        at: group.latestAt.toISOString(),
-        kind: "episodes",
-        heading:
-          group.count === 1
-            ? t("history.watchedOneEpisode")
-            : t("history.watchedEpisodes", { count: group.count }),
-        detail: episodeRanges(group.bySeason),
       });
     }
 

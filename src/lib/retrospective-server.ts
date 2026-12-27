@@ -3,29 +3,23 @@ import "server-only";
 import { prisma } from "@/lib/db";
 
 /**
- * Retrospectiva mensal do perfil ativo (Fase 4, frente B), sem
- * compartilhamento: nada de imagem Stories/link/QR — só a página.
+ * Retrospectiva mensal do perfil ativo, sem compartilhamento: só a
+ * página. Versão A "só status" (2026-12-27): nada de episódio,
+ * progresso ou tempo estimado.
  *
  * Fontes (só dados reais já registrados):
  * - Concluídos: AnimeListEntry status COMPLETED com completedAt no mês.
- * - Episódios: EpisodeProgress.watchedAt no mês.
- * - Tempo ESTIMADO: episódios × durationMinutes do anime (24 min
- *   quando ausente) + filmes concluídos × duração (90 min quando
- *   ausente). Série concluída sem registro de episódios no mês não
- *   entra no tempo — a UI rotula como estimativa e explica.
  * - Notas/favoritos: AnimeRating.updatedAt no mês (não há createdAt;
  *   é "avaliação atualizada no mês", como no histórico).
- * - Gêneros: contagem por título distinto (concluídos ∪ animes com
- *   episódios no mês), a partir de Anime.genres.
+ * - Gêneros: contagem por título distinto concluído no mês.
  * - Tags pessoais: AnimeEntryTag das entradas concluídas no mês.
+ * - Dias com atividade: dias de conclusão ou de avaliação no mês.
  *
  * O mês é o mês civil em America/Sao_Paulo (mesmo fuso do histórico),
  * convertido para instantes UTC para consultar o banco.
  */
 
 export const RETROSPECTIVE_TIME_ZONE = "America/Sao_Paulo";
-const DEFAULT_EPISODE_MINUTES = 24;
-const DEFAULT_MOVIE_MINUTES = 90;
 
 export type RetrospectiveAnimeRef = {
   id: string;
@@ -40,13 +34,6 @@ export type MonthlyRetrospective = {
   completed: Array<
     RetrospectiveAnimeRef & { completedAt: string; isMovie: boolean }
   >;
-  episodeCount: number;
-  /** Minutos estimados (episódios + filmes concluídos). */
-  estimatedMinutes: number;
-  episodeMinutes: number;
-  movieMinutes: number;
-  /** Episódios/filmes cuja duração veio do padrão (24/90 min). */
-  durationsAssumed: number;
   ratingsCount: number;
   averageRating: number | null;
   bestRated: (RetrospectiveAnimeRef & { rating: number }) | null;
@@ -58,8 +45,7 @@ export type MonthlyRetrospective = {
     year: number;
     month: number;
     completedCount: number;
-    episodeCount: number;
-    estimatedMinutes: number;
+    ratingsCount: number;
   };
 };
 
@@ -136,17 +122,11 @@ const animeSelect = {
   coverImageUrl: true,
   kind: true,
   format: true,
-  durationMinutes: true,
   genres: true,
 } as const;
 
 type MonthMetrics = {
   completed: MonthlyRetrospective["completed"];
-  episodeCount: number;
-  estimatedMinutes: number;
-  episodeMinutes: number;
-  movieMinutes: number;
-  durationsAssumed: number;
   ratingsCount: number;
   averageRating: number | null;
   bestRated: MonthlyRetrospective["bestRated"];
@@ -164,28 +144,17 @@ async function loadMonthMetrics(
   const { start, end } = monthRange(year, month);
   const inMonth = { gte: start, lt: end };
 
-  const [completedEntries, episodeRows, ratingRows, favoriteRows, entryTags] =
+  const [completedEntries, ratingRows, favoriteRows, entryTags] =
     await Promise.all([
       prisma.animeListEntry.findMany({
         where: { profileId, status: "COMPLETED", completedAt: inMonth },
         orderBy: { completedAt: "asc" },
         select: { completedAt: true, anime: { select: animeSelect } },
       }),
-      prisma.episodeProgress.findMany({
-        where: { profileId, watchedAt: inMonth },
-        select: {
-          watchedAt: true,
-          episode: {
-            select: {
-              season: { select: { anime: { select: animeSelect } } },
-            },
-          },
-        },
-      }),
       prisma.animeRating.findMany({
         where: { profileId, rating: { not: null }, updatedAt: inMonth },
         orderBy: [{ rating: "desc" }, { updatedAt: "desc" }],
-        select: { rating: true, anime: { select: animeSelect } },
+        select: { rating: true, updatedAt: true, anime: { select: animeSelect } },
       }),
       prisma.animeRating.findMany({
         where: { profileId, isFavorite: true, updatedAt: inMonth },
@@ -202,42 +171,19 @@ async function loadMonthMetrics(
       }),
     ]);
 
-  // Tempo estimado: episódios + filmes concluídos (sem duplicar um
-  // filme que também tenha progresso de episódio no mês).
-  let episodeMinutes = 0;
-  let durationsAssumed = 0;
-  const episodeAnimeIds = new Set<string>();
   const genresByAnimeId = new Map<string, string[]>();
   const activeDayKeys = new Set<string>();
 
-  for (const row of episodeRows) {
-    const anime = row.episode.season.anime;
-    episodeAnimeIds.add(anime.id);
-    genresByAnimeId.set(anime.id, anime.genres);
-    activeDayKeys.add(dayKeySaoPaulo(row.watchedAt));
-    if (anime.durationMinutes) {
-      episodeMinutes += anime.durationMinutes;
-    } else {
-      episodeMinutes += DEFAULT_EPISODE_MINUTES;
-      durationsAssumed += 1;
-    }
+  for (const row of ratingRows) {
+    activeDayKeys.add(dayKeySaoPaulo(row.updatedAt));
   }
 
-  let movieMinutes = 0;
   const completed: MonthlyRetrospective["completed"] = [];
   for (const entry of completedEntries) {
     const anime = entry.anime;
     const isMovie = anime.kind === "MOVIE" || anime.format === "MOVIE";
     genresByAnimeId.set(anime.id, anime.genres);
     if (entry.completedAt) activeDayKeys.add(dayKeySaoPaulo(entry.completedAt));
-    if (isMovie && !episodeAnimeIds.has(anime.id)) {
-      if (anime.durationMinutes) {
-        movieMinutes += anime.durationMinutes;
-      } else {
-        movieMinutes += DEFAULT_MOVIE_MINUTES;
-        durationsAssumed += 1;
-      }
-    }
     completed.push({
       id: anime.id,
       title: anime.title,
@@ -279,11 +225,6 @@ async function loadMonthMetrics(
 
   return {
     completed,
-    episodeCount: episodeRows.length,
-    estimatedMinutes: episodeMinutes + movieMinutes,
-    episodeMinutes,
-    movieMinutes,
-    durationsAssumed,
     ratingsCount: ratingValues.length,
     averageRating: ratingValues.length
       ? ratingValues.reduce((sum, value) => sum + value, 0) / ratingValues.length
@@ -330,8 +271,7 @@ export async function loadMonthlyRetrospective(
       year: previousYear,
       month: previousMonth,
       completedCount: previous.completed.length,
-      episodeCount: previous.episodeCount,
-      estimatedMinutes: previous.estimatedMinutes,
+      ratingsCount: previous.ratingsCount,
     },
   };
 }

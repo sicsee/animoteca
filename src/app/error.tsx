@@ -17,10 +17,10 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
       <h1>{t("error.title")}</h1>
       <p>{t("error.body")}</p>
       <div className="app-state-actions">
-        <button type="button" className="session-mark session-mark--big" onClick={() => reset()}>
+        <button type="button" className="app-cta app-cta--big" onClick={() => reset()}>
           {t("common.retry")}
         </button>
-        <Link href="/app" className="session-mark session-mark--ghost">
+        <Link href="/app" className="app-cta app-cta--ghost">
           {t("error.home")}
         </Link>
       </div>

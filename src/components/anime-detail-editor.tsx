@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-provider";
 import { RatingStars } from "@/components/rating-stars";
 import { AnimeEntryTags } from "@/components/anime-entry-tags";
+import { StatusChips } from "@/components/status-sheet";
 import {
-  ANIME_STATUS_ORDER,
   isAnimeListStatus,
   type AnimeListStatusValue,
 } from "@/lib/anime-status";
@@ -375,23 +375,18 @@ export function AnimeDetailEditor({
           {t("editor.noEntry")}
         </p>
       ) : null}
-      <label>
-        {t("editor.status")}
-        <select
+      <div className="anime-editor-status">
+        <span>{t("editor.status")}</span>
+        <StatusChips
           value={status}
-          onChange={(event) => {
-            if (!isAnimeListStatus(event.target.value)) return;
-            setStatus(event.target.value);
-            if (event.target.value !== "COMPLETED") setCompletedAt("");
+          disabled={saving}
+          label={t("editor.status")}
+          onChange={(value) => {
+            setStatus(value);
+            if (value !== "COMPLETED") setCompletedAt("");
           }}
-        >
-          {ANIME_STATUS_ORDER.map((value) => (
-            <option key={value} value={value}>
-              {statusLabel(locale, value)}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       <label>
         {t("editor.startDate")}
         <input

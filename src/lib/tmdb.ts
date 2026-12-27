@@ -62,23 +62,9 @@ export async function searchTv(query: string, page = 1, language = "pt-BR") {
   return tmdbFetch<{ page: number; results: TmdbTvSummary[]; total_pages: number; total_results: number }>("/search/tv", { query: q, page }, language);
 }
 
-export async function getSuggestedAnime(language = "pt-BR") {
-  return tmdbFetch<{ results: Array<TmdbTvSummary & { vote_count?: number }> }>("/discover/tv", {
-    with_genres: 16,
-    with_original_language: "ja",
-    sort_by: "popularity.desc",
-    "vote_count.gte": 50,
-    page: 1,
-  }, language);
-}
-
 export type TmdbTvSeason = { id: number; season_number: number; name: string; episode_count: number; air_date?: string | null };
-export type TmdbTvEpisode = { id: number; episode_number: number; name: string; air_date?: string | null };
 export async function getTvDetails(tmdbId: number, language = "pt-BR") {
   return tmdbFetch<TmdbTvSummary & { number_of_seasons?: number | null; seasons?: TmdbTvSeason[] }>(`/tv/${tmdbId}`, {}, language);
-}
-export async function getTvSeasonDetails(tmdbId: number, seasonNumber: number, language = "pt-BR") {
-  return tmdbFetch<{ id: number; season_number: number; name: string; episodes: TmdbTvEpisode[] }>(`/tv/${tmdbId}/season/${seasonNumber}`, {}, language);
 }
 
 async function tmdbFetch<T>(

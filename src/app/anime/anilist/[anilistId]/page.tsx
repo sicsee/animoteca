@@ -118,9 +118,6 @@ export default async function AnilistAnimePreview({
       : item.seasonYear
         ? String(item.seasonYear)
         : null;
-  const nextAiringLabel = item.nextAiringAt
-    ? formatDate(locale, item.nextAiringAt)
-    : null;
 
   return shell(
     <section className="anime-preview">
@@ -194,11 +191,6 @@ export default async function AnilistAnimePreview({
                 <span>
                   <Clock3 size={15} />
                   {item.durationMinutes} min{item.format === "MOVIE" ? "" : "/ep"}
-                </span>
-              )}
-              {item.nextAiringEpisodeNumber !== null && nextAiringLabel && (
-                <span>
-                  {t("preview.nextEpisode", { number: item.nextAiringEpisodeNumber, date: nextAiringLabel })}
                 </span>
               )}
             </div>

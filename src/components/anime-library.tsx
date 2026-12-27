@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { BookmarkX, Check, Ellipsis, Heart, Pause, Play, Plus, Search, SlidersHorizontal, Star, XCircle } from "lucide-react";
+import { BookmarkX, Ellipsis, Heart, Search, SlidersHorizontal, Star } from "lucide-react";
+import { StatusSheet, type StatusSheetItem } from "@/components/status-sheet";
 import { resolveAnimePosterUrl } from "@/lib/tmdb-image";
 import {
   ANIME_STATUS_ORDER,
@@ -39,12 +40,6 @@ type Entry = {
   completedAt?: string | null;
   createdAt?: string;
   updatedAt: string;
-  progress?: {
-    watchedEpisodes: number;
-    totalEpisodes: number | null;
-    seasonCount?: number;
-    nextEpisode?: { id: string; seasonNumber: number; episodeNumber: number } | null;
-  };
   /** Tags pessoais do perfil aplicadas à entrada (Fase 4). */
   tags?: ProfileTagSummary[];
   anime: {
@@ -57,7 +52,6 @@ type Entry = {
     kind: "SERIES" | "MOVIE";
     format?: string | null;
     genres?: string[];
-    episodeCount?: number | null;
     posterPath: string | null;
     coverImageUrl?: string | null;
     releaseDate: string | null;
@@ -125,13 +119,6 @@ function entryFormat(item: Entry): string {
 function entryRating(item: Entry): number | null {
   const rating = item.anime.ratings[0]?.rating;
   return rating == null ? null : Number(rating);
-}
-
-function entryProgressRatio(item: Entry): number | null {
-  const watched = item.progress?.watchedEpisodes ?? 0;
-  const total = item.progress?.totalEpisodes ?? item.anime.episodeCount ?? null;
-  if (!total || total <= 0) return null;
-  return watched / total;
 }
 
 function paramValue(
@@ -202,7 +189,7 @@ export function AnimeLibrary({
   );
   const [openActionsId, setOpenActionsId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
-  const [markingId, setMarkingId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Entry | null>(null);
   const [profileId, setProfileId] = useState("");
   const toast = useToast();
 
@@ -391,19 +378,6 @@ export function AnimeLibrary({
           if (yearB === null) return -1;
           return yearB - yearA || byTitle(a, b);
         }
-        case "progress": {
-          const ratioA = entryProgressRatio(a);
-          const ratioB = entryProgressRatio(b);
-          if (ratioA === null && ratioB === null) {
-            return (
-              (b.progress?.watchedEpisodes ?? 0) - (a.progress?.watchedEpisodes ?? 0) ||
-              byTitle(a, b)
-            );
-          }
-          if (ratioA === null) return 1; // sem total conhecido por último
-          if (ratioB === null) return -1;
-          return ratioB - ratioA || byTitle(a, b);
-        }
         default:
           return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime() || byTitle(a, b);
       }
@@ -426,23 +400,6 @@ export function AnimeLibrary({
     setTag("");
   }
 
-  async function change(item: Entry, next: AnimeListStatusValue) {
-    const response = await fetch(`/api/anime/${item.anime.id}/entries`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ profileId, status: next }),
-    });
-    if (!response.ok) {
-      const data = await response.json().catch(() => null);
-      toast.error(apiErrorMessage(data, t("library.statusError"), locale));
-      return;
-    }
-    if (next === "COMPLETED") playUiSound("complete");
-    setOpenActionsId(null);
-    toast.success(t("library.markedAs", { status: statusLabel(locale, next).toLowerCase() }));
-    await load(profileId);
-  }
-
   async function remove(item: Entry) {
     const response = await fetch(`/api/anime/${item.anime.id}/entries?profileId=${encodeURIComponent(profileId)}`, { method: "DELETE" });
     if (!response.ok) { toast.error(t("library.removeError")); return; }
@@ -452,54 +409,27 @@ export function AnimeLibrary({
     await load(profileId);
   }
 
-  /** Marcar o próximo episódio direto na capa (grade V2), com Desfazer. */
-  async function markNext(item: Entry) {
-    const next = item.progress?.nextEpisode;
-    if (!next || markingId) return;
-    setMarkingId(item.id);
-    try {
-      const response = await fetch(`/api/episodes/${next.id}/progress`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ profileId, watched: true }),
-      });
-      if (!response.ok) throw new Error();
-      const watched = (item.progress?.watchedEpisodes ?? 0) + 1;
-      const total = item.progress?.totalEpisodes ?? item.anime.episodeCount ?? null;
-      const finished = total !== null && watched >= total;
-      toast.success(
-        finished
-          ? t("dashboard.completedTitle", { title: item.anime.title })
-          : t("dashboard.markedEpisode", {
-              number: formatNumber(locale, next.episodeNumber),
-              title: item.anime.title,
-            }),
-        {
-          label: t("common.undo"),
-          onClick: () => {
-            void (async () => {
-              try {
-                const undoResponse = await fetch(`/api/episodes/${next.id}/progress`, {
-                  method: "PUT",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ profileId, watched: false }),
-                });
-                if (!undoResponse.ok) throw new Error();
-                toast.success(t("dashboard.undone"));
-                await load(profileId);
-              } catch {
-                toast.error(t("episodes.progressError"));
-              }
-            })();
-          },
-        },
-      );
-      await load(profileId);
-    } catch {
-      toast.error(t("episodes.progressError"));
-    } finally {
-      setMarkingId(null);
+  /** Folha da versão A: capa tocada salva status + nota (sem episódio). */
+  async function saveSheet(status: AnimeListStatusValue, rating: number | null): Promise<boolean> {
+    if (!selected) return false;
+    const response = await fetch(`/api/anime/${selected.anime.id}/entries`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ profileId, status, rating }),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      toast.error(apiErrorMessage(data, t("library.statusError"), locale));
+      return false;
     }
+    toast.success(
+      t("sheet.saved", {
+        title: selected.anime.title,
+        status: statusLabel(locale, status),
+      }),
+    );
+    await load(profileId);
+    return true;
   }
 
   const extraFilterCount = [genre, year, format, minRating, tag].filter(Boolean).length + (favoritesOnly ? 1 : 0);
@@ -577,7 +507,6 @@ export function AnimeLibrary({
               <option value="title">{t("library.sort.title")}</option>
               <option value="rating">{t("library.sort.rating")}</option>
               <option value="year">{t("library.sort.year")}</option>
-              <option value="progress">{t("library.sort.progress")}</option>
             </select>
           </label>
           <label className="library-sort">
@@ -719,59 +648,23 @@ export function AnimeLibrary({
               const completedAt = formatEntryDate(item.completedAt, locale);
               const rating = entryRating(item);
               const isFavorite = Boolean(item.anime.ratings[0]?.isFavorite);
-              const watched = item.progress?.watchedEpisodes ?? 0;
-              const total = item.progress?.totalEpisodes ?? item.anime.episodeCount ?? null;
-              const next = item.progress?.nextEpisode ?? null;
-              const ratio = total ? Math.min(1, Math.max(0, watched / total)) : 0;
               const actionsOpen = openActionsId === item.id;
               const confirmingRemove = confirmRemoveId === item.id;
-              const episodeLabel = next
-                ? (item.progress?.seasonCount ?? 1) > 1
-                  ? t("dashboard.seasonEpisode", {
-                      season: formatNumber(locale, next.seasonNumber),
-                      number: formatNumber(locale, next.episodeNumber),
-                    })
-                  : t("dashboard.episodeShort", { number: formatNumber(locale, next.episodeNumber) })
-                : "";
               return (
                 <article className="shelf-item" key={item.id}>
                   <div className="shelf-cover-wrap">
-                    <Link href={`/anime/${item.anime.id}`} className="shelf-cover">
+                    <button
+                      type="button"
+                      className="shelf-cover"
+                      aria-label={t("shelf.openSheet", { title: item.anime.title })}
+                      onClick={() => setSelected(item)}
+                    >
                       {posterUrl ? (
-                        <Image src={posterUrl} alt={item.anime.title} fill sizes="(max-width:640px) 30vw, 180px" unoptimized />
+                        <Image src={posterUrl} alt="" fill sizes="(max-width:640px) 30vw, 180px" unoptimized />
                       ) : (
                         <span>{t("library.noPoster")}</span>
                       )}
-                    </Link>
-                    {total ? (
-                      <span
-                        className="shelf-progress"
-                        role="progressbar"
-                        aria-label={`${item.anime.title}: ${t("detail.episodesWatchedOf", { watched: formatNumber(locale, watched), total: formatNumber(locale, total) })}`}
-                        aria-valuemin={0}
-                        aria-valuemax={total}
-                        aria-valuenow={Math.min(watched, total)}
-                        aria-valuetext={`${formatNumber(locale, watched)}/${formatNumber(locale, total)}`}
-                      >
-                        <i style={{ transform: `scaleX(${ratio})` }} />
-                      </span>
-                    ) : null}
-                    {next ? (
-                      <button
-                        type="button"
-                        className="shelf-mark"
-                        disabled={markingId === item.id}
-                        aria-busy={markingId === item.id}
-                        aria-label={t("library.markNextLabel", { episode: episodeLabel, title: item.anime.title })}
-                        onClick={() => void markNext(item)}
-                      >
-                        <Plus size={22} aria-hidden />
-                      </button>
-                    ) : item.status === "COMPLETED" ? (
-                      <span className="shelf-mark shelf-mark--done" role="img" aria-label={t("library.completedLabel", { title: item.anime.title })}>
-                        <Check size={20} aria-hidden />
-                      </span>
-                    ) : null}
+                    </button>
                   </div>
                   <div className="shelf-meta">
                     <div className="shelf-title-row">
@@ -795,11 +688,7 @@ export function AnimeLibrary({
                       <span className={item.status === "WATCHING" ? "shelf-status shelf-status--watching" : "shelf-status"}>
                         {statusLabel(locale, item.status)}
                       </span>
-                      {total
-                        ? ` · ${t("library.episodesShort", { watched: formatNumber(locale, watched), total: formatNumber(locale, total) })}`
-                        : watched > 0
-                          ? ` · ${formatNumber(locale, watched)} ${t(watched === 1 ? "common.episodeWatched" : "common.episodesWatched")}`
-                          : ""}
+
                       {rating !== null ? (
                         <>
                           {" · "}
@@ -853,34 +742,11 @@ export function AnimeLibrary({
                           })}
                         </span>
                       ) : null}
-                      {(item.status === "WATCHLIST" || item.status === "PAUSED" || item.status === "DROPPED") && (
-                        <button type="button" onClick={() => void change(item, "WATCHING")}>
-                          <Play size={15} aria-hidden />
-                          {item.status === "WATCHLIST" ? t("library.start") : t("library.resume")}
-                        </button>
-                      )}
-                      {item.status === "WATCHING" && (
-                        <button type="button" onClick={() => void change(item, "PAUSED")}>
-                          <Pause size={15} aria-hidden /> {t("library.pause")}
-                        </button>
-                      )}
-                      {item.status !== "COMPLETED" && (
-                        <button type="button" onClick={() => void change(item, "COMPLETED")}>
-                          <Check size={15} aria-hidden /> {t("library.complete")}
-                        </button>
-                      )}
-                      {item.status === "COMPLETED" && (
-                        <button type="button" onClick={() => void change(item, "WATCHING")}>
-                          <Play size={15} aria-hidden /> {t("library.rewatch")}
-                        </button>
-                      )}
-                      {(item.status === "WATCHING" || item.status === "PAUSED") && (
-                        <button type="button" onClick={() => void change(item, "DROPPED")}>
-                          <XCircle size={15} aria-hidden /> {t("library.drop")}
-                        </button>
-                      )}
-                      {/* Remover longe de Pausar/Concluir e com confirmação:
-                          apaga nota/progresso/Top 10, não tem desfazer. */}
+                      <Link href={`/anime/${item.anime.id}`} className="shelf-actions-link">
+                        {t("dashboard.openAnime")}
+                      </Link>
+                      {/* Remover com confirmação: apaga o registro, a
+                          nota e o Top 10 deste perfil, sem desfazer. */}
                       <div className="shelf-remove-zone">
                         {confirmingRemove ? (
                           <>
@@ -948,6 +814,27 @@ export function AnimeLibrary({
           )}
         </div>
       )}
+      <StatusSheet
+        item={
+          selected
+            ? ({
+                title: selected.anime.title,
+                posterUrl: resolveAnimePosterUrl(selected.anime),
+                meta: [
+                  selected.anime.genres?.[0],
+                  entryYear(selected) ? String(entryYear(selected)) : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · "),
+                status: selected.status,
+                rating: entryRating(selected),
+                detailHref: `/anime/${selected.anime.id}`,
+              } satisfies StatusSheetItem)
+            : null
+        }
+        onClose={() => setSelected(null)}
+        onSave={saveSheet}
+      />
     </section>
   );
 }

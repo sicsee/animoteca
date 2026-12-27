@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
-  Activity,
   Bookmark,
   Check,
   Clapperboard,
@@ -65,20 +64,6 @@ export default async function ProfileDetailPage({
     include: {
       listEntries: { include: { anime: true } },
       ratings: { orderBy: { updatedAt: "desc" }, include: { anime: true } },
-      progress: {
-        orderBy: { watchedAt: "desc" },
-        take: 10,
-        include: {
-          episode: {
-            include: {
-              season: {
-                include: { anime: { select: { id: true, title: true } } },
-              },
-            },
-          },
-        },
-      },
-      _count: { select: { progress: true } },
       top10: { orderBy: { rank: "asc" }, include: { anime: true } },
     },
   });
@@ -106,7 +91,7 @@ export default async function ProfileDetailPage({
   );
 
   // Atividade recente derivada dos registros reais (sem tabela de
-  // eventos): mudanças de status, avaliações/favoritos e episódios.
+  // eventos): mudanças de status e avaliações/favoritos.
   const activity: ActivityItem[] = [
     ...profile.listEntries.map((entry) => ({
       key: `entry-${entry.id}`,
@@ -129,13 +114,6 @@ export default async function ProfileDetailPage({
         .filter(Boolean)
         .join(" · ") || t("profile.ratingUpdated"),
       at: item.updatedAt,
-    })),
-    ...profile.progress.map((item) => ({
-      key: `progress-${item.id}`,
-      animeId: item.episode.season.anime.id,
-      animeTitle: item.episode.season.anime.title,
-      description: t("profile.episodeWatched", { season: item.episode.season.seasonNumber, episode: item.episode.episodeNumber }),
-      at: item.watchedAt,
     })),
   ]
     .sort((a, b) => b.at.getTime() - a.at.getTime())
@@ -210,11 +188,6 @@ export default async function ProfileDetailPage({
               label={statusLabel(locale, status)}
             />
           ))}
-          <Stat
-            icon={<Activity />}
-            value={formatNumber(locale, profile._count.progress)}
-            label={t("profile.episodesWatched")}
-          />
           <Stat icon={<Heart />} value={formatNumber(locale, favorites.length)} label={t("common.favorites")} />
           <Stat icon={<Star />} value={averageRating === "—" ? averageRating : formatRating(locale, Number(averageRating))} label={t("profile.averageRating")} />
         </div>

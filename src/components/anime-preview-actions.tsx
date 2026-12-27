@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookmarkPlus, LoaderCircle } from "lucide-react";
 import {
-  ANIME_STATUS_ORDER,
   isAnimeListStatus,
   type AnimeListStatusValue,
 } from "@/lib/anime-status";
@@ -19,6 +18,7 @@ import {
   type Translator,
 } from "@/lib/i18n";
 import { playUiSound } from "@/lib/ui-sounds";
+import { StatusChips } from "@/components/status-sheet";
 
 export type AnimePreviewProfile = {
   id: string;
@@ -436,25 +436,19 @@ export function AnimePreviewActions(props: AnimePreviewActionsProps) {
         </div>
       </fieldset>
 
+      <div style={{ display: "grid", gap: 6 }}>
+        <span style={{ color: "var(--ink-muted)", fontSize: 11 }}>{t("editor.status")}</span>
+        <StatusChips
+          value={status}
+          disabled={saving}
+          label={t("preview.statusOnAdd")}
+          onChange={(value) => {
+            setStatusTouched(true);
+            setStatus(value);
+          }}
+        />
+      </div>
       <div style={twoColumnsStyle}>
-        <label style={labelStyle}>
-          {t("editor.status")}
-          <select
-            value={status}
-            onChange={(event) =>
-              { setStatusTouched(true); setStatus(event.target.value as AnimeListStatusValue); }
-            }
-            disabled={saving}
-            style={inputStyle}
-            aria-label={t("preview.statusOnAdd")}
-          >
-            {ANIME_STATUS_ORDER.map((value) => (
-              <option key={value} value={value}>
-                {statusLabel(locale, value)}
-              </option>
-            ))}
-          </select>
-        </label>
         <label style={labelStyle}>
           {t("preview.ratingOptional")}
           <input

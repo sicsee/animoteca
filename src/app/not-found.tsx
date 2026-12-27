@@ -13,10 +13,10 @@ export default async function NotFoundPage() {
       <h1>{t("notFound.title")}</h1>
       <p>{t("notFound.body")}</p>
       <div className="app-state-actions">
-        <Link href="/app" className="session-mark session-mark--big">
+        <Link href="/app" className="app-cta app-cta--big">
           {t("error.home")}
         </Link>
-        <Link href="/library" className="session-mark session-mark--ghost">
+        <Link href="/library" className="app-cta app-cta--ghost">
           {t("notFound.library")}
         </Link>
       </div>

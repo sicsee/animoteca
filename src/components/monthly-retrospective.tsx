@@ -5,10 +5,8 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   Heart,
   Star,
-  Tv,
 } from "lucide-react";
 import { resolveAnimePosterUrl } from "@/lib/tmdb-image";
 import {
@@ -37,14 +35,6 @@ function monthName(locale: Locale, month: number): string {
     timeZone: "UTC",
   }).format(new Date(Date.UTC(2024, month - 1, 1)));
   return label.charAt(0).toUpperCase() + label.slice(1);
-}
-
-function formatMinutes(totalMinutes: number): string {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  if (hours === 0) return `${minutes} min`;
-  if (minutes === 0) return `${hours} h`;
-  return `${hours} h ${minutes} min`;
 }
 
 function deltaLabel(t: Translator, current: number, previous: number, format: (n: number) => string) {
@@ -140,7 +130,6 @@ export function MonthlyRetrospectiveView({
   );
   const isEmpty =
     data.completed.length === 0 &&
-    data.episodeCount === 0 &&
     data.ratingsCount === 0 &&
     data.favorites.length === 0;
 
@@ -156,14 +145,9 @@ export function MonthlyRetrospectiveView({
       value: formatNumber(locale, data.completed.length),
     },
     {
-      icon: <Tv aria-hidden />,
-      label: t("retro.statsEpisodes"),
-      value: formatNumber(locale, data.episodeCount),
-    },
-    {
-      icon: <Clock3 aria-hidden />,
-      label: t("retro.estimatedTime"),
-      value: formatMinutes(data.estimatedMinutes),
+      icon: <Star aria-hidden />,
+      label: t("retro.statsRatings"),
+      value: formatNumber(locale, data.ratingsCount),
     },
     {
       icon: <Star aria-hidden />,
@@ -190,19 +174,9 @@ export function MonthlyRetrospectiveView({
       delta: deltaLabel(t, data.completed.length, data.previous.completedCount, (n) => formatNumber(locale, n)),
     },
     {
-      label: t("retro.comparisonEpisodes"),
-      current: formatNumber(locale, data.episodeCount),
-      delta: deltaLabel(t, data.episodeCount, data.previous.episodeCount, (n) => formatNumber(locale, n)),
-    },
-    {
-      label: t("retro.estimatedTime"),
-      current: formatMinutes(data.estimatedMinutes),
-      delta: deltaLabel(
-        t,
-        data.estimatedMinutes,
-        data.previous.estimatedMinutes,
-        formatMinutes,
-      ),
+      label: t("retro.comparisonRatings"),
+      current: formatNumber(locale, data.ratingsCount),
+      delta: deltaLabel(t, data.ratingsCount, data.previous.ratingsCount, (n) => formatNumber(locale, n)),
     },
   ];
 
@@ -592,9 +566,6 @@ export function MonthlyRetrospectiveView({
         }}
       >
         {t("retro.methodology")}
-        {data.durationsAssumed > 0 ? (
-          <> {t(data.durationsAssumed === 1 ? "retro.assumedOne" : "retro.assumed", { count: data.durationsAssumed })}</>
-        ) : null}
       </p>
     </div>
   );

@@ -161,8 +161,8 @@ function parseOptionalDate(value: unknown): Date | undefined | "invalid" {
  *
  * Resposta: { anime, entry, entries: [{ profileId, outcome:
  * "created"|"updated"|"preserved", alreadyInLibrary, entry, rating }],
- * alreadyInLibrary (true só se todos os perfis já tinham o anime),
- * episodesSynced }. 201 quando algum registro foi criado, senão 200.
+ * alreadyInLibrary (true só se todos os perfis já tinham o anime) }.
+ * 201 quando algum registro foi criado, senão 200.
  */
 export async function POST(request: Request) {
   const ownerId = await userId();
