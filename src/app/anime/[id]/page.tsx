@@ -353,6 +353,10 @@ export default async function AnimeDetailPage({
           </div>
         </section>
         <div className="anime-detail-body">
+          {/* Editor de nota/status no topo da ficha (2026-12-27). */}
+          <div id="seu-registro">
+            <AnimeDetailEditor animeId={anime.id} entries={entries} />
+          </div>
           <section className="anime-overview">
             <p className="profile-kicker">{t("detail.synopsis")}</p>
             <p>
@@ -406,9 +410,12 @@ export default async function AnimeDetailPage({
                     >
                       <div
                         style={{
-                          width: `${progressPercent}%`,
+                          width: "100%",
                           height: "100%",
-                          background: activeProfile.color,
+                          background: "var(--brand)",
+                          transform: `scaleX(${progressPercent / 100})`,
+                          transformOrigin: "left",
+                          transition: "transform var(--dur-slow) var(--ease-out)",
                         }}
                       />
                     </div>
@@ -672,9 +679,6 @@ export default async function AnimeDetailPage({
               }))}
             />
           )}
-          <div id="seu-registro">
-            <AnimeDetailEditor animeId={anime.id} entries={entries} />
-          </div>
         </div>
       </div>
     </WorkspaceShell>

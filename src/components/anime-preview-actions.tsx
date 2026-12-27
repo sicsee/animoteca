@@ -384,7 +384,7 @@ export function AnimePreviewActions(props: AnimePreviewActionsProps) {
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 8,
-                  minHeight: 40,
+                  minHeight: 44,
                   padding: "6px 11px 6px 7px",
                   border: `1px solid ${checked ? "rgba(232,69,47,.55)" : "var(--line-strong)"}`,
                   borderRadius: 999,

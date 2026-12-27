@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search, Plus, LoaderCircle, Star } from "lucide-react";
 import { useToast } from "@/components/toast-provider";
 import { useLocale } from "@/components/locale-provider";
@@ -51,12 +51,26 @@ export function AnimeCatalog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const searchSeq = useRef(0);
+  const firstQuery = useRef(true);
+  useEffect(() => {
+    if (firstQuery.current) {
+      firstQuery.current = false;
+      return;
+    }
+    const timer = window.setTimeout(() => void search(query.trim(), false), 400);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
   async function search(q: string, notify = true) {
+    const seq = ++searchSeq.current;
     setLoading(true);
     setCatalogError("");
     try {
       const response = await fetch(`/api/anime${q ? `?q=${encodeURIComponent(q)}` : ""}`);
       const data = await response.json().catch(() => null);
+      if (seq !== searchSeq.current) return; // resposta velha do debounce
       if (!response.ok) {
         setResults([]);
         setCatalogError(
@@ -69,11 +83,12 @@ export function AnimeCatalog() {
       }
       setResults(Array.isArray(data?.results) ? data.results : []);
     } catch {
+      if (seq !== searchSeq.current) return;
       setResults([]);
       setCatalogError(t("catalog.error"));
       if (notify) toast.error(t("catalog.errorToast"));
     } finally {
-      setLoading(false);
+      if (seq === searchSeq.current) setLoading(false);
     }
   }
 
@@ -210,7 +225,7 @@ export function AnimeCatalog() {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 6,
-                    minHeight: 40,
+                    minHeight: 44,
                     width: "100%",
                   }}
                 >

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { BookmarkX, Check, Heart, Pause, Play, Search, Star, XCircle } from "lucide-react";
+import { BookmarkX, Check, Ellipsis, Heart, Pause, Play, Plus, Search, SlidersHorizontal, Star, XCircle } from "lucide-react";
 import { resolveAnimePosterUrl } from "@/lib/tmdb-image";
 import {
   ANIME_STATUS_ORDER,
@@ -39,7 +39,12 @@ type Entry = {
   completedAt?: string | null;
   createdAt?: string;
   updatedAt: string;
-  progress?: { watchedEpisodes: number; totalEpisodes: number | null };
+  progress?: {
+    watchedEpisodes: number;
+    totalEpisodes: number | null;
+    seasonCount?: number;
+    nextEpisode?: { id: string; seasonNumber: number; episodeNumber: number } | null;
+  };
   /** Tags pessoais do perfil aplicadas à entrada (Fase 4). */
   tags?: ProfileTagSummary[];
   anime: {
@@ -175,6 +180,29 @@ export function AnimeLibrary({
   const [defaultSort, setDefaultSort] = useState<SortKey>("recent");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
+  // Erro de carga é estado próprio (não vira "biblioteca vazia").
+  const [loadError, setLoadError] = useState("");
+  // Busca com debounce: o input responde na hora, o filtro espera parar.
+  const [queryInput, setQueryInput] = useState(query);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(queryInput), 250);
+    return () => window.clearTimeout(timer);
+  }, [queryInput]);
+  // Filtros extras recolhidos atrás de "Filtros" (abre se a URL já traz algum).
+  const [filtersOpen, setFiltersOpen] = useState(
+    () =>
+      Boolean(
+        paramValue(searchParams, "genero") ||
+          paramValue(searchParams, "ano") ||
+          paramValue(searchParams, "formato") ||
+          paramValue(searchParams, "nota") ||
+          paramValue(searchParams, "tag") ||
+          paramValue(searchParams, "favoritos") === "1",
+      ),
+  );
+  const [openActionsId, setOpenActionsId] = useState<string | null>(null);
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
+  const [markingId, setMarkingId] = useState<string | null>(null);
   const [profileId, setProfileId] = useState("");
   const toast = useToast();
 
@@ -186,8 +214,10 @@ export function AnimeLibrary({
       const data = await response.json().catch(() => null);
       if (!response.ok) throw new Error(apiErrorMessage(data, t("library.loadError"), locale));
       setEntries(Array.isArray(data?.entries) ? data.entries : []);
+      setLoadError("");
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : t("library.loadError"));
+      // Erro não é biblioteca vazia: painel próprio com "Tentar de novo".
+      setLoadError(error instanceof Error && error.message ? error.message : t("library.loadError"));
     } finally {
       setLoading(false);
     }
@@ -386,6 +416,7 @@ export function AnimeLibrary({
   );
 
   function clearFilters() {
+    setQueryInput("");
     setQuery("");
     setGenre("");
     setYear("");
@@ -407,6 +438,7 @@ export function AnimeLibrary({
       return;
     }
     if (next === "COMPLETED") playUiSound("complete");
+    setOpenActionsId(null);
     toast.success(t("library.markedAs", { status: statusLabel(locale, next).toLowerCase() }));
     await load(profileId);
   }
@@ -414,9 +446,63 @@ export function AnimeLibrary({
   async function remove(item: Entry) {
     const response = await fetch(`/api/anime/${item.anime.id}/entries?profileId=${encodeURIComponent(profileId)}`, { method: "DELETE" });
     if (!response.ok) { toast.error(t("library.removeError")); return; }
+    setOpenActionsId(null);
+    setConfirmRemoveId(null);
     toast.success(t("library.removed"));
     await load(profileId);
   }
+
+  /** Marcar o próximo episódio direto na capa (grade V2), com Desfazer. */
+  async function markNext(item: Entry) {
+    const next = item.progress?.nextEpisode;
+    if (!next || markingId) return;
+    setMarkingId(item.id);
+    try {
+      const response = await fetch(`/api/episodes/${next.id}/progress`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ profileId, watched: true }),
+      });
+      if (!response.ok) throw new Error();
+      const watched = (item.progress?.watchedEpisodes ?? 0) + 1;
+      const total = item.progress?.totalEpisodes ?? item.anime.episodeCount ?? null;
+      const finished = total !== null && watched >= total;
+      toast.success(
+        finished
+          ? t("dashboard.completedTitle", { title: item.anime.title })
+          : t("dashboard.markedEpisode", {
+              number: formatNumber(locale, next.episodeNumber),
+              title: item.anime.title,
+            }),
+        {
+          label: t("common.undo"),
+          onClick: () => {
+            void (async () => {
+              try {
+                const undoResponse = await fetch(`/api/episodes/${next.id}/progress`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ profileId, watched: false }),
+                });
+                if (!undoResponse.ok) throw new Error();
+                toast.success(t("dashboard.undone"));
+                await load(profileId);
+              } catch {
+                toast.error(t("episodes.progressError"));
+              }
+            })();
+          },
+        },
+      );
+      await load(profileId);
+    } catch {
+      toast.error(t("episodes.progressError"));
+    } finally {
+      setMarkingId(null);
+    }
+  }
+
+  const extraFilterCount = [genre, year, format, minRating, tag].filter(Boolean).length + (favoritesOnly ? 1 : 0);
 
   const tabs: Array<{ key: StatusFilter; label: string }> = [
     { key: "ALL", label: t("common.all") },
@@ -433,34 +519,30 @@ export function AnimeLibrary({
         <p>{t("library.lead")}</p>
       </header>
 
+      {/* Busca + status visíveis; o resto atrás de "Filtros" (grade V2). */}
       <div className="library-toolbar">
         <label className="library-query">
           <Search size={17} aria-hidden />
           <span className="sr-only">{t("library.filterByTitle")}</span>
           <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            value={queryInput}
+            onChange={(event) => setQueryInput(event.target.value)}
             placeholder={t("library.filterByTitle")}
             aria-label={t("library.filterByTitleLabel")}
             type="search"
           />
         </label>
-        <label className="library-sort">
-          {t("library.sortBy")}
-          <select
-            value={sort}
-            onChange={(event) => setSort(event.target.value as SortKey)}
-            aria-label={t("library.sortLabel")}
-            style={selectStyle}
-          >
-            <option value="recent">{t("library.sort.recent")}</option>
-            <option value="added">{t("library.sort.added")}</option>
-            <option value="title">{t("library.sort.title")}</option>
-            <option value="rating">{t("library.sort.rating")}</option>
-            <option value="year">{t("library.sort.year")}</option>
-            <option value="progress">{t("library.sort.progress")}</option>
-          </select>
-        </label>
+        <button
+          type="button"
+          className="library-filters-button"
+          aria-expanded={filtersOpen}
+          aria-controls="library-extra-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <SlidersHorizontal size={16} aria-hidden />
+          {t("library.filtersButton")}
+          {extraFilterCount > 0 ? <b>{extraFilterCount}</b> : null}
+        </button>
         <div className="library-tabs" role="group" aria-label={t("library.filterByStatus")}>
           {tabs.map(({ key, label }) => (
             <button
@@ -475,147 +557,154 @@ export function AnimeLibrary({
         </div>
       </div>
 
-      <div
-        className="library-toolbar"
-        style={{ marginTop: -8 }}
-        role="group"
-        aria-label={t("library.filters")}
-      >
-        <label className="library-sort">
-          {t("library.genre")}
-          <select
-            value={genre}
-            onChange={(event) => setGenre(event.target.value)}
-            aria-label={t("library.filterByGenre")}
-            style={selectStyle}
-          >
-            <option value="">{t("common.all")}</option>
-            {genreOptions.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="library-sort">
-          {t("library.year")}
-          <select
-            value={year}
-            onChange={(event) => setYear(event.target.value)}
-            aria-label={t("library.filterByYear")}
-            style={selectStyle}
-          >
-            <option value="">{t("common.all")}</option>
-            {yearOptions.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="library-sort">
-          {t("library.format")}
-          <select
-            value={format}
-            onChange={(event) => setFormat(event.target.value)}
-            aria-label={t("library.filterByFormat")}
-            style={selectStyle}
-          >
-            <option value="">{t("common.all")}</option>
-            {formatOptions.map((option) => (
-              <option key={option} value={option}>
-                {formatLabel(locale, option)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="library-sort">
-          {t("library.minRating")}
-          <select
-            value={minRating}
-            onChange={(event) => setMinRating(event.target.value)}
-            aria-label={t("library.filterByMinRating")}
-            style={selectStyle}
-          >
-            <option value="">{t("common.any")}</option>
-            {[5, 6, 7, 8, 9].map((option) => (
-              <option key={option} value={option}>
-                {t("library.orMore", { value: option })}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="library-sort">
-          {t("library.myTag")}
-          <select
-            value={tag}
-            onChange={(event) => setTag(event.target.value)}
-            aria-label={t("library.filterByTag")}
-            style={selectStyle}
-          >
-            <option value="">{t("common.allF")}</option>
-            {tagOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.name} ({option.count})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 7,
-            minHeight: 40,
-            color: "var(--ink-muted)",
-            fontSize: 12,
-            cursor: "pointer",
-          }}
+      {filtersOpen && (
+        <div
+          className="library-toolbar library-extra-filters"
+          id="library-extra-filters"
+          role="group"
+          aria-label={t("library.filters")}
         >
-          <input
-            type="checkbox"
-            checked={favoritesOnly}
-            onChange={(event) => setFavoritesOnly(event.target.checked)}
-          />
-          <Heart size={14} aria-hidden /> {t("library.onlyFavorites")}
-        </label>
-        {hasActiveFilters ? (
-          <button
-            type="button"
-            onClick={clearFilters}
-            style={{
-              minHeight: 40,
-              padding: "0 12px",
-              border: "1px solid var(--line)",
-              borderRadius: 7,
-              color: "var(--ink-muted)",
-              fontSize: 12,
-            }}
-          >
-            {t("library.clearFilters")}
-          </button>
-        ) : null}
-      </div>
+          <label className="library-sort">
+            {t("library.sortBy")}
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value as SortKey)}
+              aria-label={t("library.sortLabel")}
+              style={selectStyle}
+            >
+              <option value="recent">{t("library.sort.recent")}</option>
+              <option value="added">{t("library.sort.added")}</option>
+              <option value="title">{t("library.sort.title")}</option>
+              <option value="rating">{t("library.sort.rating")}</option>
+              <option value="year">{t("library.sort.year")}</option>
+              <option value="progress">{t("library.sort.progress")}</option>
+            </select>
+          </label>
+          <label className="library-sort">
+            {t("library.genre")}
+            <select
+              value={genre}
+              onChange={(event) => setGenre(event.target.value)}
+              aria-label={t("library.filterByGenre")}
+              style={selectStyle}
+            >
+              <option value="">{t("common.all")}</option>
+              {genreOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="library-sort">
+            {t("library.year")}
+            <select
+              value={year}
+              onChange={(event) => setYear(event.target.value)}
+              aria-label={t("library.filterByYear")}
+              style={selectStyle}
+            >
+              <option value="">{t("common.all")}</option>
+              {yearOptions.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="library-sort">
+            {t("library.format")}
+            <select
+              value={format}
+              onChange={(event) => setFormat(event.target.value)}
+              aria-label={t("library.filterByFormat")}
+              style={selectStyle}
+            >
+              <option value="">{t("common.all")}</option>
+              {formatOptions.map((option) => (
+                <option key={option} value={option}>
+                  {formatLabel(locale, option)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="library-sort">
+            {t("library.minRating")}
+            <select
+              value={minRating}
+              onChange={(event) => setMinRating(event.target.value)}
+              aria-label={t("library.filterByMinRating")}
+              style={selectStyle}
+            >
+              <option value="">{t("common.any")}</option>
+              {[5, 6, 7, 8, 9].map((option) => (
+                <option key={option} value={option}>
+                  {t("library.orMore", { value: option })}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="library-sort">
+            {t("library.myTag")}
+            <select
+              value={tag}
+              onChange={(event) => setTag(event.target.value)}
+              aria-label={t("library.filterByTag")}
+              style={selectStyle}
+            >
+              <option value="">{t("common.allF")}</option>
+              {tagOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name} ({option.count})
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="library-favorites-toggle">
+            <input
+              type="checkbox"
+              checked={favoritesOnly}
+              onChange={(event) => setFavoritesOnly(event.target.checked)}
+            />
+            <Heart size={15} aria-hidden /> {t("library.onlyFavorites")}
+          </label>
+          {hasActiveFilters ? (
+            <button type="button" className="library-clear-button" onClick={clearFilters}>
+              {t("library.clearFilters")}
+            </button>
+          ) : null}
+        </div>
+      )}
 
       {loading ? (
         <div>
           <p className="sr-only" role="status">{t("library.loading")}</p>
-          <div className="catalog-grid" aria-hidden="true">
-            {Array.from({ length: 8 }, (_, index) => (
-              <div className="catalog-card" key={index}>
+          <div className="shelf-grid" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, index) => (
+              <div key={index}>
                 <div className="skeleton" style={{ aspectRatio: "2 / 3", width: "100%" }} />
-                <div className="catalog-info">
-                  <div className="skeleton" style={{ height: 16, width: "85%" }} />
-                  <div className="skeleton" style={{ height: 12, width: "55%" }} />
-                  <div className="skeleton" style={{ height: 12, width: "70%" }} />
-                </div>
+                <div className="skeleton" style={{ height: 14, width: "85%", marginTop: 10 }} />
+                <div className="skeleton" style={{ height: 12, width: "55%", marginTop: 6 }} />
               </div>
             ))}
           </div>
         </div>
+      ) : loadError ? (
+        <div className="catalog-state catalog-error empty-state" role="alert">
+          <p>
+            <strong>{t("library.loadErrorTitle")}.</strong> {loadError}
+          </p>
+          <button
+            type="button"
+            className="library-retry-button"
+            onClick={() => void load(profileId)}
+          >
+            {t("common.retry")}
+          </button>
+        </div>
       ) : visible.length ? (
         <>
-          <p role="status" aria-live="polite" style={{ color: "var(--ink-dim)", fontSize: 12, marginBottom: 14 }}>
+          <p role="status" aria-live="polite" className="library-count">
             {t("library.showing", {
               shown: formatNumber(locale, paged.length),
               total: formatNumber(locale, visible.length),
@@ -623,7 +712,7 @@ export function AnimeLibrary({
             })}
             {hasActiveFilters ? t("library.withFilters") : ""}.
           </p>
-          <div className="catalog-grid">
+          <div className="shelf-grid">
             {paged.map((item) => {
               const posterUrl = resolveAnimePosterUrl(item.anime);
               const startedAt = formatEntryDate(item.startedAt, locale);
@@ -632,176 +721,212 @@ export function AnimeLibrary({
               const isFavorite = Boolean(item.anime.ratings[0]?.isFavorite);
               const watched = item.progress?.watchedEpisodes ?? 0;
               const total = item.progress?.totalEpisodes ?? item.anime.episodeCount ?? null;
+              const next = item.progress?.nextEpisode ?? null;
+              const ratio = total ? Math.min(1, Math.max(0, watched / total)) : 0;
+              const actionsOpen = openActionsId === item.id;
+              const confirmingRemove = confirmRemoveId === item.id;
+              const episodeLabel = next
+                ? (item.progress?.seasonCount ?? 1) > 1
+                  ? t("dashboard.seasonEpisode", {
+                      season: formatNumber(locale, next.seasonNumber),
+                      number: formatNumber(locale, next.episodeNumber),
+                    })
+                  : t("dashboard.episodeShort", { number: formatNumber(locale, next.episodeNumber) })
+                : "";
               return (
-                <article className="catalog-card" key={item.id}>
-                  <Link href={`/anime/${item.anime.id}`} className="catalog-poster">
-                    {posterUrl ? (
-                      <Image src={posterUrl} alt={item.anime.title} fill sizes="(max-width:600px) 42vw, 180px" unoptimized />
-                    ) : (
-                      <span>{t("library.noPoster")}</span>
-                    )}
-                  </Link>
-                  <div className="catalog-info">
-                    <Link href={`/anime/${item.anime.id}`}>
-                      <strong>{item.anime.title}</strong>
+                <article className="shelf-item" key={item.id}>
+                  <div className="shelf-cover-wrap">
+                    <Link href={`/anime/${item.anime.id}`} className="shelf-cover">
+                      {posterUrl ? (
+                        <Image src={posterUrl} alt={item.anime.title} fill sizes="(max-width:640px) 30vw, 180px" unoptimized />
+                      ) : (
+                        <span>{t("library.noPoster")}</span>
+                      )}
                     </Link>
-                    <small>
-                      {entryYear(item) ?? "—"} · {formatLabel(locale, entryFormat(item))}
-                    </small>
-                    <span className={`status-chip status-chip--${item.status.toLowerCase()}`}>
-                      {statusLabel(locale, item.status)}
-                    </span>
-                    {item.anime.genres?.length ? (
-                      <small>{item.anime.genres.slice(0, 3).join(" · ")}</small>
-                    ) : null}
-                    {item.tags?.length ? (
-                      <span style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                        {item.tags.map((itemTag) => {
-                          const color = itemTag.color ?? TAG_DEFAULT_COLOR;
-                          return (
-                            <button
-                              key={itemTag.id}
-                              type="button"
-                              onClick={() => setTag(itemTag.id)}
-                              aria-label={t("library.filterByTagName", { name: itemTag.name })}
-                              style={{
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: 5,
-                                minHeight: 22,
-                                padding: "0 8px",
-                                borderRadius: 999,
-                                border: `1px solid ${color}`,
-                                background: `${color}2e`,
-                                color: "var(--ink)",
-                                fontSize: 10,
-                                cursor: "pointer",
-                              }}
-                            >
-                              <span
-                                aria-hidden
-                                style={{
-                                  width: 7,
-                                  height: 7,
-                                  borderRadius: "50%",
-                                  background: color,
-                                }}
-                              />
-                              {itemTag.name}
-                            </button>
-                          );
-                        })}
-                      </span>
-                    ) : null}
-                    {startedAt && <small>{t("common.start")}: {startedAt}</small>}
-                    {completedAt && <small>{t("common.completion")}: {completedAt}</small>}
                     {total ? (
-                      <span style={{ display: "grid", gap: 5 }}>
-                        <span
-                          className="progress-bar"
-                          style={{ display: "block" }}
-                          role="progressbar"
-                          aria-label={`${item.anime.title}: ${t("detail.episodesWatchedOf", { watched: formatNumber(locale, watched), total: formatNumber(locale, total) })}`}
-                          aria-valuemin={0}
-                          aria-valuemax={total}
-                          aria-valuenow={Math.min(watched, total)}
-                          aria-valuetext={`${formatNumber(locale, watched)}/${formatNumber(locale, total)}`}
-                        >
-                          <span
-                            className="progress-bar-fill"
-                            style={{ display: "block", width: `${Math.min(100, Math.max(0, (watched / total) * 100))}%` }}
-                          />
-                        </span>
-                        <small>
-                          {formatNumber(locale, watched)}/{formatNumber(locale, total)}{" "}
-                          {t("common.episodesWatched")}
-                        </small>
+                      <span
+                        className="shelf-progress"
+                        role="progressbar"
+                        aria-label={`${item.anime.title}: ${t("detail.episodesWatchedOf", { watched: formatNumber(locale, watched), total: formatNumber(locale, total) })}`}
+                        aria-valuemin={0}
+                        aria-valuemax={total}
+                        aria-valuenow={Math.min(watched, total)}
+                        aria-valuetext={`${formatNumber(locale, watched)}/${formatNumber(locale, total)}`}
+                      >
+                        <i style={{ transform: `scaleX(${ratio})` }} />
                       </span>
-                    ) : watched > 0 ? (
-                      <small>
-                        {formatNumber(locale, watched)}{" "}
-                        {t(watched === 1 ? "common.episodeWatched" : "common.episodesWatched")}
-                      </small>
                     ) : null}
-                    {(rating !== null || isFavorite) && (
-                      <small
-                        style={{
-                          display: "inline-flex",
-                          alignItems: "center",
-                          gap: 10,
-                          color: "var(--ink)",
-                          fontSize: 13,
-                          fontWeight: 600,
+                    {next ? (
+                      <button
+                        type="button"
+                        className="shelf-mark"
+                        disabled={markingId === item.id}
+                        aria-busy={markingId === item.id}
+                        aria-label={t("library.markNextLabel", { episode: episodeLabel, title: item.anime.title })}
+                        onClick={() => void markNext(item)}
+                      >
+                        <Plus size={22} aria-hidden />
+                      </button>
+                    ) : item.status === "COMPLETED" ? (
+                      <span className="shelf-mark shelf-mark--done" role="img" aria-label={t("library.completedLabel", { title: item.anime.title })}>
+                        <Check size={20} aria-hidden />
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="shelf-meta">
+                    <div className="shelf-title-row">
+                      <Link href={`/anime/${item.anime.id}`}>
+                        <strong title={item.anime.title}>{item.anime.title}</strong>
+                      </Link>
+                      <button
+                        type="button"
+                        className="shelf-actions-button"
+                        aria-expanded={actionsOpen}
+                        aria-label={t("library.moreActions", { title: item.anime.title })}
+                        onClick={() => {
+                          setOpenActionsId(actionsOpen ? null : item.id);
+                          setConfirmRemoveId(null);
                         }}
                       >
-                        {rating !== null && (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                            <Star size={14} aria-hidden />
-                            <span className="sr-only">{t("common.rating")}: </span>
-                            {formatRating(locale, rating)}
-                          </span>
-                        )}
-                        {isFavorite && (
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                            <Heart size={14} aria-hidden /> {t("common.favorite")}
-                          </span>
-                        )}
-                      </small>
-                    )}
-                    <div className="library-actions">
+                        <Ellipsis size={20} aria-hidden />
+                      </button>
+                    </div>
+                    <span className="shelf-sub">
+                      <span className={item.status === "WATCHING" ? "shelf-status shelf-status--watching" : "shelf-status"}>
+                        {statusLabel(locale, item.status)}
+                      </span>
+                      {total
+                        ? ` · ${t("library.episodesShort", { watched: formatNumber(locale, watched), total: formatNumber(locale, total) })}`
+                        : watched > 0
+                          ? ` · ${formatNumber(locale, watched)} ${t(watched === 1 ? "common.episodeWatched" : "common.episodesWatched")}`
+                          : ""}
+                      {rating !== null ? (
+                        <>
+                          {" · "}
+                          <Star size={12} aria-hidden className="shelf-star" />
+                          <span className="sr-only">{t("common.rating")}: </span>
+                          {formatRating(locale, rating)}
+                        </>
+                      ) : null}
+                      {isFavorite ? (
+                        <>
+                          {" · "}
+                          <Heart size={12} aria-hidden className="shelf-star" />
+                          <span className="sr-only">{t("common.favorite")}</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </div>
+
+                  {actionsOpen && (
+                    <div
+                      className="shelf-actions"
+                      role="group"
+                      aria-label={t("library.actionsFor", { title: item.anime.title })}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") setOpenActionsId(null);
+                      }}
+                    >
+                      <p className="shelf-actions-info">
+                        {entryYear(item) ?? "—"} · {formatLabel(locale, entryFormat(item))}
+                        {item.anime.genres?.length ? ` · ${item.anime.genres.slice(0, 3).join(" · ")}` : ""}
+                        {startedAt ? <><br />{t("common.start")}: {startedAt}</> : null}
+                        {completedAt ? <><br />{t("common.completion")}: {completedAt}</> : null}
+                      </p>
+                      {item.tags?.length ? (
+                        <span className="shelf-tags">
+                          {item.tags.map((itemTag) => {
+                            const color = itemTag.color ?? TAG_DEFAULT_COLOR;
+                            return (
+                              <button
+                                key={itemTag.id}
+                                type="button"
+                                className="shelf-tag"
+                                onClick={() => setTag(itemTag.id)}
+                                aria-label={t("library.filterByTagName", { name: itemTag.name })}
+                                style={{ borderColor: color, background: `${color}2e` }}
+                              >
+                                <span aria-hidden style={{ background: color }} />
+                                {itemTag.name}
+                              </button>
+                            );
+                          })}
+                        </span>
+                      ) : null}
                       {(item.status === "WATCHLIST" || item.status === "PAUSED" || item.status === "DROPPED") && (
                         <button type="button" onClick={() => void change(item, "WATCHING")}>
-                          <Play size={14} aria-hidden />
+                          <Play size={15} aria-hidden />
                           {item.status === "WATCHLIST" ? t("library.start") : t("library.resume")}
                         </button>
                       )}
                       {item.status === "WATCHING" && (
                         <button type="button" onClick={() => void change(item, "PAUSED")}>
-                          <Pause size={14} aria-hidden /> {t("library.pause")}
-                        </button>
-                      )}
-                      {(item.status === "WATCHING" || item.status === "PAUSED") && (
-                        <button type="button" onClick={() => void change(item, "DROPPED")}>
-                          <XCircle size={14} aria-hidden /> {t("library.drop")}
+                          <Pause size={15} aria-hidden /> {t("library.pause")}
                         </button>
                       )}
                       {item.status !== "COMPLETED" && (
                         <button type="button" onClick={() => void change(item, "COMPLETED")}>
-                          <Check size={14} aria-hidden /> {t("library.complete")}
+                          <Check size={15} aria-hidden /> {t("library.complete")}
                         </button>
                       )}
                       {item.status === "COMPLETED" && (
                         <button type="button" onClick={() => void change(item, "WATCHING")}>
-                          <Play size={14} aria-hidden /> {t("library.rewatch")}
+                          <Play size={15} aria-hidden /> {t("library.rewatch")}
                         </button>
                       )}
-                      <button type="button" onClick={() => void remove(item)}>
-                        <BookmarkX size={14} aria-hidden /> {t("common.remove")}
-                      </button>
+                      {(item.status === "WATCHING" || item.status === "PAUSED") && (
+                        <button type="button" onClick={() => void change(item, "DROPPED")}>
+                          <XCircle size={15} aria-hidden /> {t("library.drop")}
+                        </button>
+                      )}
+                      {/* Remover longe de Pausar/Concluir e com confirmação:
+                          apaga nota/progresso/Top 10, não tem desfazer. */}
+                      <div className="shelf-remove-zone">
+                        {confirmingRemove ? (
+                          <>
+                            <p>
+                              <strong>{t("library.removeConfirmTitle", { title: item.anime.title })}</strong>
+                              <br />
+                              {t("library.removeConfirmBody")}
+                            </p>
+                            <div className="shelf-remove-buttons">
+                              <button type="button" onClick={() => setConfirmRemoveId(null)}>
+                                {t("common.cancel")}
+                              </button>
+                              <button
+                                type="button"
+                                className="shelf-remove-confirm"
+                                onClick={() => void remove(item)}
+                              >
+                                <BookmarkX size={15} aria-hidden /> {t("common.remove")}
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="shelf-remove"
+                            onClick={() => setConfirmRemoveId(item.id)}
+                          >
+                            <BookmarkX size={15} aria-hidden /> {t("common.remove")}
+                          </button>
+                        )}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </article>
               );
             })}
           </div>
           {visibleCount < visible.length && (
-            <div style={{ display: "grid", justifyItems: "center", gap: 8, marginTop: 26 }}>
+            <div className="library-load-more">
               <button
                 type="button"
                 onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
-                style={{
-                  minHeight: 44,
-                  padding: "0 22px",
-                  border: "1px solid rgba(232,69,47,.35)",
-                  borderRadius: 8,
-                  color: "var(--brand-ink)",
-                  fontSize: 13,
-                  fontWeight: 600,
-                }}
               >
                 {t("library.loadMore")}
               </button>
-              <small style={{ color: "var(--ink-dim)", fontSize: 11 }}>
+              <small>
                 {t("library.shownOf", { shown: formatNumber(locale, paged.length), total: formatNumber(locale, visible.length) })}
               </small>
             </div>
@@ -817,20 +942,7 @@ export function AnimeLibrary({
                 : t("library.emptySection")}
           </p>
           {entries.length > 0 && hasActiveFilters && (
-            <button
-              type="button"
-              onClick={clearFilters}
-              style={{
-                minHeight: 40,
-                marginTop: 14,
-                padding: "0 16px",
-                border: "1px solid rgba(232,69,47,.35)",
-                borderRadius: 8,
-                color: "var(--brand-ink)",
-                fontSize: 12,
-                fontWeight: 600,
-              }}
-            >
+            <button type="button" className="library-clear-button" onClick={clearFilters}>
               {t("library.clearFilters")}
             </button>
           )}

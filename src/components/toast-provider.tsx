@@ -5,11 +5,12 @@ import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 
 type ToastKind = "success" | "error" | "info";
-type ToastItem = { id: number; message: string; kind: ToastKind };
+export type ToastAction = { label: string; onClick: () => void };
+type ToastItem = { id: number; message: string; kind: ToastKind; action?: ToastAction };
 type ToastApi = {
-  success: (message: string) => void;
-  error: (message: string) => void;
-  info: (message: string) => void;
+  success: (message: string, action?: ToastAction) => void;
+  error: (message: string, action?: ToastAction) => void;
+  info: (message: string, action?: ToastAction) => void;
 };
 
 const ToastContext = createContext<ToastApi | null>(null);
@@ -27,17 +28,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setItems((current) => current.filter((item) => item.id !== id));
   }, []);
 
-  const show = useCallback((message: string, kind: ToastKind) => {
+  const show = useCallback((message: string, kind: ToastKind, action?: ToastAction) => {
     const trimmed = message.trim();
     if (!trimmed) return;
     const id = ++nextId.current;
-    setItems((current) => [...current.slice(-3), { id, message: trimmed, kind }]);
-    timers.current.set(id, window.setTimeout(() => dismiss(id), 4800));
+    setItems((current) => [...current.slice(-3), { id, message: trimmed, kind, action }]);
+    // Com ação (Desfazer) o toast fica mais tempo na tela.
+    timers.current.set(id, window.setTimeout(() => dismiss(id), action ? 6500 : 4800));
   }, [dismiss]);
 
-  const success = useCallback((message: string) => show(message, "success"), [show]);
-  const error = useCallback((message: string) => show(message, "error"), [show]);
-  const info = useCallback((message: string) => show(message, "info"), [show]);
+  const success = useCallback((message: string, action?: ToastAction) => show(message, "success", action), [show]);
+  const error = useCallback((message: string, action?: ToastAction) => show(message, "error", action), [show]);
+  const info = useCallback((message: string, action?: ToastAction) => show(message, "info", action), [show]);
   const api = useMemo<ToastApi>(() => ({ success, error, info }), [success, error, info]);
 
   useEffect(() => () => {
@@ -63,6 +65,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 <Icon className={`h-[17px] w-[17px] ${iconColor}`} aria-hidden="true" />
               </span>
               <p className="min-w-0 flex-1 text-[13px] font-medium leading-relaxed tracking-[0.005em]">{item.message}</p>
+              {item.action ? (
+                <button type="button" onClick={() => { dismiss(item.id); item.action?.onClick(); }} className="min-h-11 shrink-0 rounded-lg px-3 text-[13px] font-bold text-[var(--brand-ink)] transition hover:bg-white/[0.07] active:scale-95">
+                  {item.action.label}
+                </button>
+              ) : null}
               <button type="button" onClick={() => dismiss(item.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[var(--ink-dim)] transition hover:bg-white/[0.07] hover:text-[var(--ink)] active:scale-95" aria-label={t("common.closeNotification")}>
                 <X size={15} />
               </button>

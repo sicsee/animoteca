@@ -98,7 +98,9 @@ export default async function EditorialListPage({
           >
             <div
               style={{
-                width: `${percent}%`,
+                width: "100%",
+                transform: `scaleX(${percent / 100})`,
+                transformOrigin: "left",
                 height: "100%",
                 borderRadius: 999,
                 background: "var(--brand)",

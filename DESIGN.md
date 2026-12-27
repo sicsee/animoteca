@@ -138,3 +138,38 @@ pt+en).
 - `src/components/workspace-shell.tsx` — topo + dock.
 - `src/components/continue-watching.tsx` — feedback ao marcar.
 - `src/components/rating-stars.tsx` — estrelas `--brand-ink`.
+
+## V1 Sessão de hoje + grade V2 (2026-12-27, escolha do Nicolas)
+
+Auditoria com as skills de frontend gerou 3 versões; Nicolas escolheu
+**"V1 + grade da V2 na biblioteca (recomendado)"** e mandou aplicar no
+app inteiro.
+
+- **Home = Sessão de hoje** (`continue-watching.tsx` + `anime-dashboard.tsx`):
+  próximo episódio gigante (capa 300px; banner 16/8 no celular), fila
+  "Depois dele" (até 3), marcar em 1 toque com toast **Desfazer**
+  (toast ganhou ação), temporada no rótulo (`T2 · Ep. 5` quando há mais
+  de uma). A parede de 7 blocos/~50 capas saiu: restam linha de
+  estatísticas, atalhos (Biblioteca/Quero ver/Pausados/Melhores
+  notas/Descobrir/Perfis) e sugestões **clicáveis** (ficha TMDB);
+  sem sugestões, a seção some (sem jargão de `.env` na UI).
+- **Biblioteca/Quero ver = grade densa de capas** (6/4/3 colunas):
+  marcar direto na capa (botão `+` 48px, check quando concluído,
+  progresso na base da capa em `scaleX`), card enxuto (título +
+  status · EP x/y · nota), ações no botão `…` (painel com status,
+  tags, datas) e **Remover separado por divisor + confirmação**
+  (apaga nota/progresso/Top 10, sem desfazer). Busca + status
+  visíveis; ordenação/gênero/ano/formato/nota/tag/favoritos atrás de
+  **Filtros** (com contagem; abre se a URL já traz filtro). Busca com
+  debounce de 250ms; erro de carga tem painel próprio com
+  "Tentar de novo" (não vira "vazia"). API de entries passou a mandar
+  `progress.nextEpisode`/`seasonCount`.
+- **Ficha**: editor de nota/status no topo do corpo (antes era o
+  último bloco); episódios com `aria-pressed`.
+- **`error.tsx`/`not-found.tsx`** na identidade (logo + paleta, sem
+  dock para a tela de erro ficar de pé mesmo se o shell quebrar).
+- **Médios baratos**: alvos ≥44px (top10, cores de perfil, ações),
+  inputs/selects/textarea ≥16px (sem zoom iOS), debounce também no
+  Descobrir (400ms, resposta velha descartada), animações só
+  transform/opacity (barras em `scaleX`, sem transition de
+  width/filter), `prefers-reduced-motion` cobrindo o novo.

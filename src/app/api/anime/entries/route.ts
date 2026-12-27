@@ -16,9 +16,11 @@ export async function GET(request: Request) {
   // - tags: [{ id, name, color }] pessoais do perfil (Fase 4; não são
   //   as tags do AniList, que continuam em anime.tags)
   // - anime.ratings[].isFavorite/updatedAt (filtro de favoritos/nota)
-  // - progress { watchedEpisodes, totalEpisodes } por entry (ordenação
-  //   por progresso); totalEpisodes é null quando nem o AniList
-  //   (episodeCount) nem as temporadas do TMDB informam o total.
+  // - progress { watchedEpisodes, totalEpisodes, nextEpisode } por entry
+  //   (ordenação por progresso + marcar direto na capa da biblioteca);
+  //   totalEpisodes é null quando nem o AniList (episodeCount) nem as
+  //   temporadas do TMDB informam o total; nextEpisode é o primeiro
+  //   episódio sincronizado ainda não assistido (null sem sync/fim).
   const [rows, progressRows] = await Promise.all([
     prisma.animeListEntry.findMany({
       where: { profileId, ...(isAnimeListStatus(status) ? { status } : {}) },
@@ -34,7 +36,21 @@ export async function GET(request: Request) {
               where: { profileId },
               select: { rating: true, review: true, isFavorite: true, updatedAt: true },
             },
-            seasons: { select: { episodeCount: true } },
+            seasons: {
+              orderBy: { seasonNumber: "asc" },
+              select: {
+                seasonNumber: true,
+                episodeCount: true,
+                episodes: {
+                  orderBy: { episodeNumber: "asc" },
+                  select: {
+                    id: true,
+                    episodeNumber: true,
+                    progress: { where: { profileId }, select: { id: true } },
+                  },
+                },
+              },
+            },
           },
         },
       },
@@ -55,6 +71,15 @@ export async function GET(request: Request) {
     const { seasons, ...anime } = entry.anime;
     const { entryTags, ...entryFields } = entry;
     const seasonsTotal = seasons.reduce((sum, season) => sum + (season.episodeCount ?? 0), 0);
+    const syncedEpisodes = seasons.flatMap((season) =>
+      season.episodes.map((episode) => ({
+        id: episode.id,
+        seasonNumber: season.seasonNumber,
+        episodeNumber: episode.episodeNumber,
+        watched: episode.progress.length > 0,
+      })),
+    );
+    const next = syncedEpisodes.find((episode) => !episode.watched);
     return {
       ...entryFields,
       tags: entryTags.map((link) => link.tag),
@@ -62,6 +87,10 @@ export async function GET(request: Request) {
       progress: {
         watchedEpisodes: watchedByAnime.get(entry.animeId) ?? 0,
         totalEpisodes: anime.episodeCount ?? (seasonsTotal > 0 ? seasonsTotal : null),
+        seasonCount: seasons.length,
+        nextEpisode: next
+          ? { id: next.id, seasonNumber: next.seasonNumber, episodeNumber: next.episodeNumber }
+          : null,
       },
     };
   });

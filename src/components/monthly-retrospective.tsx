@@ -452,7 +452,9 @@ export function MonthlyRetrospectiveView({
                         <span
                           style={{
                             display: "block",
-                            width: `${Math.round((row.titles / maxGenreTitles) * 100)}%`,
+                            width: "100%",
+                            transform: `scaleX(${maxGenreTitles ? row.titles / maxGenreTitles : 0})`,
+                            transformOrigin: "left",
                             height: "100%",
                             borderRadius: 999,
                             background: "var(--brand)",
