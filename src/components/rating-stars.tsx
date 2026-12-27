@@ -18,7 +18,7 @@ export function RatingStars({ value, onChange, max = 10, disabled, className, si
   const { locale, t } = useLocale();
   const current = value ?? 0;
   const starSize = size === "lg" ? "h-5 w-5 sm:h-6 sm:w-6" : size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4 sm:h-5 sm:w-5";
-  const hit = size === "lg" ? "h-11 w-11" : "h-10 w-10 sm:h-11 sm:w-11";
+  const hit = "h-11 w-11"; // alvo de toque >= 44px também no mobile
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>

@@ -28,7 +28,7 @@
   /* Acento único: vermelho do sol da logo */
   --brand: #c8100a;
   --brand-deep: #a30d08;
-  --brand-ink: #e8452f;
+  --brand-ink: #f25a40; /* AA p/ texto pequeno: 5.64 bg, 5.17 bg-elev, 4.56 bg-soft */
   --brand-soft: rgba(200, 16, 10, 0.14);
   --on-brand: #ffffff;
   /* Índigo da logo: traço e link/info */
