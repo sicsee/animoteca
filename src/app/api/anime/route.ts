@@ -51,9 +51,19 @@ const SUGGESTION_TITLES = [
 ];
 
 async function suggestedAnime(): Promise<AnilistAnime[]> {
-  const settled = await Promise.allSettled(
-    SUGGESTION_TITLES.map((title) => searchAnilistAnime(title, 1, 1)),
-  );
+  // Concorrência 2, não 8 de uma vez: medido em 2026-12-27, disparar
+  // as 8 buscas em paralelo tomou 429 de burst em 2 delas mesmo com
+  // cota sobrando na janela, e o Descobrir abria faltando sugestões.
+  const settled: Array<PromiseSettledResult<AnilistAnime[]>> = [];
+  for (let index = 0; index < SUGGESTION_TITLES.length; index += 2) {
+    settled.push(
+      ...(await Promise.allSettled(
+        SUGGESTION_TITLES.slice(index, index + 2).map((title) =>
+          searchAnilistAnime(title, 1, 1),
+        ),
+      )),
+    );
+  }
   const results: AnilistAnime[] = [];
   const seen = new Set<number>();
   let firstError: unknown = null;

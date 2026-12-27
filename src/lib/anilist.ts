@@ -358,6 +358,13 @@ const RELEASE_STATUSES: readonly string[] = [
 ];
 const SEASONS: readonly string[] = ["WINTER", "SPRING", "SUMMER", "FALL"];
 
+/** URL de imagem do AniList; o placeholder "default.jpg" vira null. */
+function cleanImageUrl(value: string | null | undefined): string | null {
+  const cleaned = cleanString(value);
+  if (!cleaned || cleaned.endsWith("/default.jpg")) return null;
+  return cleaned;
+}
+
 function cleanString(value: string | null | undefined): string | null {
   const trimmed = value?.trim();
   return trimmed ? trimmed : null;
@@ -768,7 +775,7 @@ function normalizeExtras(raw: RawExtrasMedia): AnilistAnimeExtras {
       name,
       role: cleanString(edge?.role) ?? "SUPPORTING",
       imageUrl:
-        cleanString(node?.image?.large) ?? cleanString(node?.image?.medium),
+        cleanImageUrl(node?.image?.large) ?? cleanImageUrl(node?.image?.medium),
       voiceActorName: cleanString(edge?.voiceActors?.[0]?.name?.full),
     });
   }
@@ -791,7 +798,7 @@ function normalizeExtras(raw: RawExtrasMedia): AnilistAnimeExtras {
       name,
       role,
       imageUrl:
-        cleanString(node?.image?.large) ?? cleanString(node?.image?.medium),
+        cleanImageUrl(node?.image?.large) ?? cleanImageUrl(node?.image?.medium),
     });
   }
 

@@ -1,3 +1,24 @@
 import { auth } from "@/lib/auth/server";
+import { rewriteDevLanOrigin } from "@/lib/auth/dev-lan-origin";
 
-export const { GET, POST, PUT, PATCH, DELETE } = auth.handler();
+const handler = auth.handler();
+
+type AuthHandler = typeof handler.GET;
+
+/**
+ * Proxy do Neon Auth. Em desenvolvimento, acessos pelo IP da LAN
+ * (celular) têm o Origin reescrito para localhost antes do proxy,
+ * senão o Neon Auth responde 403 INVALID_ORIGIN e o login pelo
+ * celular não funciona. Em produção é passthrough (ver
+ * src/lib/auth/dev-lan-origin.ts).
+ */
+function withDevLanOrigin(fn: AuthHandler): AuthHandler {
+  return async (request, context) =>
+    fn(await rewriteDevLanOrigin(request), context);
+}
+
+export const GET = withDevLanOrigin(handler.GET);
+export const POST = withDevLanOrigin(handler.POST);
+export const PUT = withDevLanOrigin(handler.PUT);
+export const PATCH = withDevLanOrigin(handler.PATCH);
+export const DELETE = withDevLanOrigin(handler.DELETE);

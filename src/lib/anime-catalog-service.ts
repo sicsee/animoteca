@@ -11,6 +11,7 @@ import {
 } from "@/lib/anime-matching";
 import { prisma } from "@/lib/db";
 import { getMovieDetails, getTvDetails, getTvSeasonDetails } from "@/lib/tmdb";
+import { computeEpisodeProgress } from "@/lib/episode-progress";
 
 /**
  * Service de catálogo: AniList é a fonte principal e o TMDB é complemento
@@ -467,8 +468,21 @@ async function ensureEntries(
  * Reutilizado pela rota de sync e pela adição via AniList/TMDB.
  */
 export async function syncTmdbSeasons(animeId: string, tmdbId: number) {
-  const details = await getTvDetails(tmdbId);
+  const [details, anime] = await Promise.all([
+    getTvDetails(tmdbId),
+    prisma.anime.findUnique({
+      where: { id: animeId },
+      select: { episodeCount: true },
+    }),
+  ]);
   let synced = 0;
+  const syncedEpisodes: Array<{
+    id: string;
+    seasonNumber: number;
+    episodeNumber: number;
+    airDate: string | null;
+    watched: boolean;
+  }> = [];
   for (const seasonInfo of details.seasons ?? []) {
     const season = await getTvSeasonDetails(tmdbId, seasonInfo.season_number);
     const savedSeason = await prisma.animeSeason.upsert({
@@ -515,8 +529,32 @@ export async function syncTmdbSeasons(animeId: string, tmdbId: number) {
       );
       synced += batch.length;
     }
+    for (const episode of season.episodes) {
+      syncedEpisodes.push({
+        id: String(episode.id),
+        seasonNumber: season.season_number,
+        episodeNumber: episode.episode_number,
+        airDate: episode.air_date ?? null,
+        watched: false,
+      });
+    }
   }
-  return { seasons: details.seasons?.length ?? 0, episodes: synced };
+  // O retorno conta o fluxo principal (episode-progress.ts), o mesmo
+  // total que a biblioteca/ficha exibem: temporadas >= 1 e episódios
+  // já exibidos, até o total do AniList. Especiais/futuros continuam
+  // sincronizados no banco, mas fora dessa conta (vão nos campos
+  // próprios para quem quiser detalhar).
+  const summary = computeEpisodeProgress({
+    episodeCount: anime?.episodeCount,
+    episodes: syncedEpisodes,
+  });
+  return {
+    seasons: summary.mainSeasonCount,
+    episodes: summary.windowEpisodes.length,
+    specialsEpisodes: summary.specialsEpisodes,
+    futureEpisodes: summary.futureEpisodes,
+    totalSyncedEpisodes: synced,
+  };
 }
 
 async function syncSeasonsBestEffort(anime: {

@@ -1,5 +1,6 @@
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { SettingsForm } from "@/components/settings-form";
+import { AccountDeleteForm } from "@/components/account-delete-form";
 import { ProfileSettingsForm } from "@/components/profile-settings-form";
 import { ProfileAccessState } from "@/components/profile-access-state";
 import { getActiveProfile } from "@/lib/active-profile-server";
@@ -29,6 +30,7 @@ export default async function SettingsPage() {
         </p>
         <ProfileSettingsForm profile={active.profile} />
         <SettingsForm profileId={active.profile.id} />
+        <AccountDeleteForm />
       </section>
     </WorkspaceShell>
   );

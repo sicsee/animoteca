@@ -27,6 +27,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { computeEpisodeProgress } from "@/lib/episode-progress";
 
 export const dynamic = "force-dynamic";
 
@@ -154,33 +155,27 @@ export default async function AnimeDetailPage({
     };
   });
 
-  // Progresso do perfil ativo: episódios marcados como assistidos
-  // sobre o total conhecido (AniList > temporadas TMDB > episódios
-  // sincronizados).
-  const watchedByActive = activeProfile
-    ? anime.seasons.reduce(
-        (sum, season) =>
-          sum +
-          season.episodes.filter((episode) =>
-            episode.progress.some(
+  // Progresso do perfil ativo pela regra única (episode-progress.ts):
+  // mesmo total/próximo/auto-concluir da biblioteca e da API, sem
+  // especiais (temporada 0), futuros ou além do total do AniList.
+  const progressSummary = computeEpisodeProgress({
+    episodeCount: anime.episodeCount,
+    episodes: anime.seasons.flatMap((season) =>
+      season.episodes.map((episode) => ({
+        id: episode.id,
+        seasonNumber: season.seasonNumber,
+        episodeNumber: episode.episodeNumber,
+        airDate: episode.airDate,
+        watched: activeProfile
+          ? episode.progress.some(
               (progress) => progress.profileId === activeProfile.id,
-            ),
-          ).length,
-        0,
-      )
-    : 0;
-  const syncedEpisodeCount = anime.seasons.reduce(
-    (sum, season) => sum + season.episodes.length,
-    0,
-  );
-  const seasonEpisodeTotal = anime.seasons.reduce(
-    (sum, season) => sum + (season.episodeCount ?? 0),
-    0,
-  );
-  const knownEpisodeTotal =
-    anime.episodeCount ??
-    (seasonEpisodeTotal > 0 ? seasonEpisodeTotal : null) ??
-    (syncedEpisodeCount > 0 ? syncedEpisodeCount : null);
+            )
+          : false,
+      })),
+    ),
+  });
+  const watchedByActive = progressSummary.watchedEpisodes;
+  const knownEpisodeTotal = progressSummary.totalEpisodes;
   const progressPercent =
     knownEpisodeTotal && knownEpisodeTotal > 0
       ? Math.min(100, Math.round((watchedByActive / knownEpisodeTotal) * 100))

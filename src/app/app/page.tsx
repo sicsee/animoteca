@@ -9,6 +9,7 @@ import { cookies } from "next/headers";
 import { translator } from "@/lib/i18n";
 import { resolveAnimePosterUrl } from "@/lib/tmdb-image";
 import { getLocale } from "@/lib/locale";
+import { computeEpisodeProgress } from "@/lib/episode-progress";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = translator(await getLocale());
@@ -51,6 +52,7 @@ async function Dashboard() {
           select: {
             id: true,
             title: true,
+            episodeCount: true,
             posterPath: true,
             coverImageUrl: true,
             releaseDate: true,
@@ -66,6 +68,7 @@ async function Dashboard() {
                     id: true,
                     episodeNumber: true,
                     name: true,
+                    airDate: true,
                     progress: { where: { profile: profileWhere }, select: { id: true } },
                   },
                 },
@@ -86,15 +89,28 @@ async function Dashboard() {
     posterUrl: resolveAnimePosterUrl(entry.anime),
     year: entry.anime.seasonYear ?? entry.anime.releaseDate?.getFullYear() ?? null,
     rating: entry.anime.ratings[0]?.rating != null ? Number(entry.anime.ratings[0].rating) : null,
-    episodes: entry.anime.seasons.flatMap((season) =>
-      season.episodes.map((ep) => ({
-        id: ep.id,
-        seasonNumber: season.seasonNumber,
-        episodeNumber: ep.episodeNumber,
-        name: ep.name,
-        watched: ep.progress.length > 0,
-      })),
-    ),
+    // Só o fluxo principal (episode-progress.ts): o próximo episódio
+    // da sessão nunca é especial (temporada 0), futuro ou além do
+    // total do AniList.
+    episodes: computeEpisodeProgress({
+      episodeCount: entry.anime.episodeCount,
+      episodes: entry.anime.seasons.flatMap((season) =>
+        season.episodes.map((ep) => ({
+          id: ep.id,
+          seasonNumber: season.seasonNumber,
+          episodeNumber: ep.episodeNumber,
+          airDate: ep.airDate,
+          watched: ep.progress.length > 0,
+          name: ep.name,
+        })),
+      ),
+    }).windowEpisodes.map((ep) => ({
+      id: ep.id,
+      seasonNumber: ep.seasonNumber,
+      episodeNumber: ep.episodeNumber,
+      name: ep.name ?? "",
+      watched: ep.watched,
+    })),
   }));
 
   return (

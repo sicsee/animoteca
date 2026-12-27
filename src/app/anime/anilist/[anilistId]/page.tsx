@@ -20,6 +20,7 @@ import {
   translator,
 } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { findTmdbMatchForAnilist } from "@/lib/anime-matching";
 
 export const dynamic = "force-dynamic";
 
@@ -101,6 +102,15 @@ export default async function AnilistAnimePreview({
   if (!detail) notFound();
 
   const item = normalizeAnilistAnime(detail, anilistId);
+  // Sinopse em português quando há match confiável no TMDB (a mesma
+  // regra da adição); sem match, fica a descrição do AniList. A busca
+  // TMDB tem cache de 1 h no fetch e qualquer falha vira null.
+  const tmdbMatch = await findTmdbMatchForAnilist({
+    format: item.format,
+    year: item.seasonYear,
+    titles: [item.titleRomaji, item.titleEnglish, item.titleNative],
+  }).catch(() => null);
+  const synopsis = tmdbMatch?.overview ?? item.description;
   const original = item.titleNative ?? item.titleRomaji;
   const seasonLabel =
     item.season && item.seasonYear
@@ -205,7 +215,7 @@ export default async function AnilistAnimePreview({
       />
       <section className="anime-preview-overview">
         <p className="profile-kicker">{t("preview.synopsis")}</p>
-        <p>{item.description || t("preview.noSynopsis")}</p>
+        <p>{synopsis || t("preview.noSynopsis")}</p>
         {(item.genres.length > 0 || item.studios.length > 0) && (
           <p style={{ marginTop: 14, color: "var(--ink-dim)", fontSize: 12, lineHeight: 1.8 }}>
             {item.genres.length > 0 && <>{t("preview.genres", { genres: item.genres.join(", ") })}</>}

@@ -22,12 +22,18 @@ import type { AnimeListStatusValue } from "@/lib/anime-status";
  * Resolução das listas editoriais no AniList + cruzamento com o
  * catálogo local e com a biblioteca do perfil ativo (Fase 4, frente B).
  *
- * Estratégia de rede (rate limit do AniList é por IP):
+ * Estratégia de rede (rate limit do AniList é por IP, 30/min medido
+ * em 2026-12-27; cada alias do lote conta 1 unidade, então uma lista
+ * de 12 itens custa 12 — a grade fria inteira custaria 120):
  * - Uma requisição em lote por lista (`searchAnilistAnimeBatch`, aliases
  *   GraphQL), em vez de uma busca por item.
  * - Cache em memória por slug: 12 h quando todos os itens resolvem,
- *   5 min quando algo degrada (para tentar de novo logo, sem martelar).
- * - A grade resolve no máximo 2 listas por vez.
+ *   5 min quando algo degrada sem ser rate limit, e só o Retry-After
+ *   (15–90 s) quando é 429, para a próxima visita já tentar de novo.
+ * - A grade resolve no máximo 2 listas por vez e para de disparar
+ *   lotes novos depois do primeiro 429 (as restantes degradam sem
+ *   entrar no cache), então cada visita ~1 min depois aquece mais
+ *   duas listas em vez de travar tudo por 5 min.
  * - Se o lote falhar por motivo que não seja 429 (ex.: complexidade da
  *   query recusada), cai para buscas individuais com concorrência 3.
  * - 429 ou falha de rede: item degradado (título da definição, sem capa,
@@ -53,7 +59,12 @@ type ResolvedItem = {
 
 type CacheEntry = { expiresAt: number; items: ResolvedItem[] };
 const listCache = new Map<string, CacheEntry>();
-const inFlight = new Map<string, Promise<ResolvedItem[]>>();
+type ResolveOutcome = {
+  items: ResolvedItem[];
+  /** Segundos de Retry-After quando a degradação foi por 429. */
+  rateLimitedRetryAfterSeconds: number | null;
+};
+const inFlight = new Map<string, Promise<ResolveOutcome>>();
 
 /** Normaliza título para comparação: sem acentos/caixa/pontuação. */
 export function normalizeEditorialTitle(value: string): string {
@@ -155,7 +166,7 @@ async function mapWithConcurrency<T, R>(
 
 async function resolveListItems(
   definition: EditorialListDefinition,
-): Promise<ResolvedItem[]> {
+): Promise<ResolveOutcome> {
   const degraded = (): ResolvedItem[] =>
     definition.items.map((item) => ({ definition: item, anime: null }));
 
@@ -166,10 +177,13 @@ async function resolveListItems(
       CANDIDATES_PER_ITEM,
     );
   } catch (error) {
-    // 429: não insistir — degrada a lista inteira e o cache curto
-    // agenda a próxima tentativa para daqui a alguns minutos.
+    // 429: não insistir — degrada a lista inteira; o cache dura só o
+    // Retry-After para a próxima visita tentar de novo.
     if (error instanceof AnilistError && error.status === 429) {
-      return degraded();
+      return {
+        items: degraded(),
+        rateLimitedRetryAfterSeconds: error.retryAfterSeconds ?? 60,
+      };
     }
     // Outro erro (ex.: query em lote recusada): busca item a item,
     // com concorrência limitada; cada falha degrada só aquele item.
@@ -186,42 +200,65 @@ async function resolveListItems(
     );
   }
 
-  return definition.items.map((item, index) => ({
-    definition: item,
-    anime: pickEditorialMatch(item, candidateLists[index] ?? []),
-  }));
+  return {
+    items: definition.items.map((item, index) => ({
+      definition: item,
+      anime: pickEditorialMatch(item, candidateLists[index] ?? []),
+    })),
+    rateLimitedRetryAfterSeconds: null,
+  };
 }
 
 /** Resolve uma lista (com cache por slug e deduplicação em voo). */
-export async function resolveEditorialList(
-  slug: string,
-): Promise<{ definition: EditorialListDefinition; items: ResolvedItem[] } | null> {
+export async function resolveEditorialList(slug: string): Promise<{
+  definition: EditorialListDefinition;
+  items: ResolvedItem[];
+  rateLimited: boolean;
+} | null> {
   const definition = getEditorialListDefinition(slug);
   if (!definition) return null;
 
   const cached = listCache.get(slug);
   if (cached && cached.expiresAt > Date.now()) {
-    return { definition, items: cached.items };
+    return { definition, items: cached.items, rateLimited: false };
   }
   const pending = inFlight.get(slug);
-  if (pending) return { definition, items: await pending };
+  if (pending) {
+    const outcome = await pending;
+    return {
+      definition,
+      items: outcome.items,
+      rateLimited: outcome.rateLimitedRetryAfterSeconds !== null,
+    };
+  }
 
   const promise = resolveListItems(definition)
-    .then((items) => {
-      const allResolved = items.every((item) => item.anime !== null);
+    .then((outcome) => {
+      const allResolved = outcome.items.every((item) => item.anime !== null);
+      const ttlMs = allResolved
+        ? RESOLVED_CACHE_TTL_MS
+        : outcome.rateLimitedRetryAfterSeconds !== null
+          ? Math.min(
+              90,
+              Math.max(15, outcome.rateLimitedRetryAfterSeconds),
+            ) * 1000
+          : DEGRADED_CACHE_TTL_MS;
       listCache.set(slug, {
-        items,
-        expiresAt:
-          Date.now() +
-          (allResolved ? RESOLVED_CACHE_TTL_MS : DEGRADED_CACHE_TTL_MS),
+        items: outcome.items,
+        expiresAt: Date.now() + ttlMs,
       });
-      return items;
+      return outcome;
     })
     .finally(() => {
       inFlight.delete(slug);
     });
   inFlight.set(slug, promise);
-  return { definition, items: await promise };
+  const outcome = await promise;
+  return {
+    definition,
+    items: outcome.items,
+    rateLimited: outcome.rateLimitedRetryAfterSeconds !== null,
+  };
 }
 
 type LocalCross = {
@@ -289,11 +326,26 @@ function progressFrom(
 export async function loadEditorialListCards(
   profileId: string,
 ): Promise<EditorialListCardData[]> {
+  // Para de disparar lotes depois do primeiro 429: com 30/min e
+  // 12 unidades por lista, insistir só degrada o resto e ainda
+  // consome a janela. As listas não tentadas degradam nesta visita
+  // sem entrar no cache; a próxima visita aquece as seguintes.
+  let rateLimited = false;
   const resolvedLists = await mapWithConcurrency(
     EDITORIAL_LISTS,
     LIST_CONCURRENCY,
     async (definition) => {
+      if (rateLimited) {
+        return {
+          definition,
+          items: definition.items.map((item) => ({
+            definition: item,
+            anime: null,
+          })),
+        };
+      }
       const resolved = await resolveEditorialList(definition.slug);
+      if (resolved?.rateLimited) rateLimited = true;
       return { definition, items: resolved?.items ?? [] };
     },
   );
