@@ -455,8 +455,8 @@ export type AnimeSeasonUncheckedUpdateManyWithoutAnimeNestedInput = {
   deleteMany?: Prisma.AnimeSeasonScalarWhereInput | Prisma.AnimeSeasonScalarWhereInput[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
+export type IntFieldUpdateOperationsInput = {
+  set?: number
   increment?: number
   decrement?: number
   multiply?: number

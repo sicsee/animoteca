@@ -55,3 +55,7 @@ build-tsc.txt
 tsc-errors.txt
 tsc-out.txt
 nul
+
+# local logs
+*.log
+!/.env.example

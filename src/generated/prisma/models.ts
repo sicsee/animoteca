@@ -10,8 +10,13 @@
  */
 export type * from './models/Profile'
 export type * from './models/Anime'
+export type * from './models/AnimeListEntry'
+export type * from './models/ProfileTag'
+export type * from './models/AnimeEntryTag'
+export type * from './models/SavedAnimeList'
 export type * from './models/AnimeSeason'
 export type * from './models/AnimeEpisode'
 export type * from './models/AnimeRating'
+export type * from './models/AnimeTop10Item'
 export type * from './models/EpisodeProgress'
 export type * from './commonInputTypes'

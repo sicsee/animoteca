@@ -15,3 +15,48 @@ export const AnimeKind = {
 } as const
 
 export type AnimeKind = (typeof AnimeKind)[keyof typeof AnimeKind]
+
+
+export const AnimeFormat = {
+  TV: 'TV',
+  TV_SHORT: 'TV_SHORT',
+  MOVIE: 'MOVIE',
+  SPECIAL: 'SPECIAL',
+  OVA: 'OVA',
+  ONA: 'ONA',
+  MUSIC: 'MUSIC'
+} as const
+
+export type AnimeFormat = (typeof AnimeFormat)[keyof typeof AnimeFormat]
+
+
+export const AnimeReleaseStatus = {
+  FINISHED: 'FINISHED',
+  RELEASING: 'RELEASING',
+  NOT_YET_RELEASED: 'NOT_YET_RELEASED',
+  CANCELLED: 'CANCELLED',
+  HIATUS: 'HIATUS'
+} as const
+
+export type AnimeReleaseStatus = (typeof AnimeReleaseStatus)[keyof typeof AnimeReleaseStatus]
+
+
+export const AnimeSeasonName = {
+  WINTER: 'WINTER',
+  SPRING: 'SPRING',
+  SUMMER: 'SUMMER',
+  FALL: 'FALL'
+} as const
+
+export type AnimeSeasonName = (typeof AnimeSeasonName)[keyof typeof AnimeSeasonName]
+
+
+export const AnimeListStatus = {
+  WATCHLIST: 'WATCHLIST',
+  WATCHING: 'WATCHING',
+  PAUSED: 'PAUSED',
+  DROPPED: 'DROPPED',
+  COMPLETED: 'COMPLETED'
+} as const
+
+export type AnimeListStatus = (typeof AnimeListStatus)[keyof typeof AnimeListStatus]

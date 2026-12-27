@@ -4,11 +4,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Anime Plays",
     short_name: "Anime Plays",
-    description: "Seu espaço para acompanhar filmes e séries de anime.",
+    description: "Registre animes, episódios, avaliações e títulos para assistir.",
     start_url: "/",
     display: "standalone",
-    background_color: "#10101a",
-    theme_color: "#10101a",
+    background_color: "#0e1120",
+    theme_color: "#0e1120",
     lang: "pt-BR",
     icons: [
       {
@@ -24,7 +24,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        src: "/icon-512.png",
+        src: "/maskable-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
@@ -32,4 +32,3 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
   };
 }
-

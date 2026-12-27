@@ -1,7 +1,8 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Info, X, Sparkles } from "lucide-react";
+import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { useLocale } from "@/components/locale-provider";
 
 type ToastKind = "success" | "error" | "info";
 type ToastItem = { id: number; message: string; kind: ToastKind };
@@ -14,6 +15,7 @@ type ToastApi = {
 const ToastContext = createContext<ToastApi | null>(null);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const { t } = useLocale();
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
   const timers = useRef(new Map<number, number>());
@@ -46,25 +48,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className="toast-viewport" aria-label="Notificações" aria-live="polite" aria-relevant="additions text">
+      <div className="toast-viewport" aria-label={t("common.notifications")} aria-live="polite" aria-relevant="additions text">
         {items.map((item) => {
           const Icon = item.kind === "success" ? CheckCircle2 : item.kind === "error" ? AlertCircle : Info;
           const colors = item.kind === "success"
-            ? "border-[var(--accent-line)] bg-[var(--bg-elevated)] text-[var(--ink)]"
+            ? "border-[var(--line-strong)] bg-[var(--bg-elev)] text-[var(--ink)]"
             : item.kind === "error"
-              ? "border-red-400/30 bg-[#21191a] text-[var(--ink)]"
-              : "border-[var(--line-strong)] bg-[var(--bg-elevated)] text-[var(--ink)]";
-          const iconColor = item.kind === "error" ? "text-red-300" : "text-[var(--accent)]";
+              ? "border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--ink)]"
+              : "border-[var(--line-strong)] bg-[var(--bg-elev)] text-[var(--ink)]";
+          const iconColor = item.kind === "error" ? "text-[var(--brand-ink)]" : "text-[var(--link)]";
           return (
-            <div key={item.id} role={item.kind === "error" ? "alert" : "status"} className={`toast-enter relative flex items-center gap-3.5 overflow-hidden rounded-[var(--radius-lg)] border px-4 py-3.5 shadow-[var(--shadow)] ${colors}`}>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-md)] border border-[var(--accent-line)] bg-[var(--accent-soft)]">
-                {item.kind === "success" ? <Sparkles className={`h-[17px] w-[17px] ${iconColor}`} aria-hidden="true" /> : <Icon className={`h-[17px] w-[17px] ${iconColor}`} aria-hidden="true" />}
+            <div key={item.id} role={item.kind === "error" ? "alert" : "status"} className={`toast-enter relative flex items-center gap-3 overflow-hidden rounded-[var(--radius-sm)] border px-4 py-3 shadow-[var(--shadow-soft)] ${colors}`}>
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[var(--radius-xs)] border border-[var(--line)] bg-white/[0.03]">
+                <Icon className={`h-[17px] w-[17px] ${iconColor}`} aria-hidden="true" />
               </span>
               <p className="min-w-0 flex-1 text-[13px] font-medium leading-relaxed tracking-[0.005em]">{item.message}</p>
-              <button type="button" onClick={() => dismiss(item.id)} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-white/35 transition hover:bg-white/[0.07] hover:text-white/80" aria-label="Fechar notificação">
+              <button type="button" onClick={() => dismiss(item.id)} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[var(--ink-dim)] transition hover:bg-white/[0.07] hover:text-[var(--ink)] active:scale-95" aria-label={t("common.closeNotification")}>
                 <X size={15} />
               </button>
-              <span aria-hidden="true" className="absolute inset-x-4 bottom-0 h-px bg-[var(--accent-line)]" />
             </div>
           );
         })}

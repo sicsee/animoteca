@@ -12,7 +12,11 @@ const adapter = globalForPrisma.prismaAdapter ?? new PrismaPg({
   connectionTimeoutMillis: 5_000,
 });
 
-export const prisma = globalForPrisma.prisma ?? new PrismaClient({
+// The dev server can retain a client instance generated before a new Prisma
+// model was added. Recreate that cached instance when its delegate is missing.
+const cachedClient = globalForPrisma.prisma;
+const hasCurrentSchema = cachedClient && "animeListEntry" in cachedClient && "animeTop10Item" in cachedClient && "profileTag" in cachedClient && "savedAnimeList" in cachedClient;
+export const prisma = hasCurrentSchema ? cachedClient : new PrismaClient({
   adapter,
   log: process.env.NODE_ENV === "development" ? ["error", "warn"] : ["error"],
 });

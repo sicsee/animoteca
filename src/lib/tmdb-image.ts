@@ -23,3 +23,20 @@ export function tmdbBackdropUrl(
 ) {
   return tmdbImage(path, size as "w780");
 }
+
+/** Capa do card/poster: TMDB quando houver, senão a capa do AniList (e vice-versa). */
+export function resolveAnimePosterUrl(anime: {
+  posterPath?: string | null;
+  coverImageUrl?: string | null;
+}) {
+  return tmdbImage(anime.posterPath) ?? anime.coverImageUrl ?? null;
+}
+
+/** Backdrop do hero: TMDB quando houver, senão banner/capa do AniList. */
+export function resolveAnimeBackdropUrl(anime: {
+  backdropPath?: string | null;
+  bannerImageUrl?: string | null;
+  coverImageUrl?: string | null;
+}) {
+  return tmdbImage(anime.backdropPath, "w780") ?? anime.bannerImageUrl ?? anime.coverImageUrl ?? null;
+}

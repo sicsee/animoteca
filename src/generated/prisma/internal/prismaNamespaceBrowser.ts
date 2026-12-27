@@ -53,9 +53,14 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Profile: 'Profile',
   Anime: 'Anime',
+  AnimeListEntry: 'AnimeListEntry',
+  ProfileTag: 'ProfileTag',
+  AnimeEntryTag: 'AnimeEntryTag',
+  SavedAnimeList: 'SavedAnimeList',
   AnimeSeason: 'AnimeSeason',
   AnimeEpisode: 'AnimeEpisode',
   AnimeRating: 'AnimeRating',
+  AnimeTop10Item: 'AnimeTop10Item',
   EpisodeProgress: 'EpisodeProgress'
 } as const
 
@@ -77,9 +82,16 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const ProfileScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   avatarUrl: 'avatarUrl',
+  bio: 'bio',
+  bannerUrl: 'bannerUrl',
   color: 'color',
+  locale: 'locale',
+  soundsEnabled: 'soundsEnabled',
+  defaultAddStatus: 'defaultAddStatus',
+  defaultLibrarySort: 'defaultLibrarySort',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -90,18 +102,84 @@ export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeo
 export const AnimeScalarFieldEnum = {
   id: 'id',
   tmdbId: 'tmdbId',
+  anilistId: 'anilistId',
+  malId: 'malId',
   kind: 'kind',
   title: 'title',
   originalTitle: 'originalTitle',
+  titleRomaji: 'titleRomaji',
+  titleEnglish: 'titleEnglish',
+  titleNative: 'titleNative',
   overview: 'overview',
   posterPath: 'posterPath',
   backdropPath: 'backdropPath',
+  coverImageUrl: 'coverImageUrl',
+  bannerImageUrl: 'bannerImageUrl',
   releaseDate: 'releaseDate',
+  format: 'format',
+  releaseStatus: 'releaseStatus',
+  season: 'season',
+  seasonYear: 'seasonYear',
+  episodeCount: 'episodeCount',
+  durationMinutes: 'durationMinutes',
+  genres: 'genres',
+  tags: 'tags',
+  studios: 'studios',
+  averageScore: 'averageScore',
+  popularity: 'popularity',
+  nextAiringEpisodeNumber: 'nextAiringEpisodeNumber',
+  nextAiringAt: 'nextAiringAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AnimeScalarFieldEnum = (typeof AnimeScalarFieldEnum)[keyof typeof AnimeScalarFieldEnum]
+
+
+export const AnimeListEntryScalarFieldEnum = {
+  id: 'id',
+  animeId: 'animeId',
+  profileId: 'profileId',
+  status: 'status',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AnimeListEntryScalarFieldEnum = (typeof AnimeListEntryScalarFieldEnum)[keyof typeof AnimeListEntryScalarFieldEnum]
+
+
+export const ProfileTagScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  name: 'name',
+  normalizedName: 'normalizedName',
+  color: 'color',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfileTagScalarFieldEnum = (typeof ProfileTagScalarFieldEnum)[keyof typeof ProfileTagScalarFieldEnum]
+
+
+export const AnimeEntryTagScalarFieldEnum = {
+  entryId: 'entryId',
+  tagId: 'tagId',
+  createdAt: 'createdAt'
+} as const
+
+export type AnimeEntryTagScalarFieldEnum = (typeof AnimeEntryTagScalarFieldEnum)[keyof typeof AnimeEntryTagScalarFieldEnum]
+
+
+export const SavedAnimeListScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  listSlug: 'listSlug',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedAnimeListScalarFieldEnum = (typeof SavedAnimeListScalarFieldEnum)[keyof typeof SavedAnimeListScalarFieldEnum]
 
 
 export const AnimeSeasonScalarFieldEnum = {
@@ -134,10 +212,22 @@ export const AnimeRatingScalarFieldEnum = {
   profileId: 'profileId',
   rating: 'rating',
   review: 'review',
+  isFavorite: 'isFavorite',
   updatedAt: 'updatedAt'
 } as const
 
 export type AnimeRatingScalarFieldEnum = (typeof AnimeRatingScalarFieldEnum)[keyof typeof AnimeRatingScalarFieldEnum]
+
+
+export const AnimeTop10ItemScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  animeId: 'animeId',
+  rank: 'rank',
+  createdAt: 'createdAt'
+} as const
+
+export type AnimeTop10ItemScalarFieldEnum = (typeof AnimeTop10ItemScalarFieldEnum)[keyof typeof AnimeTop10ItemScalarFieldEnum]
 
 
 export const EpisodeProgressScalarFieldEnum = {

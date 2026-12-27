@@ -40,6 +40,7 @@ export type AnimeRatingMinAggregateOutputType = {
   profileId: string | null
   rating: runtime.Decimal | null
   review: string | null
+  isFavorite: boolean | null
   updatedAt: Date | null
 }
 
@@ -49,6 +50,7 @@ export type AnimeRatingMaxAggregateOutputType = {
   profileId: string | null
   rating: runtime.Decimal | null
   review: string | null
+  isFavorite: boolean | null
   updatedAt: Date | null
 }
 
@@ -58,6 +60,7 @@ export type AnimeRatingCountAggregateOutputType = {
   profileId: number
   rating: number
   review: number
+  isFavorite: number
   updatedAt: number
   _all: number
 }
@@ -77,6 +80,7 @@ export type AnimeRatingMinAggregateInputType = {
   profileId?: true
   rating?: true
   review?: true
+  isFavorite?: true
   updatedAt?: true
 }
 
@@ -86,6 +90,7 @@ export type AnimeRatingMaxAggregateInputType = {
   profileId?: true
   rating?: true
   review?: true
+  isFavorite?: true
   updatedAt?: true
 }
 
@@ -95,6 +100,7 @@ export type AnimeRatingCountAggregateInputType = {
   profileId?: true
   rating?: true
   review?: true
+  isFavorite?: true
   updatedAt?: true
   _all?: true
 }
@@ -189,8 +195,9 @@ export type AnimeRatingGroupByOutputType = {
   id: string
   animeId: string
   profileId: string
-  rating: runtime.Decimal
+  rating: runtime.Decimal | null
   review: string | null
+  isFavorite: boolean
   updatedAt: Date
   _count: AnimeRatingCountAggregateOutputType | null
   _avg: AnimeRatingAvgAggregateOutputType | null
@@ -221,8 +228,9 @@ export type AnimeRatingWhereInput = {
   id?: Prisma.StringFilter<"AnimeRating"> | string
   animeId?: Prisma.StringFilter<"AnimeRating"> | string
   profileId?: Prisma.StringFilter<"AnimeRating"> | string
-  rating?: Prisma.DecimalFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.DecimalNullableFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.StringNullableFilter<"AnimeRating"> | string | null
+  isFavorite?: Prisma.BoolFilter<"AnimeRating"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"AnimeRating"> | Date | string
   anime?: Prisma.XOR<Prisma.AnimeScalarRelationFilter, Prisma.AnimeWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -232,8 +240,9 @@ export type AnimeRatingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   animeId?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
-  rating?: Prisma.SortOrder
+  rating?: Prisma.SortOrderInput | Prisma.SortOrder
   review?: Prisma.SortOrderInput | Prisma.SortOrder
+  isFavorite?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   anime?: Prisma.AnimeOrderByWithRelationInput
   profile?: Prisma.ProfileOrderByWithRelationInput
@@ -247,8 +256,9 @@ export type AnimeRatingWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.AnimeRatingWhereInput | Prisma.AnimeRatingWhereInput[]
   animeId?: Prisma.StringFilter<"AnimeRating"> | string
   profileId?: Prisma.StringFilter<"AnimeRating"> | string
-  rating?: Prisma.DecimalFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.DecimalNullableFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.StringNullableFilter<"AnimeRating"> | string | null
+  isFavorite?: Prisma.BoolFilter<"AnimeRating"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"AnimeRating"> | Date | string
   anime?: Prisma.XOR<Prisma.AnimeScalarRelationFilter, Prisma.AnimeWhereInput>
   profile?: Prisma.XOR<Prisma.ProfileScalarRelationFilter, Prisma.ProfileWhereInput>
@@ -258,8 +268,9 @@ export type AnimeRatingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   animeId?: Prisma.SortOrder
   profileId?: Prisma.SortOrder
-  rating?: Prisma.SortOrder
+  rating?: Prisma.SortOrderInput | Prisma.SortOrder
   review?: Prisma.SortOrderInput | Prisma.SortOrder
+  isFavorite?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AnimeRatingCountOrderByAggregateInput
   _avg?: Prisma.AnimeRatingAvgOrderByAggregateInput
@@ -275,15 +286,17 @@ export type AnimeRatingScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"AnimeRating"> | string
   animeId?: Prisma.StringWithAggregatesFilter<"AnimeRating"> | string
   profileId?: Prisma.StringWithAggregatesFilter<"AnimeRating"> | string
-  rating?: Prisma.DecimalWithAggregatesFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.DecimalNullableWithAggregatesFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.StringNullableWithAggregatesFilter<"AnimeRating"> | string | null
+  isFavorite?: Prisma.BoolWithAggregatesFilter<"AnimeRating"> | boolean
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"AnimeRating"> | Date | string
 }
 
 export type AnimeRatingCreateInput = {
   id?: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
   anime: Prisma.AnimeCreateNestedOneWithoutRatingsInput
   profile: Prisma.ProfileCreateNestedOneWithoutRatingsInput
@@ -293,15 +306,17 @@ export type AnimeRatingUncheckedCreateInput = {
   id?: string
   animeId: string
   profileId: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
 }
 
 export type AnimeRatingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   anime?: Prisma.AnimeUpdateOneRequiredWithoutRatingsNestedInput
   profile?: Prisma.ProfileUpdateOneRequiredWithoutRatingsNestedInput
@@ -311,8 +326,9 @@ export type AnimeRatingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   animeId?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -320,15 +336,17 @@ export type AnimeRatingCreateManyInput = {
   id?: string
   animeId: string
   profileId: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
 }
 
 export type AnimeRatingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -336,8 +354,9 @@ export type AnimeRatingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   animeId?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -362,6 +381,7 @@ export type AnimeRatingCountOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   review?: Prisma.SortOrder
+  isFavorite?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -375,6 +395,7 @@ export type AnimeRatingMaxOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   review?: Prisma.SortOrder
+  isFavorite?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -384,6 +405,7 @@ export type AnimeRatingMinOrderByAggregateInput = {
   profileId?: Prisma.SortOrder
   rating?: Prisma.SortOrder
   review?: Prisma.SortOrder
+  isFavorite?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -475,8 +497,8 @@ export type AnimeRatingUncheckedUpdateManyWithoutAnimeNestedInput = {
   deleteMany?: Prisma.AnimeRatingScalarWhereInput | Prisma.AnimeRatingScalarWhereInput[]
 }
 
-export type DecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
   decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
   multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -485,8 +507,9 @@ export type DecimalFieldUpdateOperationsInput = {
 
 export type AnimeRatingCreateWithoutProfileInput = {
   id?: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
   anime: Prisma.AnimeCreateNestedOneWithoutRatingsInput
 }
@@ -494,8 +517,9 @@ export type AnimeRatingCreateWithoutProfileInput = {
 export type AnimeRatingUncheckedCreateWithoutProfileInput = {
   id?: string
   animeId: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
 }
 
@@ -532,15 +556,17 @@ export type AnimeRatingScalarWhereInput = {
   id?: Prisma.StringFilter<"AnimeRating"> | string
   animeId?: Prisma.StringFilter<"AnimeRating"> | string
   profileId?: Prisma.StringFilter<"AnimeRating"> | string
-  rating?: Prisma.DecimalFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.DecimalNullableFilter<"AnimeRating"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.StringNullableFilter<"AnimeRating"> | string | null
+  isFavorite?: Prisma.BoolFilter<"AnimeRating"> | boolean
   updatedAt?: Prisma.DateTimeFilter<"AnimeRating"> | Date | string
 }
 
 export type AnimeRatingCreateWithoutAnimeInput = {
   id?: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
   profile: Prisma.ProfileCreateNestedOneWithoutRatingsInput
 }
@@ -548,8 +574,9 @@ export type AnimeRatingCreateWithoutAnimeInput = {
 export type AnimeRatingUncheckedCreateWithoutAnimeInput = {
   id?: string
   profileId: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
 }
 
@@ -582,15 +609,17 @@ export type AnimeRatingUpdateManyWithWhereWithoutAnimeInput = {
 export type AnimeRatingCreateManyProfileInput = {
   id?: string
   animeId: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
 }
 
 export type AnimeRatingUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   anime?: Prisma.AnimeUpdateOneRequiredWithoutRatingsNestedInput
 }
@@ -598,31 +627,35 @@ export type AnimeRatingUpdateWithoutProfileInput = {
 export type AnimeRatingUncheckedUpdateWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   animeId?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AnimeRatingUncheckedUpdateManyWithoutProfileInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   animeId?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AnimeRatingCreateManyAnimeInput = {
   id?: string
   profileId: string
-  rating: runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: string | null
+  isFavorite?: boolean
   updatedAt?: Date | string
 }
 
 export type AnimeRatingUpdateWithoutAnimeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   profile?: Prisma.ProfileUpdateOneRequiredWithoutRatingsNestedInput
 }
@@ -630,16 +663,18 @@ export type AnimeRatingUpdateWithoutAnimeInput = {
 export type AnimeRatingUncheckedUpdateWithoutAnimeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AnimeRatingUncheckedUpdateManyWithoutAnimeInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   profileId?: Prisma.StringFieldUpdateOperationsInput | string
-  rating?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  rating?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   review?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -651,6 +686,7 @@ export type AnimeRatingSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   profileId?: boolean
   rating?: boolean
   review?: boolean
+  isFavorite?: boolean
   updatedAt?: boolean
   anime?: boolean | Prisma.AnimeDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -662,6 +698,7 @@ export type AnimeRatingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   profileId?: boolean
   rating?: boolean
   review?: boolean
+  isFavorite?: boolean
   updatedAt?: boolean
   anime?: boolean | Prisma.AnimeDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -673,6 +710,7 @@ export type AnimeRatingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   profileId?: boolean
   rating?: boolean
   review?: boolean
+  isFavorite?: boolean
   updatedAt?: boolean
   anime?: boolean | Prisma.AnimeDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -684,10 +722,11 @@ export type AnimeRatingSelectScalar = {
   profileId?: boolean
   rating?: boolean
   review?: boolean
+  isFavorite?: boolean
   updatedAt?: boolean
 }
 
-export type AnimeRatingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "animeId" | "profileId" | "rating" | "review" | "updatedAt", ExtArgs["result"]["animeRating"]>
+export type AnimeRatingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "animeId" | "profileId" | "rating" | "review" | "isFavorite" | "updatedAt", ExtArgs["result"]["animeRating"]>
 export type AnimeRatingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   anime?: boolean | Prisma.AnimeDefaultArgs<ExtArgs>
   profile?: boolean | Prisma.ProfileDefaultArgs<ExtArgs>
@@ -711,8 +750,9 @@ export type $AnimeRatingPayload<ExtArgs extends runtime.Types.Extensions.Interna
     id: string
     animeId: string
     profileId: string
-    rating: runtime.Decimal
+    rating: runtime.Decimal | null
     review: string | null
+    isFavorite: boolean
     updatedAt: Date
   }, ExtArgs["result"]["animeRating"]>
   composites: {}
@@ -1144,6 +1184,7 @@ export interface AnimeRatingFieldRefs {
   readonly profileId: Prisma.FieldRef<"AnimeRating", 'String'>
   readonly rating: Prisma.FieldRef<"AnimeRating", 'Decimal'>
   readonly review: Prisma.FieldRef<"AnimeRating", 'String'>
+  readonly isFavorite: Prisma.FieldRef<"AnimeRating", 'Boolean'>
   readonly updatedAt: Prisma.FieldRef<"AnimeRating", 'DateTime'>
 }
     

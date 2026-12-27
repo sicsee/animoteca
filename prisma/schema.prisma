@@ -9,41 +9,195 @@ datasource db {
 
 model Profile {
   id        String   @id @default(cuid())
+  userId    String?
   name      String
   avatarUrl String?
+  // Bio curta do perfil (máx. 280 caracteres, validado na API).
+  bio       String?
+  // Banner panorâmico do perfil. Por enquanto guarda data URL
+  // (upload recortado/comprimido no cliente) ou URL http(s) legada;
+  // migrar para storage de arquivos quando houver um.
+  bannerUrl String?
   color     String   @default("#e53935")
+  // Preferências do perfil (Fase 4, frente A; ver /api/settings).
+  // locale: "pt" | "en" (validado na API). defaultLibrarySort usa os
+  // valores reais de ordenação da biblioteca (src/lib/profile-tags.ts):
+  // "recent" (padrão) | "added" | "title" | "rating" | "year" | "progress".
+  locale             String          @default("pt")
+  soundsEnabled      Boolean         @default(false)
+  defaultAddStatus   AnimeListStatus @default(WATCHLIST)
+  defaultLibrarySort String          @default("recent")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ratings   AnimeRating[]
   progress  EpisodeProgress[]
+  listEntries AnimeListEntry[]
+  top10 AnimeTop10Item[]
+  tags ProfileTag[]
+  savedLists SavedAnimeList[]
 
-  @@index([createdAt])
+  @@index([userId, createdAt])
   @@map("profiles")
 }
 
 model Anime {
-  id          String   @id @default(cuid())
-  tmdbId      Int      @unique
-  kind        AnimeKind
-  title       String
-  originalTitle String?
-  overview    String?
-  posterPath  String?
-  backdropPath String?
-  releaseDate DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  seasons     AnimeSeason[]
-  ratings     AnimeRating[]
+  id                      String              @id @default(cuid())
+  // TMDB vira opcional: animes vindos só do AniList não têm tmdbId.
+  // Postgres trata NULL como distinto, então @@unique([tmdbId, kind])
+  // continua valendo para linhas com tmdbId e não bloqueia várias sem ele.
+  tmdbId                  Int?
+  anilistId               Int?                @unique
+  malId                   Int?
+  kind                    AnimeKind
+  title                   String
+  originalTitle           String?
+  titleRomaji             String?
+  titleEnglish            String?
+  titleNative             String?
+  overview                String?
+  posterPath              String?
+  backdropPath            String?
+  coverImageUrl           String?
+  bannerImageUrl          String?
+  releaseDate             DateTime?
+  format                  AnimeFormat?
+  releaseStatus           AnimeReleaseStatus?
+  season                  AnimeSeasonName?
+  seasonYear              Int?
+  episodeCount            Int?
+  durationMinutes         Int?
+  genres                  String[]            @default([])
+  tags                    String[]            @default([])
+  studios                 String[]            @default([])
+  averageScore            Int?
+  popularity              Int?
+  nextAiringEpisodeNumber Int?
+  nextAiringAt            DateTime?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  seasons                 AnimeSeason[]
+  ratings                 AnimeRating[]
+  listEntries             AnimeListEntry[]
+  top10                   AnimeTop10Item[]
 
+  @@unique([tmdbId, kind])
   @@index([title])
   @@index([kind, releaseDate])
+  @@index([malId])
+  @@index([format, releaseStatus])
+  @@index([seasonYear, season])
   @@map("anime")
 }
 
 enum AnimeKind {
   SERIES
   MOVIE
+}
+
+// Formato do AniList (MediaFormat), sem os valores que não são anime.
+enum AnimeFormat {
+  TV
+  TV_SHORT
+  MOVIE
+  SPECIAL
+  OVA
+  ONA
+  MUSIC
+}
+
+// Status de lançamento do AniList (MediaStatus).
+enum AnimeReleaseStatus {
+  FINISHED
+  RELEASING
+  NOT_YET_RELEASED
+  CANCELLED
+  HIATUS
+}
+
+// Estação de lançamento do AniList (MediaSeason).
+enum AnimeSeasonName {
+  WINTER
+  SPRING
+  SUMMER
+  FALL
+}
+
+enum AnimeListStatus {
+  WATCHLIST
+  WATCHING
+  PAUSED
+  DROPPED
+  COMPLETED
+}
+
+model AnimeListEntry {
+  id          String          @id @default(cuid())
+  animeId     String
+  profileId   String
+  status      AnimeListStatus @default(WATCHLIST)
+  // Datas de início/conclusão controladas pela API (ver src/lib/anime-status.ts).
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  anime       Anime           @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  profile     Profile         @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  // Tags pessoais do perfil aplicadas a esta entrada (Fase 4).
+  // Não confundir com Anime.tags (tags do AniList, do catálogo).
+  entryTags   AnimeEntryTag[]
+
+  @@unique([animeId, profileId])
+  @@index([profileId, status, updatedAt])
+  @@map("anime_list_entries")
+}
+
+// Tag pessoal de um perfil (Fase 4, frente A). Cada perfil tem as suas;
+// sem compartilhamento entre perfis/contas. normalizedName é o nome sem
+// acentos/caixa/espaços duplicados (src/lib/profile-tags.ts) e garante
+// que "Ação" e "acao" não virem duas tags do mesmo perfil.
+model ProfileTag {
+  id             String          @id @default(cuid())
+  profileId      String
+  name           String
+  normalizedName String
+  color          String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  profile        Profile         @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  entryTags      AnimeEntryTag[]
+
+  @@unique([profileId, normalizedName])
+  @@index([profileId, name])
+  @@map("profile_tags")
+}
+
+// Ligação entrada <-> tag pessoal. Apagar a entrada ou a tag remove só
+// a ligação (cascade nos dois lados).
+model AnimeEntryTag {
+  entryId   String
+  tagId     String
+  createdAt DateTime       @default(now())
+  entry     AnimeListEntry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+  tag       ProfileTag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([entryId, tagId])
+  @@index([tagId])
+  @@map("anime_entry_tags")
+}
+
+// Lista editorial salva pelo perfil (Fase 4). Guarda só o slug da lista
+// (padrão seguro a-z0-9- validado na API); o catálogo editorial em si é
+// da frente B e não é referenciado aqui.
+model SavedAnimeList {
+  id        String   @id @default(cuid())
+  profileId String
+  listSlug  String
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, listSlug])
+  @@index([profileId, createdAt])
+  @@map("saved_anime_lists")
 }
 
 model AnimeSeason {
@@ -80,8 +234,9 @@ model AnimeRating {
   id        String   @id @default(cuid())
   animeId   String
   profileId String
-  rating    Decimal  @db.Decimal(3, 1)
+  rating    Decimal? @db.Decimal(3, 1)
   review    String?
+  isFavorite Boolean @default(false)
   updatedAt DateTime @updatedAt
   anime     Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
   profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
@@ -89,6 +244,21 @@ model AnimeRating {
   @@unique([animeId, profileId])
   @@index([profileId, updatedAt])
   @@map("anime_ratings")
+}
+
+model AnimeTop10Item {
+  id        String   @id @default(cuid())
+  profileId String
+  animeId   String
+  rank      Int
+  createdAt DateTime @default(now())
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  anime     Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, animeId])
+  @@unique([profileId, rank])
+  @@index([profileId, rank])
+  @@map("anime_top10_items")
 }
 
 model EpisodeProgress {

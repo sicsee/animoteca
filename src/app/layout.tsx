@@ -1,27 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import { getLocale } from "@/lib/locale";
+import { LocaleProvider } from "@/components/locale-provider";
 import { ToastProvider } from "@/components/toast-provider";
 import "./globals.css";
-
-const poppins = localFont({
-  src: [
-    { path: "../../public/fonts/poppins-400-latin.woff2", weight: "400" },
-    { path: "../../public/fonts/poppins-500-latin.woff2", weight: "500" },
-    { path: "../../public/fonts/poppins-600-latin.woff2", weight: "600" },
-    { path: "../../public/fonts/poppins-700-latin.woff2", weight: "700" },
-    { path: "../../public/fonts/poppins-800-latin.woff2", weight: "800" },
-  ],
-  variable: "--font-poppins",
-  display: "swap",
-});
-
-const montserrat = localFont({
-  src: "../../public/fonts/montserrat-500-700-latin.woff2",
-  weight: "500 700",
-  variable: "--font-montserrat",
-  display: "swap",
-});
+import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: {
@@ -29,8 +11,8 @@ export const metadata: Metadata = {
     template: "%s · Anime Plays",
   },
   description:
-    "Organize seu diário de animes: registre o que assistiu, avalie títulos e mantenha sua lista do que quer ver. Simples, bonito e feito para fãs.",
-  manifest: "/manifest.json",
+    "Registre animes e episódios assistidos, avaliações e títulos que quer ver.",
+  manifest: "/manifest.webmanifest",
   applicationName: "Anime Plays",
   appleWebApp: {
     capable: true,
@@ -41,13 +23,14 @@ export const metadata: Metadata = {
     icon: [
       { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
       { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
-    apple: "/apple-touch-icon.png",
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-    title: "Anime Plays — Seu diário de animes",
+      title: "Anime Plays — Diário de animes",
     description:
-      "Registre o que assistiu, avalie títulos e monte sua lista. O diário de animes feito para você.",
+      "Registre episódios, avaliações e títulos para assistir.",
     type: "website",
     locale: "pt_BR",
     siteName: "Anime Plays",
@@ -55,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#100F16",
+  themeColor: "#0e1120",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -68,9 +51,9 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${poppins.variable} ${montserrat.variable}`}>
+    <html lang={locale} className={cn("dark", "font-sans")}>
       <body className="app-body">
-        <ToastProvider>{children}</ToastProvider>
+        <LocaleProvider initialLocale={locale}><ToastProvider>{children}</ToastProvider></LocaleProvider>
       </body>
     </html>
   );

@@ -399,9 +399,14 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Profile: 'Profile',
   Anime: 'Anime',
+  AnimeListEntry: 'AnimeListEntry',
+  ProfileTag: 'ProfileTag',
+  AnimeEntryTag: 'AnimeEntryTag',
+  SavedAnimeList: 'SavedAnimeList',
   AnimeSeason: 'AnimeSeason',
   AnimeEpisode: 'AnimeEpisode',
   AnimeRating: 'AnimeRating',
+  AnimeTop10Item: 'AnimeTop10Item',
   EpisodeProgress: 'EpisodeProgress'
 } as const
 
@@ -418,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "profile" | "anime" | "animeSeason" | "animeEpisode" | "animeRating" | "episodeProgress"
+    modelProps: "profile" | "anime" | "animeListEntry" | "profileTag" | "animeEntryTag" | "savedAnimeList" | "animeSeason" | "animeEpisode" | "animeRating" | "animeTop10Item" | "episodeProgress"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -567,6 +572,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.AnimeCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.AnimeCountAggregateOutputType> | number
+        }
+      }
+    }
+    AnimeListEntry: {
+      payload: Prisma.$AnimeListEntryPayload<ExtArgs>
+      fields: Prisma.AnimeListEntryFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnimeListEntryFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnimeListEntryFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>
+        }
+        findFirst: {
+          args: Prisma.AnimeListEntryFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnimeListEntryFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>
+        }
+        findMany: {
+          args: Prisma.AnimeListEntryFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>[]
+        }
+        create: {
+          args: Prisma.AnimeListEntryCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>
+        }
+        createMany: {
+          args: Prisma.AnimeListEntryCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnimeListEntryCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>[]
+        }
+        delete: {
+          args: Prisma.AnimeListEntryDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>
+        }
+        update: {
+          args: Prisma.AnimeListEntryUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>
+        }
+        deleteMany: {
+          args: Prisma.AnimeListEntryDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnimeListEntryUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnimeListEntryUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>[]
+        }
+        upsert: {
+          args: Prisma.AnimeListEntryUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeListEntryPayload>
+        }
+        aggregate: {
+          args: Prisma.AnimeListEntryAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnimeListEntry>
+        }
+        groupBy: {
+          args: Prisma.AnimeListEntryGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnimeListEntryGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnimeListEntryCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnimeListEntryCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProfileTag: {
+      payload: Prisma.$ProfileTagPayload<ExtArgs>
+      fields: Prisma.ProfileTagFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProfileTagFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProfileTagFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>
+        }
+        findFirst: {
+          args: Prisma.ProfileTagFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProfileTagFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>
+        }
+        findMany: {
+          args: Prisma.ProfileTagFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>[]
+        }
+        create: {
+          args: Prisma.ProfileTagCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>
+        }
+        createMany: {
+          args: Prisma.ProfileTagCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProfileTagCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>[]
+        }
+        delete: {
+          args: Prisma.ProfileTagDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>
+        }
+        update: {
+          args: Prisma.ProfileTagUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProfileTagDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProfileTagUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProfileTagUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProfileTagUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProfileTagPayload>
+        }
+        aggregate: {
+          args: Prisma.ProfileTagAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProfileTag>
+        }
+        groupBy: {
+          args: Prisma.ProfileTagGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileTagGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProfileTagCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProfileTagCountAggregateOutputType> | number
+        }
+      }
+    }
+    AnimeEntryTag: {
+      payload: Prisma.$AnimeEntryTagPayload<ExtArgs>
+      fields: Prisma.AnimeEntryTagFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnimeEntryTagFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnimeEntryTagFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>
+        }
+        findFirst: {
+          args: Prisma.AnimeEntryTagFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnimeEntryTagFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>
+        }
+        findMany: {
+          args: Prisma.AnimeEntryTagFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>[]
+        }
+        create: {
+          args: Prisma.AnimeEntryTagCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>
+        }
+        createMany: {
+          args: Prisma.AnimeEntryTagCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnimeEntryTagCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>[]
+        }
+        delete: {
+          args: Prisma.AnimeEntryTagDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>
+        }
+        update: {
+          args: Prisma.AnimeEntryTagUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>
+        }
+        deleteMany: {
+          args: Prisma.AnimeEntryTagDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnimeEntryTagUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnimeEntryTagUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>[]
+        }
+        upsert: {
+          args: Prisma.AnimeEntryTagUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeEntryTagPayload>
+        }
+        aggregate: {
+          args: Prisma.AnimeEntryTagAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnimeEntryTag>
+        }
+        groupBy: {
+          args: Prisma.AnimeEntryTagGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnimeEntryTagGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnimeEntryTagCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnimeEntryTagCountAggregateOutputType> | number
+        }
+      }
+    }
+    SavedAnimeList: {
+      payload: Prisma.$SavedAnimeListPayload<ExtArgs>
+      fields: Prisma.SavedAnimeListFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SavedAnimeListFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SavedAnimeListFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>
+        }
+        findFirst: {
+          args: Prisma.SavedAnimeListFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SavedAnimeListFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>
+        }
+        findMany: {
+          args: Prisma.SavedAnimeListFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>[]
+        }
+        create: {
+          args: Prisma.SavedAnimeListCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>
+        }
+        createMany: {
+          args: Prisma.SavedAnimeListCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SavedAnimeListCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>[]
+        }
+        delete: {
+          args: Prisma.SavedAnimeListDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>
+        }
+        update: {
+          args: Prisma.SavedAnimeListUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>
+        }
+        deleteMany: {
+          args: Prisma.SavedAnimeListDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SavedAnimeListUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SavedAnimeListUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>[]
+        }
+        upsert: {
+          args: Prisma.SavedAnimeListUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SavedAnimeListPayload>
+        }
+        aggregate: {
+          args: Prisma.SavedAnimeListAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSavedAnimeList>
+        }
+        groupBy: {
+          args: Prisma.SavedAnimeListGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedAnimeListGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SavedAnimeListCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SavedAnimeListCountAggregateOutputType> | number
         }
       }
     }
@@ -792,6 +1093,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AnimeTop10Item: {
+      payload: Prisma.$AnimeTop10ItemPayload<ExtArgs>
+      fields: Prisma.AnimeTop10ItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AnimeTop10ItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AnimeTop10ItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>
+        }
+        findFirst: {
+          args: Prisma.AnimeTop10ItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AnimeTop10ItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>
+        }
+        findMany: {
+          args: Prisma.AnimeTop10ItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>[]
+        }
+        create: {
+          args: Prisma.AnimeTop10ItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>
+        }
+        createMany: {
+          args: Prisma.AnimeTop10ItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AnimeTop10ItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>[]
+        }
+        delete: {
+          args: Prisma.AnimeTop10ItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>
+        }
+        update: {
+          args: Prisma.AnimeTop10ItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.AnimeTop10ItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AnimeTop10ItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AnimeTop10ItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.AnimeTop10ItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AnimeTop10ItemPayload>
+        }
+        aggregate: {
+          args: Prisma.AnimeTop10ItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAnimeTop10Item>
+        }
+        groupBy: {
+          args: Prisma.AnimeTop10ItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnimeTop10ItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AnimeTop10ItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AnimeTop10ItemCountAggregateOutputType> | number
+        }
+      }
+    }
     EpisodeProgress: {
       payload: Prisma.$EpisodeProgressPayload<ExtArgs>
       fields: Prisma.EpisodeProgressFieldRefs
@@ -907,9 +1282,16 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 
 export const ProfileScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   avatarUrl: 'avatarUrl',
+  bio: 'bio',
+  bannerUrl: 'bannerUrl',
   color: 'color',
+  locale: 'locale',
+  soundsEnabled: 'soundsEnabled',
+  defaultAddStatus: 'defaultAddStatus',
+  defaultLibrarySort: 'defaultLibrarySort',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -920,18 +1302,84 @@ export type ProfileScalarFieldEnum = (typeof ProfileScalarFieldEnum)[keyof typeo
 export const AnimeScalarFieldEnum = {
   id: 'id',
   tmdbId: 'tmdbId',
+  anilistId: 'anilistId',
+  malId: 'malId',
   kind: 'kind',
   title: 'title',
   originalTitle: 'originalTitle',
+  titleRomaji: 'titleRomaji',
+  titleEnglish: 'titleEnglish',
+  titleNative: 'titleNative',
   overview: 'overview',
   posterPath: 'posterPath',
   backdropPath: 'backdropPath',
+  coverImageUrl: 'coverImageUrl',
+  bannerImageUrl: 'bannerImageUrl',
   releaseDate: 'releaseDate',
+  format: 'format',
+  releaseStatus: 'releaseStatus',
+  season: 'season',
+  seasonYear: 'seasonYear',
+  episodeCount: 'episodeCount',
+  durationMinutes: 'durationMinutes',
+  genres: 'genres',
+  tags: 'tags',
+  studios: 'studios',
+  averageScore: 'averageScore',
+  popularity: 'popularity',
+  nextAiringEpisodeNumber: 'nextAiringEpisodeNumber',
+  nextAiringAt: 'nextAiringAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type AnimeScalarFieldEnum = (typeof AnimeScalarFieldEnum)[keyof typeof AnimeScalarFieldEnum]
+
+
+export const AnimeListEntryScalarFieldEnum = {
+  id: 'id',
+  animeId: 'animeId',
+  profileId: 'profileId',
+  status: 'status',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AnimeListEntryScalarFieldEnum = (typeof AnimeListEntryScalarFieldEnum)[keyof typeof AnimeListEntryScalarFieldEnum]
+
+
+export const ProfileTagScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  name: 'name',
+  normalizedName: 'normalizedName',
+  color: 'color',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProfileTagScalarFieldEnum = (typeof ProfileTagScalarFieldEnum)[keyof typeof ProfileTagScalarFieldEnum]
+
+
+export const AnimeEntryTagScalarFieldEnum = {
+  entryId: 'entryId',
+  tagId: 'tagId',
+  createdAt: 'createdAt'
+} as const
+
+export type AnimeEntryTagScalarFieldEnum = (typeof AnimeEntryTagScalarFieldEnum)[keyof typeof AnimeEntryTagScalarFieldEnum]
+
+
+export const SavedAnimeListScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  listSlug: 'listSlug',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedAnimeListScalarFieldEnum = (typeof SavedAnimeListScalarFieldEnum)[keyof typeof SavedAnimeListScalarFieldEnum]
 
 
 export const AnimeSeasonScalarFieldEnum = {
@@ -964,10 +1412,22 @@ export const AnimeRatingScalarFieldEnum = {
   profileId: 'profileId',
   rating: 'rating',
   review: 'review',
+  isFavorite: 'isFavorite',
   updatedAt: 'updatedAt'
 } as const
 
 export type AnimeRatingScalarFieldEnum = (typeof AnimeRatingScalarFieldEnum)[keyof typeof AnimeRatingScalarFieldEnum]
+
+
+export const AnimeTop10ItemScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  animeId: 'animeId',
+  rank: 'rank',
+  createdAt: 'createdAt'
+} as const
+
+export type AnimeTop10ItemScalarFieldEnum = (typeof AnimeTop10ItemScalarFieldEnum)[keyof typeof AnimeTop10ItemScalarFieldEnum]
 
 
 export const EpisodeProgressScalarFieldEnum = {
@@ -1025,6 +1485,27 @@ export type ListStringFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaMod
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeListStatus'
+ */
+export type EnumAnimeListStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeListStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeListStatus[]'
+ */
+export type ListEnumAnimeListStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeListStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'DateTime'
  */
 export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
@@ -1063,6 +1544,48 @@ export type EnumAnimeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
  * Reference to a field of type 'AnimeKind[]'
  */
 export type ListEnumAnimeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeFormat'
+ */
+export type EnumAnimeFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeFormat'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeFormat[]'
+ */
+export type ListEnumAnimeFormatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeFormat[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeReleaseStatus'
+ */
+export type EnumAnimeReleaseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeReleaseStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeReleaseStatus[]'
+ */
+export type ListEnumAnimeReleaseStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeReleaseStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeSeasonName'
+ */
+export type EnumAnimeSeasonNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeSeasonName'>
+    
+
+
+/**
+ * Reference to a field of type 'AnimeSeasonName[]'
+ */
+export type ListEnumAnimeSeasonNameFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AnimeSeasonName[]'>
     
 
 
@@ -1246,9 +1769,14 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   profile?: Prisma.ProfileOmit
   anime?: Prisma.AnimeOmit
+  animeListEntry?: Prisma.AnimeListEntryOmit
+  profileTag?: Prisma.ProfileTagOmit
+  animeEntryTag?: Prisma.AnimeEntryTagOmit
+  savedAnimeList?: Prisma.SavedAnimeListOmit
   animeSeason?: Prisma.AnimeSeasonOmit
   animeEpisode?: Prisma.AnimeEpisodeOmit
   animeRating?: Prisma.AnimeRatingOmit
+  animeTop10Item?: Prisma.AnimeTop10ItemOmit
   episodeProgress?: Prisma.EpisodeProgressOmit
 }
 

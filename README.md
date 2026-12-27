@@ -1,116 +1,72 @@
 # Anime Plays
 
-Tracker pessoal para acompanhar filmes e séries de anime com perfis independentes.
+Diário pessoal de animes: acompanhe o que quer assistir, o que está assistindo e o que já concluiu, com progresso por episódio, notas, reviews, favoritos e Top 10 por perfil.
+
+Uma conta pode ter **vários perfis**; cada perfil mantém seus próprios registros sobre o catálogo compartilhado. Não há funcionalidades de compartilhamento.
+
+## Funcionalidades
+
+- Conta com e-mail e senha via Neon Auth, com vários perfis por conta.
+- Tela principal prática: **Continuar assistindo** no topo (próximo episódio + botão "Assisti"), estatísticas e capas. Navegação por dock flutuante, paleta derivada da logo (máscara de raposa), animações com `prefers-reduced-motion`.
+- Descoberta e busca via **AniList** (fonte principal); **TMDB** complementa sinopse em português, imagens e temporadas/episódios quando há correspondência confiável (tipo, ano e título exato normalizado). Sem correspondência, o título fica só com AniList.
+- Cadastro completo pela prévia: um ou vários perfis (registro conjunto), status, nota, review, favorito e datas. Readicionar nunca rebaixa status nem apaga dados existentes.
+- Biblioteca/watchlist por perfil: quero assistir, assistindo, pausado, dropado e concluído; datas editáveis; filtros (texto, gênero, ano, formato, nota mínima, favoritos, tag), ordenação e paginação.
+- Nota de 0 a 10 (opcional), review, favorito, tags pessoais por perfil e Top 10 unificado.
+- Progresso por episódio que atualiza o status automaticamente.
+- Histórico em `/history`, listas editoriais em `/lists`, retrospectiva mensal em `/retrospective` (America/Sao_Paulo).
+- Perfil com bio/avatar/banner — edição apenas em `/settings` (imagens como data URL por enquanto, sem storage).
+- Configurações por perfil: português/inglês nas telas principais, sons da interface (desligados por padrão), status e ordenação padrão.
 
 ## Stack
 
-- **Next.js 16** (App Router) + TypeScript
-- **Tailwind CSS v4**
-- **Prisma** + **PostgreSQL (Neon)**
-- **TMDB API** para busca automática de filmes
+- Next.js 16 (App Router) + React 19 + TypeScript
+- Tailwind CSS v4
+- Prisma 7 + PostgreSQL no Neon
+- Neon Auth (e-mail e senha)
+- AniList (GraphQL, sem chave) + TMDB (complemento)
 
-## Funcionalidades (MVP)
+## Variáveis de ambiente
 
-- Login separado por conta: Nicolas (admin) e Ester
-- Passkeys separadas por conta
-- Dois perfis fixos: Nicolas e Ester
-- Busca de filmes pela API do TMDB
-- Cadastro de filme com avaliações separadas por perfil
-- Nota decimal de **0 a 10** (passo 0.5), review opcional, data assistida, favorito
-- Marcação **"Vimos juntos"**
-- Watchlist por perfil
-- Top 10 manual por perfil
-- Edição de perfil com bio, foto e cor de destaque extraída da imagem
-- Tags compartilhadas (ex.: Comfort Movie, Chorei, Cinema)
-- Dashboard, histórico, estatísticas e configurações
-- UI mobile-first com animações
+Copie `.env.example` para `.env.local` e preencha os valores reais (nunca versione valores reais):
 
-## Configuração
+| Variável | Uso |
+| --- | --- |
+| `DATABASE_URL` | Conexão pooled usada pelo app |
+| `DATABASE_URL_UNPOOLED` | Conexão direta usada pelas migrations do Prisma |
+| `NEON_AUTH_BASE_URL` | URL base do Neon Auth |
+| `NEON_AUTH_COOKIE_SECRET` | Segredo dos cookies de autenticação |
+| `TMDB_API_KEY` | Chave da API do TMDB |
 
-1. Instale dependências:
+## Rodar localmente
 
-```bash
+```powershell
 npm install
-```
-
-2. Copie o arquivo de ambiente:
-
-```bash
-cp .env.example .env
-```
-
-3. Preencha o `.env`:
-
-- `DATABASE_URL` / `DATABASE_URL_UNPOOLED`: conexão do Neon
-- `APP_PASSWORD`: senha da conta do Nicolas (admin)
-- `ESTER_PASSWORD`: senha exclusiva da conta da Ester
-- `SESSION_SECRET`: segredo longo aleatório (32+ chars)
-- `TMDB_API_KEY`: chave da API do TMDB (v3)
-
-4. Gere o client do Prisma e aplique o schema ao banco de desenvolvimento:
-
-```bash
-npm run db:generate
-npm run db:push
-npm run db:seed
-```
-
-5. Rode em desenvolvimento:
-
-```bash
+npx prisma generate
+npx prisma migrate deploy
 npm run dev
 ```
 
-Abra [http://localhost:3000](http://localhost:3000).
+Abre em http://localhost:3000. Para testar no celular na mesma rede, use o IP da máquina (ex.: `http://192.168.x.x:3000`).
 
-> Antes de executar `npm run db:push`, confirme que as duas URLs do banco apontam para um banco de desenvolvimento isolado. O comando altera o schema do banco configurado.
+Verificação:
 
-Cada conta mantém seus próprios registros e passkeys. A Ester pode consultar os dados do Nicolas, mas só altera os dados dela.
+```powershell
+npm run typecheck
+npm run build
+```
 
-## Deploy na Vercel
+## Deploy (Vercel)
 
-Antes do primeiro deploy desta versão, execute uma vez o SQL em `prisma/manual-migrations/20261211_add_passkey_profile.sql` no Neon de produção. Ele adiciona a conta associada às passkeys existentes sem removê-las; credenciais antigas ficam com Nicolas. Não execute a migração em um banco diferente do que será usado pela aplicação.
+1. Importe o repositório `sicsee/Anime-Plays` na Vercel (framework Next.js, sem ajustes).
+2. Cadastre as 5 variáveis acima em Settings → Environment Variables (Production e Preview), com os mesmos valores do `.env.local`.
+3. Deploy. O build já roda `prisma generate` antes do `next build`.
+4. Confira que o domínio de produção está liberado nas configurações do Neon Auth, se ele restringir origens.
 
-Configure estas variáveis no projeto Vercel:
+As migrations já aplicadas no Neon não precisam rodar de novo no deploy; para um banco novo, rode `npx prisma migrate deploy` uma vez apontando para ele.
 
-- `DATABASE_URL` e `DATABASE_URL_UNPOOLED`
-- `APP_PASSWORD` ou `APP_PASSWORD_SHA256` para Nicolas
-- `ESTER_PASSWORD` para Ester
-- `SESSION_SECRET` ou `AUTH_SECRET`
-- `TMDB_API_KEY`
-- `APP_URL` com a URL pública da aplicação
-- Opcional: `WEBAUTHN_ORIGIN` e `WEBAUTHN_RP_ID` com o domínio HTTPS público
+## Limitações conhecidas
 
-O build da Vercel já executa `prisma generate` antes de `next build`. Depois do deploy, entre com a senha de cada conta e cadastre a passkey em **Configurações**. A passkey atual do Nicolas permanece válida.
-
-## Scripts
-
-- `npm run dev` — desenvolvimento
-- `npm run build` — build de produção
-- `npm run start` — inicia produção
-- `npm run db:push` — aplica schema no banco
-- `npm run db:seed` — cria perfis/tags padrão
-- `npm run db:studio` — Prisma Studio
-
-## Rotina de manutenção
-
-Para cada mudança, trabalhe em uma branch e teste no localhost usando um banco de desenvolvimento separado. Confira os fluxos afetados e rode `npm run build`; depois envie a branch para a Vercel criar um Preview. Revise o Preview e os logs da Vercel antes de promover a mudança para produção.
-
-Para alterações de banco, aplique primeiro no banco de desenvolvimento e confira se os dados existentes continuam corretos. Antes de mexer no banco de produção, faça uma cópia/backup e use o SQL versionado em `prisma/manual-migrations/`. Evite `npm run db:push` contra produção sem revisar exatamente as alterações propostas.
-
-De tempos em tempos, revise os logs de erros da Vercel, confirme que o app abre e que login, cadastro de filmes e perfis continuam funcionando. Atualize dependências em mudanças pequenas, revise o `package-lock.json` e faça um Preview antes do deploy. Nunca envie `.env`, senhas ou chaves para o Git; mantenha as variáveis de produção nas configurações da Vercel.
-
-## Segurança
-
-- Senha e segredo de sessão ficam apenas no servidor (`.env`).
-- Sessão assinada com HMAC em cookie `HttpOnly`, `SameSite=Lax`, `Secure` em produção.
-- Middleware protege as rotas da aplicação.
-- Integração TMDB feita no servidor (chave não exposta ao cliente).
-
-## Estrutura
-
-- `prisma/schema.prisma` — modelo de dados
-- `src/app` — rotas (App Router)
-- `src/components` — componentes de UI
-- `src/lib` — auth, db, tmdb, utilitários
-- `docs/PLANEJAMENTO.md` — planejamento do produto
+- Avatar/banner guardados como data URL no banco (sem storage dedicado ainda).
+- Correspondência AniList→TMDB é estrita; títulos sem match ficam sem episódios do TMDB.
+- Histórico é derivado dos registros: mudanças para pausado/dropado e remoções não viram eventos próprios.
+- Importação de dados (AniList/MyAnimeList) ainda não implementada.

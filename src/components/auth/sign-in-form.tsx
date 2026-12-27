@@ -1,11 +1,17 @@
 "use client";
 
+// Precisa vir antes do @neon/auth: ele chama crypto.randomUUID() ao
+// importar, o que quebra fora de secure context (IP da rede local).
+import "@/lib/crypto-random-uuid-polyfill";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createAuthClient } from "@neon/auth/next";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
 import { useToast } from "@/components/toast-provider";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 
 const authClient = createAuthClient();
 
@@ -24,9 +30,9 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
   const copy = useMemo(() => {
     if (isSignUp) {
       return {
-        badge: "Comece grátis",
+        badge: "Cadastro",
         title: "Crie sua conta",
-        sub: "Em poucos segundos você já pode montar seu diário de animes.",
+        sub: "Use seu e-mail e uma senha com pelo menos oito caracteres.",
         submit: "Criar minha conta",
         submitting: "Criando conta…",
         switchText: "Já tem uma conta?",
@@ -39,7 +45,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     return {
       badge: "Bem-vindo de volta",
       title: "Entre no Anime Plays",
-      sub: "Acesse seu diário, suas notas e sua lista de animes.",
+        sub: "Entre para acessar seu diário e suas listas.",
       submit: "Entrar",
       submitting: "Entrando…",
       switchText: "Ainda não tem conta?",
@@ -122,7 +128,8 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
   }
 
   return (
-    <div className="auth-card">
+    <Card className="auth-card">
+      <CardContent className="auth-card-content">
       <div className="auth-card-header">
         <p className="auth-badge">
           <ShieldCheck size={14} aria-hidden="true" />
@@ -132,14 +139,14 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
         <p className="auth-sub">{copy.sub}</p>
       </div>
 
-      <form className="auth-form" onSubmit={submit} noValidate>
+      <form className="auth-form" onSubmit={submit}>
         <div className="field">
           <label className="field-label" htmlFor="email">E-mail</label>
           <div className="input-wrap">
             <span className="input-icon" aria-hidden="true">
               <Mail size={18} />
             </span>
-            <input
+            <Input
               id="email"
               name="email"
               type="email"
@@ -168,7 +175,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
             <span className="input-icon" aria-hidden="true">
               <Lock size={18} />
             </span>
-            <input
+            <Input
               id="password"
               name="password"
               type={showPassword ? "text" : "password"}
@@ -193,16 +200,16 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
         </div>
 
         {message ? (
-          <div className={`form-alert ${message.type === "error" ? "form-alert-error" : "form-alert-success"}`} role="status" aria-live="polite">
+          <div className={`form-alert ${message.type === "error" ? "form-alert-error" : "form-alert-success"}`} role={message.type === "error" ? "alert" : "status"} aria-live={message.type === "error" ? "assertive" : "polite"}>
             {message.text}
           </div>
         ) : null}
 
-        <button type="submit" className="btn btn-primary btn-block auth-submit" disabled={busy}>
+        <Button type="submit" className="auth-submit" disabled={busy}>
           {busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : null}
           <span>{busy ? copy.submitting : copy.submit}</span>
           {!busy ? <ArrowRight size={18} aria-hidden="true" /> : null}
-        </button>
+        </Button>
       </form>
 
       <p className="auth-switch">
@@ -226,6 +233,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
       <p className="auth-legal">
         Ao continuar, você concorda em usar o Anime Plays para organizar seu diário pessoal de animes.
       </p>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

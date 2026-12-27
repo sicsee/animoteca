@@ -28,6 +28,26 @@ export type Profile = Prisma.ProfileModel
  */
 export type Anime = Prisma.AnimeModel
 /**
+ * Model AnimeListEntry
+ * 
+ */
+export type AnimeListEntry = Prisma.AnimeListEntryModel
+/**
+ * Model ProfileTag
+ * 
+ */
+export type ProfileTag = Prisma.ProfileTagModel
+/**
+ * Model AnimeEntryTag
+ * 
+ */
+export type AnimeEntryTag = Prisma.AnimeEntryTagModel
+/**
+ * Model SavedAnimeList
+ * 
+ */
+export type SavedAnimeList = Prisma.SavedAnimeListModel
+/**
  * Model AnimeSeason
  * 
  */
@@ -42,6 +62,11 @@ export type AnimeEpisode = Prisma.AnimeEpisodeModel
  * 
  */
 export type AnimeRating = Prisma.AnimeRatingModel
+/**
+ * Model AnimeTop10Item
+ * 
+ */
+export type AnimeTop10Item = Prisma.AnimeTop10ItemModel
 /**
  * Model EpisodeProgress
  * 

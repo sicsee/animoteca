@@ -26,27 +26,48 @@ export type AggregateProfile = {
 
 export type ProfileMinAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   avatarUrl: string | null
+  bio: string | null
+  bannerUrl: string | null
   color: string | null
+  locale: string | null
+  soundsEnabled: boolean | null
+  defaultAddStatus: $Enums.AnimeListStatus | null
+  defaultLibrarySort: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type ProfileMaxAggregateOutputType = {
   id: string | null
+  userId: string | null
   name: string | null
   avatarUrl: string | null
+  bio: string | null
+  bannerUrl: string | null
   color: string | null
+  locale: string | null
+  soundsEnabled: boolean | null
+  defaultAddStatus: $Enums.AnimeListStatus | null
+  defaultLibrarySort: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
 
 export type ProfileCountAggregateOutputType = {
   id: number
+  userId: number
   name: number
   avatarUrl: number
+  bio: number
+  bannerUrl: number
   color: number
+  locale: number
+  soundsEnabled: number
+  defaultAddStatus: number
+  defaultLibrarySort: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -55,27 +76,48 @@ export type ProfileCountAggregateOutputType = {
 
 export type ProfileMinAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   avatarUrl?: true
+  bio?: true
+  bannerUrl?: true
   color?: true
+  locale?: true
+  soundsEnabled?: true
+  defaultAddStatus?: true
+  defaultLibrarySort?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type ProfileMaxAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   avatarUrl?: true
+  bio?: true
+  bannerUrl?: true
   color?: true
+  locale?: true
+  soundsEnabled?: true
+  defaultAddStatus?: true
+  defaultLibrarySort?: true
   createdAt?: true
   updatedAt?: true
 }
 
 export type ProfileCountAggregateInputType = {
   id?: true
+  userId?: true
   name?: true
   avatarUrl?: true
+  bio?: true
+  bannerUrl?: true
   color?: true
+  locale?: true
+  soundsEnabled?: true
+  defaultAddStatus?: true
+  defaultLibrarySort?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -155,9 +197,16 @@ export type ProfileGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ProfileGroupByOutputType = {
   id: string
+  userId: string | null
   name: string
   avatarUrl: string | null
+  bio: string | null
+  bannerUrl: string | null
   color: string
+  locale: string
+  soundsEnabled: boolean
+  defaultAddStatus: $Enums.AnimeListStatus
+  defaultLibrarySort: string
   createdAt: Date
   updatedAt: Date
   _count: ProfileCountAggregateOutputType | null
@@ -185,24 +234,46 @@ export type ProfileWhereInput = {
   OR?: Prisma.ProfileWhereInput[]
   NOT?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   id?: Prisma.StringFilter<"Profile"> | string
+  userId?: Prisma.StringNullableFilter<"Profile"> | string | null
   name?: Prisma.StringFilter<"Profile"> | string
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
+  bio?: Prisma.StringNullableFilter<"Profile"> | string | null
+  bannerUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   color?: Prisma.StringFilter<"Profile"> | string
+  locale?: Prisma.StringFilter<"Profile"> | string
+  soundsEnabled?: Prisma.BoolFilter<"Profile"> | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFilter<"Profile"> | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFilter<"Profile"> | string
   createdAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   ratings?: Prisma.AnimeRatingListRelationFilter
   progress?: Prisma.EpisodeProgressListRelationFilter
+  listEntries?: Prisma.AnimeListEntryListRelationFilter
+  top10?: Prisma.AnimeTop10ItemListRelationFilter
+  tags?: Prisma.ProfileTagListRelationFilter
+  savedLists?: Prisma.SavedAnimeListListRelationFilter
 }
 
 export type ProfileOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   color?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
+  soundsEnabled?: Prisma.SortOrder
+  defaultAddStatus?: Prisma.SortOrder
+  defaultLibrarySort?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   ratings?: Prisma.AnimeRatingOrderByRelationAggregateInput
   progress?: Prisma.EpisodeProgressOrderByRelationAggregateInput
+  listEntries?: Prisma.AnimeListEntryOrderByRelationAggregateInput
+  top10?: Prisma.AnimeTop10ItemOrderByRelationAggregateInput
+  tags?: Prisma.ProfileTagOrderByRelationAggregateInput
+  savedLists?: Prisma.SavedAnimeListOrderByRelationAggregateInput
 }
 
 export type ProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -210,20 +281,38 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
   OR?: Prisma.ProfileWhereInput[]
   NOT?: Prisma.ProfileWhereInput | Prisma.ProfileWhereInput[]
+  userId?: Prisma.StringNullableFilter<"Profile"> | string | null
   name?: Prisma.StringFilter<"Profile"> | string
   avatarUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
+  bio?: Prisma.StringNullableFilter<"Profile"> | string | null
+  bannerUrl?: Prisma.StringNullableFilter<"Profile"> | string | null
   color?: Prisma.StringFilter<"Profile"> | string
+  locale?: Prisma.StringFilter<"Profile"> | string
+  soundsEnabled?: Prisma.BoolFilter<"Profile"> | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFilter<"Profile"> | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFilter<"Profile"> | string
   createdAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   ratings?: Prisma.AnimeRatingListRelationFilter
   progress?: Prisma.EpisodeProgressListRelationFilter
+  listEntries?: Prisma.AnimeListEntryListRelationFilter
+  top10?: Prisma.AnimeTop10ItemListRelationFilter
+  tags?: Prisma.ProfileTagListRelationFilter
+  savedLists?: Prisma.SavedAnimeListListRelationFilter
 }, "id">
 
 export type ProfileOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bio?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   color?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
+  soundsEnabled?: Prisma.SortOrder
+  defaultAddStatus?: Prisma.SortOrder
+  defaultLibrarySort?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProfileCountOrderByAggregateInput
@@ -236,107 +325,200 @@ export type ProfileScalarWhereWithAggregatesInput = {
   OR?: Prisma.ProfileScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ProfileScalarWhereWithAggregatesInput | Prisma.ProfileScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Profile"> | string
+  userId?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   avatarUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  bio?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
+  bannerUrl?: Prisma.StringNullableWithAggregatesFilter<"Profile"> | string | null
   color?: Prisma.StringWithAggregatesFilter<"Profile"> | string
+  locale?: Prisma.StringWithAggregatesFilter<"Profile"> | string
+  soundsEnabled?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusWithAggregatesFilter<"Profile"> | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringWithAggregatesFilter<"Profile"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Profile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Profile"> | Date | string
 }
 
 export type ProfileCreateInput = {
   id?: string
+  userId?: string | null
   name: string
   avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
   color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
   progress?: Prisma.EpisodeProgressCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUncheckedCreateInput = {
   id?: string
+  userId?: string | null
   name: string
   avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
   color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
   progress?: Prisma.EpisodeProgressUncheckedCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagUncheckedCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
   progress?: Prisma.EpisodeProgressUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
   progress?: Prisma.EpisodeProgressUncheckedUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUncheckedUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileCreateManyInput = {
   id?: string
+  userId?: string | null
   name: string
   avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
   color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type ProfileUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProfileUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ProfileCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
+  soundsEnabled?: Prisma.SortOrder
+  defaultAddStatus?: Prisma.SortOrder
+  defaultLibrarySort?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ProfileMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
+  soundsEnabled?: Prisma.SortOrder
+  defaultAddStatus?: Prisma.SortOrder
+  defaultLibrarySort?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ProfileMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   avatarUrl?: Prisma.SortOrder
+  bio?: Prisma.SortOrder
+  bannerUrl?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  locale?: Prisma.SortOrder
+  soundsEnabled?: Prisma.SortOrder
+  defaultAddStatus?: Prisma.SortOrder
+  defaultLibrarySort?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -354,8 +536,58 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type EnumAnimeListStatusFieldUpdateOperationsInput = {
+  set?: $Enums.AnimeListStatus
+}
+
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type ProfileCreateNestedOneWithoutListEntriesInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutListEntriesInput, Prisma.ProfileUncheckedCreateWithoutListEntriesInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutListEntriesInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutListEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutListEntriesInput, Prisma.ProfileUncheckedCreateWithoutListEntriesInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutListEntriesInput
+  upsert?: Prisma.ProfileUpsertWithoutListEntriesInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutListEntriesInput, Prisma.ProfileUpdateWithoutListEntriesInput>, Prisma.ProfileUncheckedUpdateWithoutListEntriesInput>
+}
+
+export type ProfileCreateNestedOneWithoutTagsInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutTagsInput, Prisma.ProfileUncheckedCreateWithoutTagsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutTagsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutTagsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutTagsInput, Prisma.ProfileUncheckedCreateWithoutTagsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutTagsInput
+  upsert?: Prisma.ProfileUpsertWithoutTagsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutTagsInput, Prisma.ProfileUpdateWithoutTagsInput>, Prisma.ProfileUncheckedUpdateWithoutTagsInput>
+}
+
+export type ProfileCreateNestedOneWithoutSavedListsInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSavedListsInput, Prisma.ProfileUncheckedCreateWithoutSavedListsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSavedListsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutSavedListsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutSavedListsInput, Prisma.ProfileUncheckedCreateWithoutSavedListsInput>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutSavedListsInput
+  upsert?: Prisma.ProfileUpsertWithoutSavedListsInput
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutSavedListsInput, Prisma.ProfileUpdateWithoutSavedListsInput>, Prisma.ProfileUncheckedUpdateWithoutSavedListsInput>
 }
 
 export type ProfileCreateNestedOneWithoutRatingsInput = {
@@ -372,6 +604,20 @@ export type ProfileUpdateOneRequiredWithoutRatingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutRatingsInput, Prisma.ProfileUpdateWithoutRatingsInput>, Prisma.ProfileUncheckedUpdateWithoutRatingsInput>
 }
 
+export type ProfileCreateNestedOneWithoutTop10Input = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutTop10Input, Prisma.ProfileUncheckedCreateWithoutTop10Input>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutTop10Input
+  connect?: Prisma.ProfileWhereUniqueInput
+}
+
+export type ProfileUpdateOneRequiredWithoutTop10NestedInput = {
+  create?: Prisma.XOR<Prisma.ProfileCreateWithoutTop10Input, Prisma.ProfileUncheckedCreateWithoutTop10Input>
+  connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutTop10Input
+  upsert?: Prisma.ProfileUpsertWithoutTop10Input
+  connect?: Prisma.ProfileWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutTop10Input, Prisma.ProfileUpdateWithoutTop10Input>, Prisma.ProfileUncheckedUpdateWithoutTop10Input>
+}
+
 export type ProfileCreateNestedOneWithoutProgressInput = {
   create?: Prisma.XOR<Prisma.ProfileCreateWithoutProgressInput, Prisma.ProfileUncheckedCreateWithoutProgressInput>
   connectOrCreate?: Prisma.ProfileCreateOrConnectWithoutProgressInput
@@ -386,24 +632,346 @@ export type ProfileUpdateOneRequiredWithoutProgressNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProfileUpdateToOneWithWhereWithoutProgressInput, Prisma.ProfileUpdateWithoutProgressInput>, Prisma.ProfileUncheckedUpdateWithoutProgressInput>
 }
 
-export type ProfileCreateWithoutRatingsInput = {
+export type ProfileCreateWithoutListEntriesInput = {
   id?: string
+  userId?: string | null
   name: string
   avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
   color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileUncheckedCreateWithoutListEntriesInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressUncheckedCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagUncheckedCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileCreateOrConnectWithoutListEntriesInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutListEntriesInput, Prisma.ProfileUncheckedCreateWithoutListEntriesInput>
+}
+
+export type ProfileUpsertWithoutListEntriesInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutListEntriesInput, Prisma.ProfileUncheckedUpdateWithoutListEntriesInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutListEntriesInput, Prisma.ProfileUncheckedCreateWithoutListEntriesInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutListEntriesInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutListEntriesInput, Prisma.ProfileUncheckedUpdateWithoutListEntriesInput>
+}
+
+export type ProfileUpdateWithoutListEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutListEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUncheckedUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUncheckedUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileCreateWithoutTagsInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileUncheckedCreateWithoutTagsInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressUncheckedCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileCreateOrConnectWithoutTagsInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutTagsInput, Prisma.ProfileUncheckedCreateWithoutTagsInput>
+}
+
+export type ProfileUpsertWithoutTagsInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutTagsInput, Prisma.ProfileUncheckedUpdateWithoutTagsInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutTagsInput, Prisma.ProfileUncheckedCreateWithoutTagsInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutTagsInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutTagsInput, Prisma.ProfileUncheckedUpdateWithoutTagsInput>
+}
+
+export type ProfileUpdateWithoutTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutTagsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUncheckedUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileCreateWithoutSavedListsInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileUncheckedCreateWithoutSavedListsInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressUncheckedCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileCreateOrConnectWithoutSavedListsInput = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutSavedListsInput, Prisma.ProfileUncheckedCreateWithoutSavedListsInput>
+}
+
+export type ProfileUpsertWithoutSavedListsInput = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutSavedListsInput, Prisma.ProfileUncheckedUpdateWithoutSavedListsInput>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutSavedListsInput, Prisma.ProfileUncheckedCreateWithoutSavedListsInput>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutSavedListsInput = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutSavedListsInput, Prisma.ProfileUncheckedUpdateWithoutSavedListsInput>
+}
+
+export type ProfileUpdateWithoutSavedListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutSavedListsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUncheckedUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileCreateWithoutRatingsInput = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   progress?: Prisma.EpisodeProgressCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUncheckedCreateWithoutRatingsInput = {
   id?: string
+  userId?: string | null
   name: string
   avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
   color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   progress?: Prisma.EpisodeProgressUncheckedCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagUncheckedCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileCreateOrConnectWithoutRatingsInput = {
@@ -424,42 +992,186 @@ export type ProfileUpdateToOneWithWhereWithoutRatingsInput = {
 
 export type ProfileUpdateWithoutRatingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   progress?: Prisma.EpisodeProgressUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileUncheckedUpdateWithoutRatingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   progress?: Prisma.EpisodeProgressUncheckedUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUncheckedUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUncheckedUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileCreateWithoutTop10Input = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileUncheckedCreateWithoutTop10Input = {
+  id?: string
+  userId?: string | null
+  name: string
+  avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
+  color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
+  progress?: Prisma.EpisodeProgressUncheckedCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagUncheckedCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListUncheckedCreateNestedManyWithoutProfileInput
+}
+
+export type ProfileCreateOrConnectWithoutTop10Input = {
+  where: Prisma.ProfileWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutTop10Input, Prisma.ProfileUncheckedCreateWithoutTop10Input>
+}
+
+export type ProfileUpsertWithoutTop10Input = {
+  update: Prisma.XOR<Prisma.ProfileUpdateWithoutTop10Input, Prisma.ProfileUncheckedUpdateWithoutTop10Input>
+  create: Prisma.XOR<Prisma.ProfileCreateWithoutTop10Input, Prisma.ProfileUncheckedCreateWithoutTop10Input>
+  where?: Prisma.ProfileWhereInput
+}
+
+export type ProfileUpdateToOneWithWhereWithoutTop10Input = {
+  where?: Prisma.ProfileWhereInput
+  data: Prisma.XOR<Prisma.ProfileUpdateWithoutTop10Input, Prisma.ProfileUncheckedUpdateWithoutTop10Input>
+}
+
+export type ProfileUpdateWithoutTop10Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUpdateManyWithoutProfileNestedInput
+}
+
+export type ProfileUncheckedUpdateWithoutTop10Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
+  progress?: Prisma.EpisodeProgressUncheckedUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUncheckedUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileCreateWithoutProgressInput = {
   id?: string
+  userId?: string | null
   name: string
   avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
   color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileUncheckedCreateWithoutProgressInput = {
   id?: string
+  userId?: string | null
   name: string
   avatarUrl?: string | null
+  bio?: string | null
+  bannerUrl?: string | null
   color?: string
+  locale?: string
+  soundsEnabled?: boolean
+  defaultAddStatus?: $Enums.AnimeListStatus
+  defaultLibrarySort?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutProfileInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutProfileInput
+  tags?: Prisma.ProfileTagUncheckedCreateNestedManyWithoutProfileInput
+  savedLists?: Prisma.SavedAnimeListUncheckedCreateNestedManyWithoutProfileInput
 }
 
 export type ProfileCreateOrConnectWithoutProgressInput = {
@@ -480,22 +1192,44 @@ export type ProfileUpdateToOneWithWhereWithoutProgressInput = {
 
 export type ProfileUpdateWithoutProgressInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUpdateManyWithoutProfileNestedInput
 }
 
 export type ProfileUncheckedUpdateWithoutProgressInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   avatarUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  locale?: Prisma.StringFieldUpdateOperationsInput | string
+  soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
+  defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutProfileNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutProfileNestedInput
+  tags?: Prisma.ProfileTagUncheckedUpdateManyWithoutProfileNestedInput
+  savedLists?: Prisma.SavedAnimeListUncheckedUpdateManyWithoutProfileNestedInput
 }
 
 
@@ -506,11 +1240,19 @@ export type ProfileUncheckedUpdateWithoutProgressInput = {
 export type ProfileCountOutputType = {
   ratings: number
   progress: number
+  listEntries: number
+  top10: number
+  tags: number
+  savedLists: number
 }
 
 export type ProfileCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ratings?: boolean | ProfileCountOutputTypeCountRatingsArgs
   progress?: boolean | ProfileCountOutputTypeCountProgressArgs
+  listEntries?: boolean | ProfileCountOutputTypeCountListEntriesArgs
+  top10?: boolean | ProfileCountOutputTypeCountTop10Args
+  tags?: boolean | ProfileCountOutputTypeCountTagsArgs
+  savedLists?: boolean | ProfileCountOutputTypeCountSavedListsArgs
 }
 
 /**
@@ -537,50 +1279,114 @@ export type ProfileCountOutputTypeCountProgressArgs<ExtArgs extends runtime.Type
   where?: Prisma.EpisodeProgressWhereInput
 }
 
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountListEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnimeListEntryWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountTop10Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnimeTop10ItemWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountTagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProfileTagWhereInput
+}
+
+/**
+ * ProfileCountOutputType without action
+ */
+export type ProfileCountOutputTypeCountSavedListsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SavedAnimeListWhereInput
+}
+
 
 export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   avatarUrl?: boolean
+  bio?: boolean
+  bannerUrl?: boolean
   color?: boolean
+  locale?: boolean
+  soundsEnabled?: boolean
+  defaultAddStatus?: boolean
+  defaultLibrarySort?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   ratings?: boolean | Prisma.Profile$ratingsArgs<ExtArgs>
   progress?: boolean | Prisma.Profile$progressArgs<ExtArgs>
+  listEntries?: boolean | Prisma.Profile$listEntriesArgs<ExtArgs>
+  top10?: boolean | Prisma.Profile$top10Args<ExtArgs>
+  tags?: boolean | Prisma.Profile$tagsArgs<ExtArgs>
+  savedLists?: boolean | Prisma.Profile$savedListsArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["profile"]>
 
 export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   avatarUrl?: boolean
+  bio?: boolean
+  bannerUrl?: boolean
   color?: boolean
+  locale?: boolean
+  soundsEnabled?: boolean
+  defaultAddStatus?: boolean
+  defaultLibrarySort?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profile"]>
 
 export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  userId?: boolean
   name?: boolean
   avatarUrl?: boolean
+  bio?: boolean
+  bannerUrl?: boolean
   color?: boolean
+  locale?: boolean
+  soundsEnabled?: boolean
+  defaultAddStatus?: boolean
+  defaultLibrarySort?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profile"]>
 
 export type ProfileSelectScalar = {
   id?: boolean
+  userId?: boolean
   name?: boolean
   avatarUrl?: boolean
+  bio?: boolean
+  bannerUrl?: boolean
   color?: boolean
+  locale?: boolean
+  soundsEnabled?: boolean
+  defaultAddStatus?: boolean
+  defaultLibrarySort?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "avatarUrl" | "color" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "avatarUrl" | "bio" | "bannerUrl" | "color" | "locale" | "soundsEnabled" | "defaultAddStatus" | "defaultLibrarySort" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ratings?: boolean | Prisma.Profile$ratingsArgs<ExtArgs>
   progress?: boolean | Prisma.Profile$progressArgs<ExtArgs>
+  listEntries?: boolean | Prisma.Profile$listEntriesArgs<ExtArgs>
+  top10?: boolean | Prisma.Profile$top10Args<ExtArgs>
+  tags?: boolean | Prisma.Profile$tagsArgs<ExtArgs>
+  savedLists?: boolean | Prisma.Profile$savedListsArgs<ExtArgs>
   _count?: boolean | Prisma.ProfileCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProfileIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -591,12 +1397,23 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     ratings: Prisma.$AnimeRatingPayload<ExtArgs>[]
     progress: Prisma.$EpisodeProgressPayload<ExtArgs>[]
+    listEntries: Prisma.$AnimeListEntryPayload<ExtArgs>[]
+    top10: Prisma.$AnimeTop10ItemPayload<ExtArgs>[]
+    tags: Prisma.$ProfileTagPayload<ExtArgs>[]
+    savedLists: Prisma.$SavedAnimeListPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
+    userId: string | null
     name: string
     avatarUrl: string | null
+    bio: string | null
+    bannerUrl: string | null
     color: string
+    locale: string
+    soundsEnabled: boolean
+    defaultAddStatus: $Enums.AnimeListStatus
+    defaultLibrarySort: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["profile"]>
@@ -995,6 +1812,10 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   ratings<T extends Prisma.Profile$ratingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$ratingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimeRatingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   progress<T extends Prisma.Profile$progressArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$progressArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EpisodeProgressPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  listEntries<T extends Prisma.Profile$listEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$listEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimeListEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  top10<T extends Prisma.Profile$top10Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$top10Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimeTop10ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  tags<T extends Prisma.Profile$tagsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$tagsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProfileTagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  savedLists<T extends Prisma.Profile$savedListsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Profile$savedListsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SavedAnimeListPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1025,9 +1846,16 @@ export interface Prisma__ProfileClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ProfileFieldRefs {
   readonly id: Prisma.FieldRef<"Profile", 'String'>
+  readonly userId: Prisma.FieldRef<"Profile", 'String'>
   readonly name: Prisma.FieldRef<"Profile", 'String'>
   readonly avatarUrl: Prisma.FieldRef<"Profile", 'String'>
+  readonly bio: Prisma.FieldRef<"Profile", 'String'>
+  readonly bannerUrl: Prisma.FieldRef<"Profile", 'String'>
   readonly color: Prisma.FieldRef<"Profile", 'String'>
+  readonly locale: Prisma.FieldRef<"Profile", 'String'>
+  readonly soundsEnabled: Prisma.FieldRef<"Profile", 'Boolean'>
+  readonly defaultAddStatus: Prisma.FieldRef<"Profile", 'AnimeListStatus'>
+  readonly defaultLibrarySort: Prisma.FieldRef<"Profile", 'String'>
   readonly createdAt: Prisma.FieldRef<"Profile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Profile", 'DateTime'>
 }
@@ -1468,6 +2296,102 @@ export type Profile$progressArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.EpisodeProgressScalarFieldEnum | Prisma.EpisodeProgressScalarFieldEnum[]
+}
+
+/**
+ * Profile.listEntries
+ */
+export type Profile$listEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnimeListEntry
+   */
+  select?: Prisma.AnimeListEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AnimeListEntry
+   */
+  omit?: Prisma.AnimeListEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnimeListEntryInclude<ExtArgs> | null
+  where?: Prisma.AnimeListEntryWhereInput
+  orderBy?: Prisma.AnimeListEntryOrderByWithRelationInput | Prisma.AnimeListEntryOrderByWithRelationInput[]
+  cursor?: Prisma.AnimeListEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnimeListEntryScalarFieldEnum | Prisma.AnimeListEntryScalarFieldEnum[]
+}
+
+/**
+ * Profile.top10
+ */
+export type Profile$top10Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnimeTop10Item
+   */
+  select?: Prisma.AnimeTop10ItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AnimeTop10Item
+   */
+  omit?: Prisma.AnimeTop10ItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnimeTop10ItemInclude<ExtArgs> | null
+  where?: Prisma.AnimeTop10ItemWhereInput
+  orderBy?: Prisma.AnimeTop10ItemOrderByWithRelationInput | Prisma.AnimeTop10ItemOrderByWithRelationInput[]
+  cursor?: Prisma.AnimeTop10ItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnimeTop10ItemScalarFieldEnum | Prisma.AnimeTop10ItemScalarFieldEnum[]
+}
+
+/**
+ * Profile.tags
+ */
+export type Profile$tagsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProfileTag
+   */
+  select?: Prisma.ProfileTagSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProfileTag
+   */
+  omit?: Prisma.ProfileTagOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProfileTagInclude<ExtArgs> | null
+  where?: Prisma.ProfileTagWhereInput
+  orderBy?: Prisma.ProfileTagOrderByWithRelationInput | Prisma.ProfileTagOrderByWithRelationInput[]
+  cursor?: Prisma.ProfileTagWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProfileTagScalarFieldEnum | Prisma.ProfileTagScalarFieldEnum[]
+}
+
+/**
+ * Profile.savedLists
+ */
+export type Profile$savedListsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SavedAnimeList
+   */
+  select?: Prisma.SavedAnimeListSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SavedAnimeList
+   */
+  omit?: Prisma.SavedAnimeListOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SavedAnimeListInclude<ExtArgs> | null
+  where?: Prisma.SavedAnimeListWhereInput
+  orderBy?: Prisma.SavedAnimeListOrderByWithRelationInput | Prisma.SavedAnimeListOrderByWithRelationInput[]
+  cursor?: Prisma.SavedAnimeListWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SavedAnimeListScalarFieldEnum | Prisma.SavedAnimeListScalarFieldEnum[]
 }
 
 /**

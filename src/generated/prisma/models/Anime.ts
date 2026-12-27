@@ -28,22 +28,55 @@ export type AggregateAnime = {
 
 export type AnimeAvgAggregateOutputType = {
   tmdbId: number | null
+  anilistId: number | null
+  malId: number | null
+  seasonYear: number | null
+  episodeCount: number | null
+  durationMinutes: number | null
+  averageScore: number | null
+  popularity: number | null
+  nextAiringEpisodeNumber: number | null
 }
 
 export type AnimeSumAggregateOutputType = {
   tmdbId: number | null
+  anilistId: number | null
+  malId: number | null
+  seasonYear: number | null
+  episodeCount: number | null
+  durationMinutes: number | null
+  averageScore: number | null
+  popularity: number | null
+  nextAiringEpisodeNumber: number | null
 }
 
 export type AnimeMinAggregateOutputType = {
   id: string | null
   tmdbId: number | null
+  anilistId: number | null
+  malId: number | null
   kind: $Enums.AnimeKind | null
   title: string | null
   originalTitle: string | null
+  titleRomaji: string | null
+  titleEnglish: string | null
+  titleNative: string | null
   overview: string | null
   posterPath: string | null
   backdropPath: string | null
+  coverImageUrl: string | null
+  bannerImageUrl: string | null
   releaseDate: Date | null
+  format: $Enums.AnimeFormat | null
+  releaseStatus: $Enums.AnimeReleaseStatus | null
+  season: $Enums.AnimeSeasonName | null
+  seasonYear: number | null
+  episodeCount: number | null
+  durationMinutes: number | null
+  averageScore: number | null
+  popularity: number | null
+  nextAiringEpisodeNumber: number | null
+  nextAiringAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -51,13 +84,30 @@ export type AnimeMinAggregateOutputType = {
 export type AnimeMaxAggregateOutputType = {
   id: string | null
   tmdbId: number | null
+  anilistId: number | null
+  malId: number | null
   kind: $Enums.AnimeKind | null
   title: string | null
   originalTitle: string | null
+  titleRomaji: string | null
+  titleEnglish: string | null
+  titleNative: string | null
   overview: string | null
   posterPath: string | null
   backdropPath: string | null
+  coverImageUrl: string | null
+  bannerImageUrl: string | null
   releaseDate: Date | null
+  format: $Enums.AnimeFormat | null
+  releaseStatus: $Enums.AnimeReleaseStatus | null
+  season: $Enums.AnimeSeasonName | null
+  seasonYear: number | null
+  episodeCount: number | null
+  durationMinutes: number | null
+  averageScore: number | null
+  popularity: number | null
+  nextAiringEpisodeNumber: number | null
+  nextAiringAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -65,13 +115,33 @@ export type AnimeMaxAggregateOutputType = {
 export type AnimeCountAggregateOutputType = {
   id: number
   tmdbId: number
+  anilistId: number
+  malId: number
   kind: number
   title: number
   originalTitle: number
+  titleRomaji: number
+  titleEnglish: number
+  titleNative: number
   overview: number
   posterPath: number
   backdropPath: number
+  coverImageUrl: number
+  bannerImageUrl: number
   releaseDate: number
+  format: number
+  releaseStatus: number
+  season: number
+  seasonYear: number
+  episodeCount: number
+  durationMinutes: number
+  genres: number
+  tags: number
+  studios: number
+  averageScore: number
+  popularity: number
+  nextAiringEpisodeNumber: number
+  nextAiringAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -80,22 +150,55 @@ export type AnimeCountAggregateOutputType = {
 
 export type AnimeAvgAggregateInputType = {
   tmdbId?: true
+  anilistId?: true
+  malId?: true
+  seasonYear?: true
+  episodeCount?: true
+  durationMinutes?: true
+  averageScore?: true
+  popularity?: true
+  nextAiringEpisodeNumber?: true
 }
 
 export type AnimeSumAggregateInputType = {
   tmdbId?: true
+  anilistId?: true
+  malId?: true
+  seasonYear?: true
+  episodeCount?: true
+  durationMinutes?: true
+  averageScore?: true
+  popularity?: true
+  nextAiringEpisodeNumber?: true
 }
 
 export type AnimeMinAggregateInputType = {
   id?: true
   tmdbId?: true
+  anilistId?: true
+  malId?: true
   kind?: true
   title?: true
   originalTitle?: true
+  titleRomaji?: true
+  titleEnglish?: true
+  titleNative?: true
   overview?: true
   posterPath?: true
   backdropPath?: true
+  coverImageUrl?: true
+  bannerImageUrl?: true
   releaseDate?: true
+  format?: true
+  releaseStatus?: true
+  season?: true
+  seasonYear?: true
+  episodeCount?: true
+  durationMinutes?: true
+  averageScore?: true
+  popularity?: true
+  nextAiringEpisodeNumber?: true
+  nextAiringAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -103,13 +206,30 @@ export type AnimeMinAggregateInputType = {
 export type AnimeMaxAggregateInputType = {
   id?: true
   tmdbId?: true
+  anilistId?: true
+  malId?: true
   kind?: true
   title?: true
   originalTitle?: true
+  titleRomaji?: true
+  titleEnglish?: true
+  titleNative?: true
   overview?: true
   posterPath?: true
   backdropPath?: true
+  coverImageUrl?: true
+  bannerImageUrl?: true
   releaseDate?: true
+  format?: true
+  releaseStatus?: true
+  season?: true
+  seasonYear?: true
+  episodeCount?: true
+  durationMinutes?: true
+  averageScore?: true
+  popularity?: true
+  nextAiringEpisodeNumber?: true
+  nextAiringAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -117,13 +237,33 @@ export type AnimeMaxAggregateInputType = {
 export type AnimeCountAggregateInputType = {
   id?: true
   tmdbId?: true
+  anilistId?: true
+  malId?: true
   kind?: true
   title?: true
   originalTitle?: true
+  titleRomaji?: true
+  titleEnglish?: true
+  titleNative?: true
   overview?: true
   posterPath?: true
   backdropPath?: true
+  coverImageUrl?: true
+  bannerImageUrl?: true
   releaseDate?: true
+  format?: true
+  releaseStatus?: true
+  season?: true
+  seasonYear?: true
+  episodeCount?: true
+  durationMinutes?: true
+  genres?: true
+  tags?: true
+  studios?: true
+  averageScore?: true
+  popularity?: true
+  nextAiringEpisodeNumber?: true
+  nextAiringAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -217,14 +357,34 @@ export type AnimeGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type AnimeGroupByOutputType = {
   id: string
-  tmdbId: number
+  tmdbId: number | null
+  anilistId: number | null
+  malId: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle: string | null
+  titleRomaji: string | null
+  titleEnglish: string | null
+  titleNative: string | null
   overview: string | null
   posterPath: string | null
   backdropPath: string | null
+  coverImageUrl: string | null
+  bannerImageUrl: string | null
   releaseDate: Date | null
+  format: $Enums.AnimeFormat | null
+  releaseStatus: $Enums.AnimeReleaseStatus | null
+  season: $Enums.AnimeSeasonName | null
+  seasonYear: number | null
+  episodeCount: number | null
+  durationMinutes: number | null
+  genres: string[]
+  tags: string[]
+  studios: string[]
+  averageScore: number | null
+  popularity: number | null
+  nextAiringEpisodeNumber: number | null
+  nextAiringAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: AnimeCountAggregateOutputType | null
@@ -254,65 +414,152 @@ export type AnimeWhereInput = {
   OR?: Prisma.AnimeWhereInput[]
   NOT?: Prisma.AnimeWhereInput | Prisma.AnimeWhereInput[]
   id?: Prisma.StringFilter<"Anime"> | string
-  tmdbId?: Prisma.IntFilter<"Anime"> | number
+  tmdbId?: Prisma.IntNullableFilter<"Anime"> | number | null
+  anilistId?: Prisma.IntNullableFilter<"Anime"> | number | null
+  malId?: Prisma.IntNullableFilter<"Anime"> | number | null
   kind?: Prisma.EnumAnimeKindFilter<"Anime"> | $Enums.AnimeKind
   title?: Prisma.StringFilter<"Anime"> | string
   originalTitle?: Prisma.StringNullableFilter<"Anime"> | string | null
+  titleRomaji?: Prisma.StringNullableFilter<"Anime"> | string | null
+  titleEnglish?: Prisma.StringNullableFilter<"Anime"> | string | null
+  titleNative?: Prisma.StringNullableFilter<"Anime"> | string | null
   overview?: Prisma.StringNullableFilter<"Anime"> | string | null
   posterPath?: Prisma.StringNullableFilter<"Anime"> | string | null
   backdropPath?: Prisma.StringNullableFilter<"Anime"> | string | null
+  coverImageUrl?: Prisma.StringNullableFilter<"Anime"> | string | null
+  bannerImageUrl?: Prisma.StringNullableFilter<"Anime"> | string | null
   releaseDate?: Prisma.DateTimeNullableFilter<"Anime"> | Date | string | null
+  format?: Prisma.EnumAnimeFormatNullableFilter<"Anime"> | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.EnumAnimeReleaseStatusNullableFilter<"Anime"> | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.EnumAnimeSeasonNameNullableFilter<"Anime"> | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.IntNullableFilter<"Anime"> | number | null
+  episodeCount?: Prisma.IntNullableFilter<"Anime"> | number | null
+  durationMinutes?: Prisma.IntNullableFilter<"Anime"> | number | null
+  genres?: Prisma.StringNullableListFilter<"Anime">
+  tags?: Prisma.StringNullableListFilter<"Anime">
+  studios?: Prisma.StringNullableListFilter<"Anime">
+  averageScore?: Prisma.IntNullableFilter<"Anime"> | number | null
+  popularity?: Prisma.IntNullableFilter<"Anime"> | number | null
+  nextAiringEpisodeNumber?: Prisma.IntNullableFilter<"Anime"> | number | null
+  nextAiringAt?: Prisma.DateTimeNullableFilter<"Anime"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Anime"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Anime"> | Date | string
   seasons?: Prisma.AnimeSeasonListRelationFilter
   ratings?: Prisma.AnimeRatingListRelationFilter
+  listEntries?: Prisma.AnimeListEntryListRelationFilter
+  top10?: Prisma.AnimeTop10ItemListRelationFilter
 }
 
 export type AnimeOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  tmdbId?: Prisma.SortOrder
+  tmdbId?: Prisma.SortOrderInput | Prisma.SortOrder
+  anilistId?: Prisma.SortOrderInput | Prisma.SortOrder
+  malId?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   originalTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleRomaji?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleEnglish?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleNative?: Prisma.SortOrderInput | Prisma.SortOrder
   overview?: Prisma.SortOrderInput | Prisma.SortOrder
   posterPath?: Prisma.SortOrderInput | Prisma.SortOrder
   backdropPath?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   releaseDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  format?: Prisma.SortOrderInput | Prisma.SortOrder
+  releaseStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  season?: Prisma.SortOrderInput | Prisma.SortOrder
+  seasonYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  episodeCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  genres?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  studios?: Prisma.SortOrder
+  averageScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  popularity?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAiringEpisodeNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAiringAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   seasons?: Prisma.AnimeSeasonOrderByRelationAggregateInput
   ratings?: Prisma.AnimeRatingOrderByRelationAggregateInput
+  listEntries?: Prisma.AnimeListEntryOrderByRelationAggregateInput
+  top10?: Prisma.AnimeTop10ItemOrderByRelationAggregateInput
 }
 
 export type AnimeWhereUniqueInput = Prisma.AtLeast<{
   id?: string
-  tmdbId?: number
+  anilistId?: number
+  tmdbId_kind?: Prisma.AnimeTmdbIdKindCompoundUniqueInput
   AND?: Prisma.AnimeWhereInput | Prisma.AnimeWhereInput[]
   OR?: Prisma.AnimeWhereInput[]
   NOT?: Prisma.AnimeWhereInput | Prisma.AnimeWhereInput[]
+  tmdbId?: Prisma.IntNullableFilter<"Anime"> | number | null
+  malId?: Prisma.IntNullableFilter<"Anime"> | number | null
   kind?: Prisma.EnumAnimeKindFilter<"Anime"> | $Enums.AnimeKind
   title?: Prisma.StringFilter<"Anime"> | string
   originalTitle?: Prisma.StringNullableFilter<"Anime"> | string | null
+  titleRomaji?: Prisma.StringNullableFilter<"Anime"> | string | null
+  titleEnglish?: Prisma.StringNullableFilter<"Anime"> | string | null
+  titleNative?: Prisma.StringNullableFilter<"Anime"> | string | null
   overview?: Prisma.StringNullableFilter<"Anime"> | string | null
   posterPath?: Prisma.StringNullableFilter<"Anime"> | string | null
   backdropPath?: Prisma.StringNullableFilter<"Anime"> | string | null
+  coverImageUrl?: Prisma.StringNullableFilter<"Anime"> | string | null
+  bannerImageUrl?: Prisma.StringNullableFilter<"Anime"> | string | null
   releaseDate?: Prisma.DateTimeNullableFilter<"Anime"> | Date | string | null
+  format?: Prisma.EnumAnimeFormatNullableFilter<"Anime"> | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.EnumAnimeReleaseStatusNullableFilter<"Anime"> | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.EnumAnimeSeasonNameNullableFilter<"Anime"> | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.IntNullableFilter<"Anime"> | number | null
+  episodeCount?: Prisma.IntNullableFilter<"Anime"> | number | null
+  durationMinutes?: Prisma.IntNullableFilter<"Anime"> | number | null
+  genres?: Prisma.StringNullableListFilter<"Anime">
+  tags?: Prisma.StringNullableListFilter<"Anime">
+  studios?: Prisma.StringNullableListFilter<"Anime">
+  averageScore?: Prisma.IntNullableFilter<"Anime"> | number | null
+  popularity?: Prisma.IntNullableFilter<"Anime"> | number | null
+  nextAiringEpisodeNumber?: Prisma.IntNullableFilter<"Anime"> | number | null
+  nextAiringAt?: Prisma.DateTimeNullableFilter<"Anime"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Anime"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Anime"> | Date | string
   seasons?: Prisma.AnimeSeasonListRelationFilter
   ratings?: Prisma.AnimeRatingListRelationFilter
-}, "id" | "tmdbId">
+  listEntries?: Prisma.AnimeListEntryListRelationFilter
+  top10?: Prisma.AnimeTop10ItemListRelationFilter
+}, "id" | "anilistId" | "tmdbId_kind">
 
 export type AnimeOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  tmdbId?: Prisma.SortOrder
+  tmdbId?: Prisma.SortOrderInput | Prisma.SortOrder
+  anilistId?: Prisma.SortOrderInput | Prisma.SortOrder
+  malId?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   originalTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleRomaji?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleEnglish?: Prisma.SortOrderInput | Prisma.SortOrder
+  titleNative?: Prisma.SortOrderInput | Prisma.SortOrder
   overview?: Prisma.SortOrderInput | Prisma.SortOrder
   posterPath?: Prisma.SortOrderInput | Prisma.SortOrder
   backdropPath?: Prisma.SortOrderInput | Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  bannerImageUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   releaseDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  format?: Prisma.SortOrderInput | Prisma.SortOrder
+  releaseStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  season?: Prisma.SortOrderInput | Prisma.SortOrder
+  seasonYear?: Prisma.SortOrderInput | Prisma.SortOrder
+  episodeCount?: Prisma.SortOrderInput | Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrderInput | Prisma.SortOrder
+  genres?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  studios?: Prisma.SortOrder
+  averageScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  popularity?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAiringEpisodeNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  nextAiringAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AnimeCountOrderByAggregateInput
@@ -327,152 +574,378 @@ export type AnimeScalarWhereWithAggregatesInput = {
   OR?: Prisma.AnimeScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AnimeScalarWhereWithAggregatesInput | Prisma.AnimeScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Anime"> | string
-  tmdbId?: Prisma.IntWithAggregatesFilter<"Anime"> | number
+  tmdbId?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  anilistId?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  malId?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
   kind?: Prisma.EnumAnimeKindWithAggregatesFilter<"Anime"> | $Enums.AnimeKind
   title?: Prisma.StringWithAggregatesFilter<"Anime"> | string
   originalTitle?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
+  titleRomaji?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
+  titleEnglish?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
+  titleNative?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
   overview?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
   posterPath?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
   backdropPath?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
+  coverImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
+  bannerImageUrl?: Prisma.StringNullableWithAggregatesFilter<"Anime"> | string | null
   releaseDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Anime"> | Date | string | null
+  format?: Prisma.EnumAnimeFormatNullableWithAggregatesFilter<"Anime"> | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.EnumAnimeReleaseStatusNullableWithAggregatesFilter<"Anime"> | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.EnumAnimeSeasonNameNullableWithAggregatesFilter<"Anime"> | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  episodeCount?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  durationMinutes?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  genres?: Prisma.StringNullableListFilter<"Anime">
+  tags?: Prisma.StringNullableListFilter<"Anime">
+  studios?: Prisma.StringNullableListFilter<"Anime">
+  averageScore?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  popularity?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  nextAiringEpisodeNumber?: Prisma.IntNullableWithAggregatesFilter<"Anime"> | number | null
+  nextAiringAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Anime"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Anime"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Anime"> | Date | string
 }
 
 export type AnimeCreateInput = {
   id?: string
-  tmdbId: number
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
   overview?: string | null
   posterPath?: string | null
   backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
   releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seasons?: Prisma.AnimeSeasonCreateNestedManyWithoutAnimeInput
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutAnimeInput
 }
 
 export type AnimeUncheckedCreateInput = {
   id?: string
-  tmdbId: number
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
   overview?: string | null
   posterPath?: string | null
   backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
   releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seasons?: Prisma.AnimeSeasonUncheckedCreateNestedManyWithoutAnimeInput
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutAnimeInput
 }
 
 export type AnimeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seasons?: Prisma.AnimeSeasonUpdateManyWithoutAnimeNestedInput
   ratings?: Prisma.AnimeRatingUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutAnimeNestedInput
 }
 
 export type AnimeUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seasons?: Prisma.AnimeSeasonUncheckedUpdateManyWithoutAnimeNestedInput
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutAnimeNestedInput
 }
 
 export type AnimeCreateManyInput = {
   id?: string
-  tmdbId: number
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
   overview?: string | null
   posterPath?: string | null
   backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
   releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type AnimeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type AnimeUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
+export type AnimeTmdbIdKindCompoundUniqueInput = {
+  tmdbId: number
+  kind: $Enums.AnimeKind
 }
 
 export type AnimeCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tmdbId?: Prisma.SortOrder
+  anilistId?: Prisma.SortOrder
+  malId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   originalTitle?: Prisma.SortOrder
+  titleRomaji?: Prisma.SortOrder
+  titleEnglish?: Prisma.SortOrder
+  titleNative?: Prisma.SortOrder
   overview?: Prisma.SortOrder
   posterPath?: Prisma.SortOrder
   backdropPath?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
+  bannerImageUrl?: Prisma.SortOrder
   releaseDate?: Prisma.SortOrder
+  format?: Prisma.SortOrder
+  releaseStatus?: Prisma.SortOrder
+  season?: Prisma.SortOrder
+  seasonYear?: Prisma.SortOrder
+  episodeCount?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  genres?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
+  studios?: Prisma.SortOrder
+  averageScore?: Prisma.SortOrder
+  popularity?: Prisma.SortOrder
+  nextAiringEpisodeNumber?: Prisma.SortOrder
+  nextAiringAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type AnimeAvgOrderByAggregateInput = {
   tmdbId?: Prisma.SortOrder
+  anilistId?: Prisma.SortOrder
+  malId?: Prisma.SortOrder
+  seasonYear?: Prisma.SortOrder
+  episodeCount?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  averageScore?: Prisma.SortOrder
+  popularity?: Prisma.SortOrder
+  nextAiringEpisodeNumber?: Prisma.SortOrder
 }
 
 export type AnimeMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tmdbId?: Prisma.SortOrder
+  anilistId?: Prisma.SortOrder
+  malId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   originalTitle?: Prisma.SortOrder
+  titleRomaji?: Prisma.SortOrder
+  titleEnglish?: Prisma.SortOrder
+  titleNative?: Prisma.SortOrder
   overview?: Prisma.SortOrder
   posterPath?: Prisma.SortOrder
   backdropPath?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
+  bannerImageUrl?: Prisma.SortOrder
   releaseDate?: Prisma.SortOrder
+  format?: Prisma.SortOrder
+  releaseStatus?: Prisma.SortOrder
+  season?: Prisma.SortOrder
+  seasonYear?: Prisma.SortOrder
+  episodeCount?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  averageScore?: Prisma.SortOrder
+  popularity?: Prisma.SortOrder
+  nextAiringEpisodeNumber?: Prisma.SortOrder
+  nextAiringAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -480,19 +953,44 @@ export type AnimeMaxOrderByAggregateInput = {
 export type AnimeMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tmdbId?: Prisma.SortOrder
+  anilistId?: Prisma.SortOrder
+  malId?: Prisma.SortOrder
   kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
   originalTitle?: Prisma.SortOrder
+  titleRomaji?: Prisma.SortOrder
+  titleEnglish?: Prisma.SortOrder
+  titleNative?: Prisma.SortOrder
   overview?: Prisma.SortOrder
   posterPath?: Prisma.SortOrder
   backdropPath?: Prisma.SortOrder
+  coverImageUrl?: Prisma.SortOrder
+  bannerImageUrl?: Prisma.SortOrder
   releaseDate?: Prisma.SortOrder
+  format?: Prisma.SortOrder
+  releaseStatus?: Prisma.SortOrder
+  season?: Prisma.SortOrder
+  seasonYear?: Prisma.SortOrder
+  episodeCount?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  averageScore?: Prisma.SortOrder
+  popularity?: Prisma.SortOrder
+  nextAiringEpisodeNumber?: Prisma.SortOrder
+  nextAiringAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type AnimeSumOrderByAggregateInput = {
   tmdbId?: Prisma.SortOrder
+  anilistId?: Prisma.SortOrder
+  malId?: Prisma.SortOrder
+  seasonYear?: Prisma.SortOrder
+  episodeCount?: Prisma.SortOrder
+  durationMinutes?: Prisma.SortOrder
+  averageScore?: Prisma.SortOrder
+  popularity?: Prisma.SortOrder
+  nextAiringEpisodeNumber?: Prisma.SortOrder
 }
 
 export type AnimeScalarRelationFilter = {
@@ -500,8 +998,20 @@ export type AnimeScalarRelationFilter = {
   isNot?: Prisma.AnimeWhereInput
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
+export type AnimeCreategenresInput = {
+  set: string[]
+}
+
+export type AnimeCreatetagsInput = {
+  set: string[]
+}
+
+export type AnimeCreatestudiosInput = {
+  set: string[]
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
   increment?: number
   decrement?: number
   multiply?: number
@@ -514,6 +1024,47 @@ export type EnumAnimeKindFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type NullableEnumAnimeFormatFieldUpdateOperationsInput = {
+  set?: $Enums.AnimeFormat | null
+}
+
+export type NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput = {
+  set?: $Enums.AnimeReleaseStatus | null
+}
+
+export type NullableEnumAnimeSeasonNameFieldUpdateOperationsInput = {
+  set?: $Enums.AnimeSeasonName | null
+}
+
+export type AnimeUpdategenresInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type AnimeUpdatetagsInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type AnimeUpdatestudiosInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
+export type AnimeCreateNestedOneWithoutListEntriesInput = {
+  create?: Prisma.XOR<Prisma.AnimeCreateWithoutListEntriesInput, Prisma.AnimeUncheckedCreateWithoutListEntriesInput>
+  connectOrCreate?: Prisma.AnimeCreateOrConnectWithoutListEntriesInput
+  connect?: Prisma.AnimeWhereUniqueInput
+}
+
+export type AnimeUpdateOneRequiredWithoutListEntriesNestedInput = {
+  create?: Prisma.XOR<Prisma.AnimeCreateWithoutListEntriesInput, Prisma.AnimeUncheckedCreateWithoutListEntriesInput>
+  connectOrCreate?: Prisma.AnimeCreateOrConnectWithoutListEntriesInput
+  upsert?: Prisma.AnimeUpsertWithoutListEntriesInput
+  connect?: Prisma.AnimeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnimeUpdateToOneWithWhereWithoutListEntriesInput, Prisma.AnimeUpdateWithoutListEntriesInput>, Prisma.AnimeUncheckedUpdateWithoutListEntriesInput>
 }
 
 export type AnimeCreateNestedOneWithoutSeasonsInput = {
@@ -544,34 +1095,256 @@ export type AnimeUpdateOneRequiredWithoutRatingsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AnimeUpdateToOneWithWhereWithoutRatingsInput, Prisma.AnimeUpdateWithoutRatingsInput>, Prisma.AnimeUncheckedUpdateWithoutRatingsInput>
 }
 
-export type AnimeCreateWithoutSeasonsInput = {
+export type AnimeCreateNestedOneWithoutTop10Input = {
+  create?: Prisma.XOR<Prisma.AnimeCreateWithoutTop10Input, Prisma.AnimeUncheckedCreateWithoutTop10Input>
+  connectOrCreate?: Prisma.AnimeCreateOrConnectWithoutTop10Input
+  connect?: Prisma.AnimeWhereUniqueInput
+}
+
+export type AnimeUpdateOneRequiredWithoutTop10NestedInput = {
+  create?: Prisma.XOR<Prisma.AnimeCreateWithoutTop10Input, Prisma.AnimeUncheckedCreateWithoutTop10Input>
+  connectOrCreate?: Prisma.AnimeCreateOrConnectWithoutTop10Input
+  upsert?: Prisma.AnimeUpsertWithoutTop10Input
+  connect?: Prisma.AnimeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.AnimeUpdateToOneWithWhereWithoutTop10Input, Prisma.AnimeUpdateWithoutTop10Input>, Prisma.AnimeUncheckedUpdateWithoutTop10Input>
+}
+
+export type AnimeCreateWithoutListEntriesInput = {
   id?: string
-  tmdbId: number
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
   overview?: string | null
   posterPath?: string | null
   backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
   releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  seasons?: Prisma.AnimeSeasonCreateNestedManyWithoutAnimeInput
+  ratings?: Prisma.AnimeRatingCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutAnimeInput
+}
+
+export type AnimeUncheckedCreateWithoutListEntriesInput = {
+  id?: string
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
+  kind: $Enums.AnimeKind
+  title: string
+  originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
+  overview?: string | null
+  posterPath?: string | null
+  backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
+  releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  seasons?: Prisma.AnimeSeasonUncheckedCreateNestedManyWithoutAnimeInput
+  ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutAnimeInput
+}
+
+export type AnimeCreateOrConnectWithoutListEntriesInput = {
+  where: Prisma.AnimeWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnimeCreateWithoutListEntriesInput, Prisma.AnimeUncheckedCreateWithoutListEntriesInput>
+}
+
+export type AnimeUpsertWithoutListEntriesInput = {
+  update: Prisma.XOR<Prisma.AnimeUpdateWithoutListEntriesInput, Prisma.AnimeUncheckedUpdateWithoutListEntriesInput>
+  create: Prisma.XOR<Prisma.AnimeCreateWithoutListEntriesInput, Prisma.AnimeUncheckedCreateWithoutListEntriesInput>
+  where?: Prisma.AnimeWhereInput
+}
+
+export type AnimeUpdateToOneWithWhereWithoutListEntriesInput = {
+  where?: Prisma.AnimeWhereInput
+  data: Prisma.XOR<Prisma.AnimeUpdateWithoutListEntriesInput, Prisma.AnimeUncheckedUpdateWithoutListEntriesInput>
+}
+
+export type AnimeUpdateWithoutListEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  seasons?: Prisma.AnimeSeasonUpdateManyWithoutAnimeNestedInput
+  ratings?: Prisma.AnimeRatingUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutAnimeNestedInput
+}
+
+export type AnimeUncheckedUpdateWithoutListEntriesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  seasons?: Prisma.AnimeSeasonUncheckedUpdateManyWithoutAnimeNestedInput
+  ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutAnimeNestedInput
+}
+
+export type AnimeCreateWithoutSeasonsInput = {
+  id?: string
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
+  kind: $Enums.AnimeKind
+  title: string
+  originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
+  overview?: string | null
+  posterPath?: string | null
+  backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
+  releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutAnimeInput
 }
 
 export type AnimeUncheckedCreateWithoutSeasonsInput = {
   id?: string
-  tmdbId: number
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
   overview?: string | null
   posterPath?: string | null
   backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
   releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutAnimeInput
 }
 
 export type AnimeCreateOrConnectWithoutSeasonsInput = {
@@ -592,62 +1365,150 @@ export type AnimeUpdateToOneWithWhereWithoutSeasonsInput = {
 
 export type AnimeUpdateWithoutSeasonsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutAnimeNestedInput
 }
 
 export type AnimeUncheckedUpdateWithoutSeasonsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutAnimeNestedInput
 }
 
 export type AnimeCreateWithoutRatingsInput = {
   id?: string
-  tmdbId: number
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
   overview?: string | null
   posterPath?: string | null
   backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
   releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seasons?: Prisma.AnimeSeasonCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemCreateNestedManyWithoutAnimeInput
 }
 
 export type AnimeUncheckedCreateWithoutRatingsInput = {
   id?: string
-  tmdbId: number
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
   kind: $Enums.AnimeKind
   title: string
   originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
   overview?: string | null
   posterPath?: string | null
   backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
   releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   seasons?: Prisma.AnimeSeasonUncheckedCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutAnimeInput
+  top10?: Prisma.AnimeTop10ItemUncheckedCreateNestedManyWithoutAnimeInput
 }
 
 export type AnimeCreateOrConnectWithoutRatingsInput = {
@@ -668,32 +1529,240 @@ export type AnimeUpdateToOneWithWhereWithoutRatingsInput = {
 
 export type AnimeUpdateWithoutRatingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seasons?: Prisma.AnimeSeasonUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUpdateManyWithoutAnimeNestedInput
 }
 
 export type AnimeUncheckedUpdateWithoutRatingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  tmdbId?: Prisma.IntFieldUpdateOperationsInput | number
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
   originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   seasons?: Prisma.AnimeSeasonUncheckedUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutAnimeNestedInput
+  top10?: Prisma.AnimeTop10ItemUncheckedUpdateManyWithoutAnimeNestedInput
+}
+
+export type AnimeCreateWithoutTop10Input = {
+  id?: string
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
+  kind: $Enums.AnimeKind
+  title: string
+  originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
+  overview?: string | null
+  posterPath?: string | null
+  backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
+  releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  seasons?: Prisma.AnimeSeasonCreateNestedManyWithoutAnimeInput
+  ratings?: Prisma.AnimeRatingCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryCreateNestedManyWithoutAnimeInput
+}
+
+export type AnimeUncheckedCreateWithoutTop10Input = {
+  id?: string
+  tmdbId?: number | null
+  anilistId?: number | null
+  malId?: number | null
+  kind: $Enums.AnimeKind
+  title: string
+  originalTitle?: string | null
+  titleRomaji?: string | null
+  titleEnglish?: string | null
+  titleNative?: string | null
+  overview?: string | null
+  posterPath?: string | null
+  backdropPath?: string | null
+  coverImageUrl?: string | null
+  bannerImageUrl?: string | null
+  releaseDate?: Date | string | null
+  format?: $Enums.AnimeFormat | null
+  releaseStatus?: $Enums.AnimeReleaseStatus | null
+  season?: $Enums.AnimeSeasonName | null
+  seasonYear?: number | null
+  episodeCount?: number | null
+  durationMinutes?: number | null
+  genres?: Prisma.AnimeCreategenresInput | string[]
+  tags?: Prisma.AnimeCreatetagsInput | string[]
+  studios?: Prisma.AnimeCreatestudiosInput | string[]
+  averageScore?: number | null
+  popularity?: number | null
+  nextAiringEpisodeNumber?: number | null
+  nextAiringAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  seasons?: Prisma.AnimeSeasonUncheckedCreateNestedManyWithoutAnimeInput
+  ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutAnimeInput
+  listEntries?: Prisma.AnimeListEntryUncheckedCreateNestedManyWithoutAnimeInput
+}
+
+export type AnimeCreateOrConnectWithoutTop10Input = {
+  where: Prisma.AnimeWhereUniqueInput
+  create: Prisma.XOR<Prisma.AnimeCreateWithoutTop10Input, Prisma.AnimeUncheckedCreateWithoutTop10Input>
+}
+
+export type AnimeUpsertWithoutTop10Input = {
+  update: Prisma.XOR<Prisma.AnimeUpdateWithoutTop10Input, Prisma.AnimeUncheckedUpdateWithoutTop10Input>
+  create: Prisma.XOR<Prisma.AnimeCreateWithoutTop10Input, Prisma.AnimeUncheckedCreateWithoutTop10Input>
+  where?: Prisma.AnimeWhereInput
+}
+
+export type AnimeUpdateToOneWithWhereWithoutTop10Input = {
+  where?: Prisma.AnimeWhereInput
+  data: Prisma.XOR<Prisma.AnimeUpdateWithoutTop10Input, Prisma.AnimeUncheckedUpdateWithoutTop10Input>
+}
+
+export type AnimeUpdateWithoutTop10Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  seasons?: Prisma.AnimeSeasonUpdateManyWithoutAnimeNestedInput
+  ratings?: Prisma.AnimeRatingUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUpdateManyWithoutAnimeNestedInput
+}
+
+export type AnimeUncheckedUpdateWithoutTop10Input = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tmdbId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  anilistId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  malId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  kind?: Prisma.EnumAnimeKindFieldUpdateOperationsInput | $Enums.AnimeKind
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  originalTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleRomaji?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleEnglish?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  titleNative?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  overview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  posterPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  backdropPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  coverImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bannerImageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  releaseDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  format?: Prisma.NullableEnumAnimeFormatFieldUpdateOperationsInput | $Enums.AnimeFormat | null
+  releaseStatus?: Prisma.NullableEnumAnimeReleaseStatusFieldUpdateOperationsInput | $Enums.AnimeReleaseStatus | null
+  season?: Prisma.NullableEnumAnimeSeasonNameFieldUpdateOperationsInput | $Enums.AnimeSeasonName | null
+  seasonYear?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  episodeCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  durationMinutes?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  genres?: Prisma.AnimeUpdategenresInput | string[]
+  tags?: Prisma.AnimeUpdatetagsInput | string[]
+  studios?: Prisma.AnimeUpdatestudiosInput | string[]
+  averageScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  popularity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringEpisodeNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nextAiringAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  seasons?: Prisma.AnimeSeasonUncheckedUpdateManyWithoutAnimeNestedInput
+  ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutAnimeNestedInput
+  listEntries?: Prisma.AnimeListEntryUncheckedUpdateManyWithoutAnimeNestedInput
 }
 
 
@@ -704,11 +1773,15 @@ export type AnimeUncheckedUpdateWithoutRatingsInput = {
 export type AnimeCountOutputType = {
   seasons: number
   ratings: number
+  listEntries: number
+  top10: number
 }
 
 export type AnimeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   seasons?: boolean | AnimeCountOutputTypeCountSeasonsArgs
   ratings?: boolean | AnimeCountOutputTypeCountRatingsArgs
+  listEntries?: boolean | AnimeCountOutputTypeCountListEntriesArgs
+  top10?: boolean | AnimeCountOutputTypeCountTop10Args
 }
 
 /**
@@ -735,34 +1808,90 @@ export type AnimeCountOutputTypeCountRatingsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.AnimeRatingWhereInput
 }
 
+/**
+ * AnimeCountOutputType without action
+ */
+export type AnimeCountOutputTypeCountListEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnimeListEntryWhereInput
+}
+
+/**
+ * AnimeCountOutputType without action
+ */
+export type AnimeCountOutputTypeCountTop10Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnimeTop10ItemWhereInput
+}
+
 
 export type AnimeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tmdbId?: boolean
+  anilistId?: boolean
+  malId?: boolean
   kind?: boolean
   title?: boolean
   originalTitle?: boolean
+  titleRomaji?: boolean
+  titleEnglish?: boolean
+  titleNative?: boolean
   overview?: boolean
   posterPath?: boolean
   backdropPath?: boolean
+  coverImageUrl?: boolean
+  bannerImageUrl?: boolean
   releaseDate?: boolean
+  format?: boolean
+  releaseStatus?: boolean
+  season?: boolean
+  seasonYear?: boolean
+  episodeCount?: boolean
+  durationMinutes?: boolean
+  genres?: boolean
+  tags?: boolean
+  studios?: boolean
+  averageScore?: boolean
+  popularity?: boolean
+  nextAiringEpisodeNumber?: boolean
+  nextAiringAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   seasons?: boolean | Prisma.Anime$seasonsArgs<ExtArgs>
   ratings?: boolean | Prisma.Anime$ratingsArgs<ExtArgs>
+  listEntries?: boolean | Prisma.Anime$listEntriesArgs<ExtArgs>
+  top10?: boolean | Prisma.Anime$top10Args<ExtArgs>
   _count?: boolean | Prisma.AnimeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["anime"]>
 
 export type AnimeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tmdbId?: boolean
+  anilistId?: boolean
+  malId?: boolean
   kind?: boolean
   title?: boolean
   originalTitle?: boolean
+  titleRomaji?: boolean
+  titleEnglish?: boolean
+  titleNative?: boolean
   overview?: boolean
   posterPath?: boolean
   backdropPath?: boolean
+  coverImageUrl?: boolean
+  bannerImageUrl?: boolean
   releaseDate?: boolean
+  format?: boolean
+  releaseStatus?: boolean
+  season?: boolean
+  seasonYear?: boolean
+  episodeCount?: boolean
+  durationMinutes?: boolean
+  genres?: boolean
+  tags?: boolean
+  studios?: boolean
+  averageScore?: boolean
+  popularity?: boolean
+  nextAiringEpisodeNumber?: boolean
+  nextAiringAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["anime"]>
@@ -770,13 +1899,33 @@ export type AnimeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type AnimeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tmdbId?: boolean
+  anilistId?: boolean
+  malId?: boolean
   kind?: boolean
   title?: boolean
   originalTitle?: boolean
+  titleRomaji?: boolean
+  titleEnglish?: boolean
+  titleNative?: boolean
   overview?: boolean
   posterPath?: boolean
   backdropPath?: boolean
+  coverImageUrl?: boolean
+  bannerImageUrl?: boolean
   releaseDate?: boolean
+  format?: boolean
+  releaseStatus?: boolean
+  season?: boolean
+  seasonYear?: boolean
+  episodeCount?: boolean
+  durationMinutes?: boolean
+  genres?: boolean
+  tags?: boolean
+  studios?: boolean
+  averageScore?: boolean
+  popularity?: boolean
+  nextAiringEpisodeNumber?: boolean
+  nextAiringAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["anime"]>
@@ -784,21 +1933,43 @@ export type AnimeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type AnimeSelectScalar = {
   id?: boolean
   tmdbId?: boolean
+  anilistId?: boolean
+  malId?: boolean
   kind?: boolean
   title?: boolean
   originalTitle?: boolean
+  titleRomaji?: boolean
+  titleEnglish?: boolean
+  titleNative?: boolean
   overview?: boolean
   posterPath?: boolean
   backdropPath?: boolean
+  coverImageUrl?: boolean
+  bannerImageUrl?: boolean
   releaseDate?: boolean
+  format?: boolean
+  releaseStatus?: boolean
+  season?: boolean
+  seasonYear?: boolean
+  episodeCount?: boolean
+  durationMinutes?: boolean
+  genres?: boolean
+  tags?: boolean
+  studios?: boolean
+  averageScore?: boolean
+  popularity?: boolean
+  nextAiringEpisodeNumber?: boolean
+  nextAiringAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AnimeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tmdbId" | "kind" | "title" | "originalTitle" | "overview" | "posterPath" | "backdropPath" | "releaseDate" | "createdAt" | "updatedAt", ExtArgs["result"]["anime"]>
+export type AnimeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tmdbId" | "anilistId" | "malId" | "kind" | "title" | "originalTitle" | "titleRomaji" | "titleEnglish" | "titleNative" | "overview" | "posterPath" | "backdropPath" | "coverImageUrl" | "bannerImageUrl" | "releaseDate" | "format" | "releaseStatus" | "season" | "seasonYear" | "episodeCount" | "durationMinutes" | "genres" | "tags" | "studios" | "averageScore" | "popularity" | "nextAiringEpisodeNumber" | "nextAiringAt" | "createdAt" | "updatedAt", ExtArgs["result"]["anime"]>
 export type AnimeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   seasons?: boolean | Prisma.Anime$seasonsArgs<ExtArgs>
   ratings?: boolean | Prisma.Anime$ratingsArgs<ExtArgs>
+  listEntries?: boolean | Prisma.Anime$listEntriesArgs<ExtArgs>
+  top10?: boolean | Prisma.Anime$top10Args<ExtArgs>
   _count?: boolean | Prisma.AnimeCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AnimeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -809,17 +1980,39 @@ export type $AnimePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   objects: {
     seasons: Prisma.$AnimeSeasonPayload<ExtArgs>[]
     ratings: Prisma.$AnimeRatingPayload<ExtArgs>[]
+    listEntries: Prisma.$AnimeListEntryPayload<ExtArgs>[]
+    top10: Prisma.$AnimeTop10ItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    tmdbId: number
+    tmdbId: number | null
+    anilistId: number | null
+    malId: number | null
     kind: $Enums.AnimeKind
     title: string
     originalTitle: string | null
+    titleRomaji: string | null
+    titleEnglish: string | null
+    titleNative: string | null
     overview: string | null
     posterPath: string | null
     backdropPath: string | null
+    coverImageUrl: string | null
+    bannerImageUrl: string | null
     releaseDate: Date | null
+    format: $Enums.AnimeFormat | null
+    releaseStatus: $Enums.AnimeReleaseStatus | null
+    season: $Enums.AnimeSeasonName | null
+    seasonYear: number | null
+    episodeCount: number | null
+    durationMinutes: number | null
+    genres: string[]
+    tags: string[]
+    studios: string[]
+    averageScore: number | null
+    popularity: number | null
+    nextAiringEpisodeNumber: number | null
+    nextAiringAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["anime"]>
@@ -1218,6 +2411,8 @@ export interface Prisma__AnimeClient<T, Null = never, ExtArgs extends runtime.Ty
   readonly [Symbol.toStringTag]: "PrismaPromise"
   seasons<T extends Prisma.Anime$seasonsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Anime$seasonsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimeSeasonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ratings<T extends Prisma.Anime$ratingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Anime$ratingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimeRatingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  listEntries<T extends Prisma.Anime$listEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Anime$listEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimeListEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  top10<T extends Prisma.Anime$top10Args<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Anime$top10Args<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimeTop10ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1249,13 +2444,33 @@ export interface Prisma__AnimeClient<T, Null = never, ExtArgs extends runtime.Ty
 export interface AnimeFieldRefs {
   readonly id: Prisma.FieldRef<"Anime", 'String'>
   readonly tmdbId: Prisma.FieldRef<"Anime", 'Int'>
+  readonly anilistId: Prisma.FieldRef<"Anime", 'Int'>
+  readonly malId: Prisma.FieldRef<"Anime", 'Int'>
   readonly kind: Prisma.FieldRef<"Anime", 'AnimeKind'>
   readonly title: Prisma.FieldRef<"Anime", 'String'>
   readonly originalTitle: Prisma.FieldRef<"Anime", 'String'>
+  readonly titleRomaji: Prisma.FieldRef<"Anime", 'String'>
+  readonly titleEnglish: Prisma.FieldRef<"Anime", 'String'>
+  readonly titleNative: Prisma.FieldRef<"Anime", 'String'>
   readonly overview: Prisma.FieldRef<"Anime", 'String'>
   readonly posterPath: Prisma.FieldRef<"Anime", 'String'>
   readonly backdropPath: Prisma.FieldRef<"Anime", 'String'>
+  readonly coverImageUrl: Prisma.FieldRef<"Anime", 'String'>
+  readonly bannerImageUrl: Prisma.FieldRef<"Anime", 'String'>
   readonly releaseDate: Prisma.FieldRef<"Anime", 'DateTime'>
+  readonly format: Prisma.FieldRef<"Anime", 'AnimeFormat'>
+  readonly releaseStatus: Prisma.FieldRef<"Anime", 'AnimeReleaseStatus'>
+  readonly season: Prisma.FieldRef<"Anime", 'AnimeSeasonName'>
+  readonly seasonYear: Prisma.FieldRef<"Anime", 'Int'>
+  readonly episodeCount: Prisma.FieldRef<"Anime", 'Int'>
+  readonly durationMinutes: Prisma.FieldRef<"Anime", 'Int'>
+  readonly genres: Prisma.FieldRef<"Anime", 'String[]'>
+  readonly tags: Prisma.FieldRef<"Anime", 'String[]'>
+  readonly studios: Prisma.FieldRef<"Anime", 'String[]'>
+  readonly averageScore: Prisma.FieldRef<"Anime", 'Int'>
+  readonly popularity: Prisma.FieldRef<"Anime", 'Int'>
+  readonly nextAiringEpisodeNumber: Prisma.FieldRef<"Anime", 'Int'>
+  readonly nextAiringAt: Prisma.FieldRef<"Anime", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Anime", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Anime", 'DateTime'>
 }
@@ -1696,6 +2911,54 @@ export type Anime$ratingsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.AnimeRatingScalarFieldEnum | Prisma.AnimeRatingScalarFieldEnum[]
+}
+
+/**
+ * Anime.listEntries
+ */
+export type Anime$listEntriesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnimeListEntry
+   */
+  select?: Prisma.AnimeListEntrySelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AnimeListEntry
+   */
+  omit?: Prisma.AnimeListEntryOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnimeListEntryInclude<ExtArgs> | null
+  where?: Prisma.AnimeListEntryWhereInput
+  orderBy?: Prisma.AnimeListEntryOrderByWithRelationInput | Prisma.AnimeListEntryOrderByWithRelationInput[]
+  cursor?: Prisma.AnimeListEntryWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnimeListEntryScalarFieldEnum | Prisma.AnimeListEntryScalarFieldEnum[]
+}
+
+/**
+ * Anime.top10
+ */
+export type Anime$top10Args<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnimeTop10Item
+   */
+  select?: Prisma.AnimeTop10ItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AnimeTop10Item
+   */
+  omit?: Prisma.AnimeTop10ItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnimeTop10ItemInclude<ExtArgs> | null
+  where?: Prisma.AnimeTop10ItemWhereInput
+  orderBy?: Prisma.AnimeTop10ItemOrderByWithRelationInput | Prisma.AnimeTop10ItemOrderByWithRelationInput[]
+  cursor?: Prisma.AnimeTop10ItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnimeTop10ItemScalarFieldEnum | Prisma.AnimeTop10ItemScalarFieldEnum[]
 }
 
 /**

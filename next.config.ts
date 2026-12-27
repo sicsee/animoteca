@@ -11,8 +11,9 @@ const nextConfig: NextConfig = {
         hostname: "image.tmdb.org",
       },
       {
+        // CDN de imagens da AniList (fonte principal aprovada para a próxima fase).
         protocol: "https",
-        hostname: "api.qrserver.com",
+        hostname: "s4.anilist.co",
       },
     ],
   },

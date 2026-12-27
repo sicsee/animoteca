@@ -1,67 +1,153 @@
-const PREFERENCE_KEY = "raulflix:ui-sounds";
+/**
+ * Sons sutis da interface (Fase 4, frente C) — WebAudio gerado, sem
+ * arquivos de áudio.
+ *
+ * Regra:
+ * - Desligado por padrão: só toca se `soundsEnabled` do perfil ativo
+ *   for true (preferência buscada de forma leve em /api/settings e
+ *   cacheada em memória por perfil; ver `primeUiSounds`).
+ * - Só depois de interação do usuário: o AudioContext é criado/retomado
+ *   dentro do handler do clique que dispara o som, nunca no carregamento
+ *   da página nem no SSR (tudo aqui é no-op fora do navegador).
+ * - Volume baixo (ganho máximo ~0.05) e sons curtos (< 0,35 s).
+ * - Um som por ação: quem chama escolhe o tipo; chamadas repetidas em
+ *   menos de 120 ms são ignoradas para não duplicar (ex.: clique +
+ *   sucesso do mesmo fluxo).
+ *
+ * Tipos: "add" (adicionar à biblioteca), "complete" (concluir),
+ * "favorite" (favoritar) e "nav" (clique de navegação principal).
+ */
 
-type SoundName = "favorite" | "success";
+export type UiSoundKind = "add" | "complete" | "favorite" | "nav";
+
+type Tone = { frequency: number; start: number; duration: number };
+
+const SOUNDS: Record<UiSoundKind, Tone[]> = {
+  // Dois tons ascendentes curtos.
+  add: [
+    { frequency: 659.25, start: 0, duration: 0.09 },
+    { frequency: 987.77, start: 0.07, duration: 0.12 },
+  ],
+  // Arpejo de conclusão (três tons).
+  complete: [
+    { frequency: 523.25, start: 0, duration: 0.1 },
+    { frequency: 783.99, start: 0.08, duration: 0.1 },
+    { frequency: 1046.5, start: 0.16, duration: 0.16 },
+  ],
+  // Brilho agudo único.
+  favorite: [
+    { frequency: 1318.5, start: 0, duration: 0.08 },
+    { frequency: 1567.98, start: 0.05, duration: 0.14 },
+  ],
+  // Clique discreto de navegação.
+  nav: [{ frequency: 440, start: 0, duration: 0.05 }],
+};
+
+const MAX_GAIN = 0.05;
+const MIN_INTERVAL_MS = 120;
 
 let audioContext: AudioContext | null = null;
-let memoryPreference: boolean | null = null;
+let lastPlayedAt = 0;
 
-export function getUiSoundsEnabled() {
-  if (typeof window === "undefined") return false;
+/** Cache da preferência por perfil (só memória; padrão desligado). */
+const preferenceCache = new Map<string, boolean>();
+let activeProfileId: string | null = null;
+let preferenceRequest: Promise<void> | null = null;
+
+function storedProfileId(): string | null {
   try {
-    const stored = window.localStorage.getItem(PREFERENCE_KEY);
-    if (stored !== null) return stored === "on";
+    return localStorage.getItem("anime-plays-profile");
   } catch {
-    // Keep the toggle usable in mobile/private contexts where storage is blocked.
+    return null;
   }
-  return memoryPreference ?? false;
 }
 
-export function setUiSoundsEnabled(enabled: boolean) {
+/**
+ * Busca (uma vez por perfil) se os sons estão ligados e cacheia.
+ * Chamado pelo shell ao montar e após salvar nas configurações via
+ * `setUiSoundsEnabled`. Falha de rede = continua desligado.
+ */
+export function primeUiSounds(profileId?: string | null): void {
   if (typeof window === "undefined") return;
-  memoryPreference = enabled;
-  try {
-    window.localStorage.setItem(PREFERENCE_KEY, enabled ? "on" : "off");
-  } catch {
-    // The in-memory value remains active for this session.
+  const id = profileId ?? storedProfileId();
+  activeProfileId = id;
+  if (!id || preferenceCache.has(id) || preferenceRequest) return;
+  preferenceRequest = (async () => {
+    try {
+      const response = await fetch(
+        `/api/settings?profileId=${encodeURIComponent(id)}`,
+        { cache: "no-store" },
+      );
+      if (!response.ok) return;
+      const data = (await response.json().catch(() => null)) as {
+        soundsEnabled?: unknown;
+      } | null;
+      if (data && typeof data.soundsEnabled === "boolean") {
+        preferenceCache.set(id, data.soundsEnabled);
+      }
+    } catch {
+      // Sem preferência conhecida, os sons ficam desligados.
+    } finally {
+      preferenceRequest = null;
+    }
+  })();
+}
+
+/** Atualiza o cache na hora (ex.: ao salvar em /settings). */
+export function setUiSoundsEnabled(
+  enabled: boolean,
+  profileId?: string | null,
+): void {
+  const id = profileId ?? activeProfileId ?? storedProfileId();
+  if (id) {
+    activeProfileId = id;
+    preferenceCache.set(id, enabled);
   }
 }
 
-export function playUiSound(name: SoundName, force = false) {
-  if (typeof window === "undefined" || (!force && !getUiSoundsEnabled())) return;
-  const AudioContextConstructor = window.AudioContext;
-  if (!AudioContextConstructor) return;
+export function uiSoundsEnabled(): boolean {
+  const id = activeProfileId ?? storedProfileId();
+  if (!id) return false;
+  return preferenceCache.get(id) ?? false;
+}
 
-  audioContext ??= new AudioContextConstructor();
-  if (audioContext.state === "suspended") void audioContext.resume();
-
-  const context = audioContext;
-  const play = () => {
-    const now = context.currentTime;
-    const notes = name === "success"
-      ? [{ frequency: 587.33, at: 0, duration: 0.09 }, { frequency: 783.99, at: 0.075, duration: 0.13 }]
-      : [{ frequency: 659.25, at: 0, duration: 0.11 }];
-
-    for (const note of notes) {
-      const oscillator = context.createOscillator();
-      const gain = context.createGain();
-      const start = now + note.at;
-      const end = start + note.duration;
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(note.frequency, start);
-      gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.exponentialRampToValueAtTime(name === "success" ? 0.035 : 0.022, start + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, end);
-      oscillator.connect(gain);
-      gain.connect(context.destination);
-      oscillator.start(start);
-      oscillator.stop(end + 0.01);
+/**
+ * Toca o som do tipo pedido se a preferência estiver ligada.
+ * Deve ser chamado a partir de um handler de interação (clique/envio);
+ * fora disso o navegador pode manter o contexto suspenso e nada toca.
+ */
+export function playUiSound(kind: UiSoundKind): void {
+  if (typeof window === "undefined") return;
+  if (!uiSoundsEnabled()) return;
+  const now = performance.now();
+  if (now - lastPlayedAt < MIN_INTERVAL_MS) return;
+  lastPlayedAt = now;
+  try {
+    const AudioCtor =
+      window.AudioContext ??
+      (window as unknown as { webkitAudioContext?: typeof AudioContext })
+        .webkitAudioContext;
+    if (!AudioCtor) return;
+    audioContext ??= new AudioCtor();
+    if (audioContext.state === "suspended") {
+      void audioContext.resume();
     }
-  };
-
-  if (context.state === "suspended") {
-    // Schedule only after resume resolves; mobile Safari drops nodes queued while suspended.
-    void context.resume().then(play).catch(() => undefined);
-  } else {
-    play();
+    const startAt = audioContext.currentTime;
+    for (const tone of SOUNDS[kind]) {
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.value = tone.frequency;
+      const toneStart = startAt + tone.start;
+      const toneEnd = toneStart + tone.duration;
+      gain.gain.setValueAtTime(0, toneStart);
+      gain.gain.linearRampToValueAtTime(MAX_GAIN, toneStart + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, toneEnd);
+      oscillator.connect(gain).connect(audioContext.destination);
+      oscillator.start(toneStart);
+      oscillator.stop(toneEnd + 0.02);
+    }
+  } catch {
+    // Áudio indisponível nunca quebra o fluxo.
   }
 }
