@@ -1,9 +1,54 @@
+import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
+import {
+  isDevLanRequest,
+  rewriteDevLanOrigin,
+  rewriteDevLanResponseCookies,
+} from "@/lib/auth/dev-lan-origin";
 
-export default auth.middleware({
+const middleware = auth.middleware({
   loginUrl: "/auth/sign-in",
   publicRoutes: ["/"],
 });
+
+/**
+ * Em dev pelo IP da LAN (celular), traduz Origin e cookies de
+ * sessão do Neon Auth (ver src/lib/auth/dev-lan-origin.ts): sem
+ * isso o login toma INVALID_ORIGIN e o cookie __Secure- é
+ * descartado pelo navegador em HTTP, voltando sempre ao login.
+ * Em produção é só o middleware do Neon Auth.
+ */
+export default async function proxy(request: NextRequest) {
+  if (!isDevLanRequest(request)) return middleware(request);
+
+  const rewritten = (await rewriteDevLanOrigin(request)) as NextRequest;
+  const response = rewriteDevLanResponseCookies(
+    await middleware(rewritten),
+    request,
+  );
+
+  // Quando o middleware libera a rota, repassa os headers
+  // traduzidos (cookie __Secure-*) para as páginas/APIs, senão o
+  // getSession do servidor não enxerga a sessão vinda do celular.
+  if (
+    rewritten !== request &&
+    response.headers.get("x-middleware-next") === "1"
+  ) {
+    const next = NextResponse.next({
+      request: { headers: rewritten.headers },
+    });
+    response.headers.forEach((value, key) => {
+      if (key !== "x-middleware-next" && key !== "set-cookie") {
+        next.headers.set(key, value);
+      }
+    });
+    for (const cookie of response.headers.getSetCookie()) {
+      next.headers.append("set-cookie", cookie);
+    }
+    return next;
+  }
+  return response;
+}
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],

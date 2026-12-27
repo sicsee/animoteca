@@ -8,12 +8,72 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createAuthClient } from "@neon/auth/next";
 import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
-import { useToast } from "@/components/toast-provider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 const authClient = createAuthClient();
+
+type FieldErrors = { email?: string; password?: string };
+
+const EMAIL_MESSAGE = "Use um e-mail completo, ex.: voce@gmail.com";
+
+// O Neon Auth rejeita e-mail sem domínio completo (ex.: nome@teste,
+// sem ".com") com 400 VALIDATION_ERROR. Validar aqui dá a mensagem
+// certa ligada ao campo, sem ida ao servidor.
+function isCompleteEmail(email: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+}
+
+type MappedAuthError = { field?: keyof FieldErrors; text: string };
+
+function mapAuthError(raw: unknown, isSignUp: boolean): MappedAuthError {
+  const err = (raw ?? {}) as { code?: unknown; message?: unknown; status?: unknown };
+  const code = String(err.code ?? "").toLowerCase();
+  const message = String(err.message ?? (raw instanceof Error ? raw.message : "")).toLowerCase();
+  const status = Number(err.status ?? 0);
+  const haystack = `${code} ${message}`;
+
+  if (haystack.includes("invalid email address") || (code === "validation_error" && message.includes("email"))) {
+    return { field: "email", text: EMAIL_MESSAGE };
+  }
+  if (
+    haystack.includes("already exists") ||
+    haystack.includes("already registered") ||
+    haystack.includes("user_already_exists") ||
+    haystack.includes("email_already")
+  ) {
+    return { field: "email", text: "Este e-mail já tem conta. Entre com ele ou use outro e-mail." };
+  }
+  if (
+    haystack.includes("password") &&
+    (haystack.includes("short") || haystack.includes("weak") || haystack.includes("at least") || haystack.includes("minimum"))
+  ) {
+    return { field: "password", text: "A senha precisa ter pelo menos 8 caracteres." };
+  }
+  if (haystack.includes("invalid_origin") || haystack.includes("invalid origin")) {
+    return { text: "Este endereço não está autorizado para entrar. Abra o Anime Plays pelo endereço oficial e tente de novo." };
+  }
+  if (status === 429 || haystack.includes("rate limit") || haystack.includes("too many")) {
+    return { text: "Muitas tentativas seguidas. Espere um pouco e tente de novo." };
+  }
+  if (
+    haystack.includes("invalid email or password") ||
+    haystack.includes("invalid credentials") ||
+    haystack.includes("invalid_email_or_password") ||
+    status === 401
+  ) {
+    return { text: "E-mail ou senha incorretos." };
+  }
+  if (haystack.includes("fetch") || haystack.includes("network")) {
+    return { text: "Não foi possível conectar. Verifique sua conexão e tente novamente." };
+  }
+  return {
+    text: isSignUp
+      ? "Não foi possível criar sua conta agora. Tente novamente em instantes."
+      : "Não foi possível entrar agora. Tente novamente em instantes.",
+  };
+}
 
 type Mode = "sign-in" | "sign-up";
 
@@ -23,7 +83,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
   const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const toast = useToast();
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   const isSignUp = mode === "sign-up";
 
@@ -65,54 +125,49 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     const email = String(formData.get("email") || "").trim();
     const password = String(formData.get("password") || "");
 
-    if (!email || !password) {
-      setMessage({ type: "error", text: "Preencha seu e-mail e senha para continuar." });
-      return;
+    const errors: FieldErrors = {};
+    if (!isCompleteEmail(email)) errors.email = EMAIL_MESSAGE;
+    if (!password) errors.password = "Digite sua senha.";
+    else if (isSignUp && password.length < 8) {
+      errors.password = "A senha precisa ter pelo menos 8 caracteres.";
     }
-    if (isSignUp && password.length < 8) {
-      setMessage({ type: "error", text: "A senha precisa ter pelo menos 8 caracteres." });
+    if (errors.email || errors.password) {
+      setFieldErrors(errors);
+      setMessage(null);
+      const firstInvalid = errors.email ? "email" : "password";
+      form.querySelector<HTMLInputElement>(`#${firstInvalid}`)?.focus();
       return;
     }
 
     setBusy(true);
     setMessage(null);
-    toast.info(isSignUp ? "Criando sua conta…" : "Entrando…");
+    setFieldErrors({});
 
     try {
-      if (isSignUp) {
-        const { error } = await authClient.signUp.email({ email, password, name: email.split("@")[0] || "Fã de anime" });
-        if (error) {
-          const text = error.message || "Não foi possível criar sua conta. Tente novamente.";
-          setMessage({ type: "error", text });
-          toast.error(text);
-          return;
-        }
-        setMessage({ type: "success", text: copy.success });
-        toast.success("Conta criada com sucesso!");
-        router.push("/");
-        router.refresh();
-        return;
-      }
-
-      const { error } = await authClient.signIn.email({ email, password });
+      const { error } = isSignUp
+        ? await authClient.signUp.email({ email, password, name: email.split("@")[0] || "Fã de anime" })
+        : await authClient.signIn.email({ email, password });
       if (error) {
-        const text = error.message || "E-mail ou senha incorretos.";
-        setMessage({ type: "error", text });
-        toast.error(text);
+        const mapped = mapAuthError(error, isSignUp);
+        if (mapped.field) {
+          setFieldErrors({ [mapped.field]: mapped.text });
+          form.querySelector<HTMLInputElement>(`#${mapped.field}`)?.focus();
+        } else {
+          setMessage({ type: "error", text: mapped.text });
+        }
         return;
       }
-
       setMessage({ type: "success", text: copy.success });
-      toast.success("Bem-vindo de volta!");
       router.push("/");
       router.refresh();
     } catch (err) {
-      const raw = err instanceof Error ? err.message : "";
-      const text = raw && raw.toLowerCase().includes("fetch")
-        ? "Não foi possível conectar. Verifique sua conexão e tente novamente."
-        : "Algo deu errado. Tente novamente em instantes.";
-      setMessage({ type: "error", text });
-      toast.error(text);
+      const mapped = mapAuthError(err, isSignUp);
+      if (mapped.field) {
+        setFieldErrors({ [mapped.field]: mapped.text });
+        form.querySelector<HTMLInputElement>(`#${mapped.field}`)?.focus();
+      } else {
+        setMessage({ type: "error", text: mapped.text });
+      }
     } finally {
       setBusy(false);
     }
@@ -122,6 +177,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     if (busy) return;
     setMode(next);
     setMessage(null);
+    setFieldErrors({});
     setShowPassword(false);
     const target = next === "sign-in" ? "/auth/sign-in" : "/auth/sign-up";
     router.replace(target);
@@ -139,7 +195,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
         <p className="auth-sub">{copy.sub}</p>
       </div>
 
-      <form className="auth-form" onSubmit={submit}>
+      <form className="auth-form" onSubmit={submit} noValidate>
         <div className="field">
           <label className="field-label" htmlFor="email">E-mail</label>
           <div className="input-wrap">
@@ -156,10 +212,16 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
               spellCheck={false}
               required
               disabled={busy}
+              aria-invalid={fieldErrors.email ? true : undefined}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
+              onChange={() => fieldErrors.email && setFieldErrors((e) => ({ ...e, email: undefined }))}
               className="input has-icon"
               placeholder="voce@exemplo.com"
             />
           </div>
+          {fieldErrors.email ? (
+            <p className="field-error" id="email-error" role="alert">{fieldErrors.email}</p>
+          ) : null}
         </div>
 
         <div className="field">
@@ -183,6 +245,9 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
               required
               minLength={isSignUp ? 8 : undefined}
               disabled={busy}
+              aria-invalid={fieldErrors.password ? true : undefined}
+              aria-describedby={fieldErrors.password ? "password-error" : undefined}
+              onChange={() => fieldErrors.password && setFieldErrors((e) => ({ ...e, password: undefined }))}
               className="input has-icon has-toggle"
               placeholder={isSignUp ? "Crie uma senha segura" : "Sua senha"}
             />
@@ -197,6 +262,9 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
+          {fieldErrors.password ? (
+            <p className="field-error" id="password-error" role="alert">{fieldErrors.password}</p>
+          ) : null}
         </div>
 
         {message ? (

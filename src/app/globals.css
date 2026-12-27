@@ -454,6 +454,8 @@ input { min-width: 0; }
 .field-label-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .field-label { color: var(--ink); font-size: 13px; font-weight: 600; }
 .field-hint { color: var(--ink-dim); font-size: 12px; line-height: 1.6; }
+.field-error { color: var(--brand-ink); font-size: 13px; font-weight: 600; line-height: 1.5; }
+.input[aria-invalid='true'] { border-color: var(--brand); }
 .input-wrap { position: relative; min-height: 52px; }
 .input {
   width: 100%;

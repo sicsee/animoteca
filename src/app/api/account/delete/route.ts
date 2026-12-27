@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
-import { trustedAuthOrigin } from "@/lib/auth/dev-lan-origin";
+import { isDevLanRequest, trustedAuthOrigin } from "@/lib/auth/dev-lan-origin";
 import { prisma } from "@/lib/db";
 
 /**
@@ -151,13 +151,22 @@ export async function POST(request: Request) {
   for (const pair of (request.headers.get("cookie") ?? "").split(";")) {
     const name = pair.split("=")[0]?.trim();
     if (name?.startsWith("__Secure-neon-auth")) cookieNames.add(name);
+    else if (name?.startsWith("neon-auth.")) cookieNames.add(`__Secure-${name}`);
+  }
+  // Em dev/LAN o navegador guarda os cookies sem o prefixo
+  // __Secure- (ver dev-lan-origin.ts); limpa os dois nomes.
+  const devLan = isDevLanRequest(request);
+  if (devLan) {
+    for (const name of [...cookieNames]) {
+      cookieNames.add(name.replace(/^__Secure-/, ""));
+    }
   }
   for (const name of cookieNames) {
     response.cookies.set(name, "", {
       path: "/",
       maxAge: 0,
       httpOnly: true,
-      secure: true,
+      secure: !devLan || name.startsWith("__Secure-"),
       sameSite: "lax",
     });
   }

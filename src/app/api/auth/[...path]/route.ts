@@ -1,5 +1,5 @@
 import { auth } from "@/lib/auth/server";
-import { rewriteDevLanOrigin } from "@/lib/auth/dev-lan-origin";
+import { rewriteDevLanOrigin, rewriteDevLanResponseCookies } from "@/lib/auth/dev-lan-origin";
 
 const handler = auth.handler();
 
@@ -14,7 +14,10 @@ type AuthHandler = typeof handler.GET;
  */
 function withDevLanOrigin(fn: AuthHandler): AuthHandler {
   return async (request, context) =>
-    fn(await rewriteDevLanOrigin(request), context);
+    rewriteDevLanResponseCookies(
+      await fn(await rewriteDevLanOrigin(request), context),
+      request,
+    );
 }
 
 export const GET = withDevLanOrigin(handler.GET);
