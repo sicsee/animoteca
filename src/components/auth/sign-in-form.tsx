@@ -92,7 +92,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
       return {
         badge: "Cadastro",
         title: "Crie sua conta",
-        sub: "Use seu e-mail e uma senha com pelo menos oito caracteres.",
+        sub: "Use seu e-mail e uma senha com pelo menos oito caracteres. Você cai direto na sua lista.",
         submit: "Criar minha conta",
         submitting: "Criando conta…",
         switchText: "Já tem uma conta?",
@@ -105,7 +105,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     return {
       badge: "Bem-vindo de volta",
       title: "Entre no Anime Plays",
-        sub: "Entre para acessar seu diário e suas listas.",
+        sub: "Entre para ver o que já assistiu e o que quer assistir.",
       submit: "Entrar",
       submitting: "Entrando…",
       switchText: "Ainda não tem conta?",
@@ -158,7 +158,9 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
         return;
       }
       setMessage({ type: "success", text: copy.success });
-      router.push("/");
+      // Tracker: direto para a home, sem seleção de perfil no caminho
+      // (perfil ativo vem do cookie; conta nova ganha o perfil padrão).
+      router.push("/app");
       router.refresh();
     } catch (err) {
       const mapped = mapAuthError(err, isSignUp);

@@ -7,6 +7,7 @@ import {
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
 import { MAX_FAVORITES } from "@/lib/favorites";
+import { ownedProfile } from "@/lib/profile-api";
 
 type Context = { params: Promise<{ animeId: string }> };
 async function sessionUser() { const { data, error } = await auth.getSession(); return error ? null : data?.user ?? null; }
@@ -34,7 +35,6 @@ export async function PUT(request: Request, { params }: Context) {
       { status: 400 },
     );
   }
-  const profileId = typeof body.profileId === "string" ? body.profileId : "";
   const status = body.status;
   if (status !== undefined && !isAnimeListStatus(status)) {
     return NextResponse.json(
@@ -107,8 +107,9 @@ export async function PUT(request: Request, { params }: Context) {
     );
   }
 
-  const profile = await prisma.profile.findFirst({ where: { id: profileId, userId: user.id }, select: { id: true } });
+  const profile = await ownedProfile(user.id);
   if (!profile) return NextResponse.json({ error: "PROFILE_NOT_FOUND" }, { status: 404 });
+  const profileId = profile.id;
   const anime = await prisma.anime.findUnique({ where: { id: animeId }, select: { id: true } });
   if (!anime) return NextResponse.json({ error: "ANIME_NOT_FOUND" }, { status: 404 });
 
@@ -154,7 +155,7 @@ export async function PUT(request: Request, { params }: Context) {
       const rating = body.rating === undefined ? existing?.rating ?? null : body.rating;
       const review = typeof body.review === "string" ? body.review : existing?.review ?? null;
       const isFavorite = typeof body.isFavorite === "boolean" ? body.isFavorite : existing?.isFavorite ?? false;
-      // Favoritos da home: máx. 3 por perfil (base 2026-12-27). Só barra
+      // Favoritos: máx. 3 por perfil (perfil/detalhe). Só barra
       // ADICIONAR um novo além do limite; quem já é favorito continua.
       if (isFavorite && !existing?.isFavorite) {
         const favoriteCount = await tx.animeRating.count({
@@ -180,7 +181,7 @@ export async function PUT(request: Request, { params }: Context) {
     return NextResponse.json(
       {
         error: "FAVORITES_LIMIT",
-        message: `Você já tem ${MAX_FAVORITES} favoritos. Troque um deles na home (Editar favoritos).`,
+        message: `Você já tem ${MAX_FAVORITES} favoritos. Desmarque um deles no perfil ou na ficha para trocar.`,
       },
       { status: 409 },
     );
@@ -202,10 +203,10 @@ export async function PUT(request: Request, { params }: Context) {
 export async function DELETE(request: Request, { params }: Context) {
   const user = await sessionUser();
   if (!user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
-  const profileId = new URL(request.url).searchParams.get("profileId") ?? "";
   const { animeId } = await params;
-  const profile = await prisma.profile.findFirst({ where: { id: profileId, userId: user.id }, select: { id: true } });
+  const profile = await ownedProfile(user.id);
   if (!profile) return NextResponse.json({ error: "PROFILE_NOT_FOUND" }, { status: 404 });
+  const profileId = profile.id;
   await prisma.$transaction(async tx => {
     await tx.animeListEntry.deleteMany({ where: { animeId, profileId } });
     await tx.animeRating.deleteMany({ where: { animeId, profileId } });

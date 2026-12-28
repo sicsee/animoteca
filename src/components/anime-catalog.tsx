@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { useEffect, useRef, useState } from "react";
 import { Search, Plus, LoaderCircle, Star } from "lucide-react";
 import { StatusSheet, type StatusSheetItem } from "@/components/status-sheet";
@@ -7,6 +9,7 @@ import { useToast } from "@/components/toast-provider";
 import { useLocale } from "@/components/locale-provider";
 import { formatLabel, formatRating, statusLabel } from "@/lib/i18n";
 import { isAnimeListStatus, type AnimeListStatusValue } from "@/lib/anime-status";
+import { resolveActiveProfile } from "@/lib/active-profile-client";
 
 type Result = {
   anilistId: number;
@@ -25,22 +28,39 @@ type Result = {
  * Adicionar da versão A (2026-12-27): busca → tocar no resultado →
  * folha de status/nota → Salvar. Três toques, sem episódio.
  */
-export function AnimeCatalog() {
+export function AnimeCatalog({
+  initialProfileId,
+  initialDefaultAddStatus,
+}: {
+  /** Perfil ativo vindo do servidor: sem cascata client. */
+  initialProfileId?: string;
+  initialDefaultAddStatus?: string;
+}) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [loading, setLoading] = useState(false);
-  const [profileId, setProfileId] = useState("");
+  const [profileId, setProfileId] = useState(initialProfileId ?? "");
   const [catalogError, setCatalogError] = useState("");
   const [selected, setSelected] = useState<Result | null>(null);
   const toast = useToast();
   const { locale, t } = useLocale();
   // Status pré-selecionado na folha (configurações do perfil).
-  const [defaultAddStatus, setDefaultAddStatus] = useState<AnimeListStatusValue>("WATCHLIST");
+  const [defaultAddStatus, setDefaultAddStatus] = useState<AnimeListStatusValue>(
+    isAnimeListStatus(initialDefaultAddStatus)
+      ? initialDefaultAddStatus
+      : "WATCHLIST",
+  );
 
   useEffect(() => {
-    const id = localStorage.getItem("anime-plays-profile") ?? "";
-    setProfileId(id);
-    if (id) {
+    if (initialProfileId) {
+      void search("", false);
+      return;
+    }
+    // Fallback: perfil ativo do tracker (cookie/servidor).
+    void resolveActiveProfile().then((result) => {
+      if (result.status !== "ok") return;
+      const id = result.profile.id;
+      setProfileId(id);
       void fetch(`/api/settings?profileId=${encodeURIComponent(id)}`, { cache: "no-store" })
         .then((response) => (response.ok ? response.json() : null))
         .then((data) => {
@@ -49,7 +69,7 @@ export function AnimeCatalog() {
           }
         })
         .catch(() => {});
-    }
+    });
     void search("", false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -229,8 +249,7 @@ export function AnimeCatalog() {
               >
                 <span className="catalog-result-cover" aria-hidden="true">
                   {item.coverImageUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={item.coverImageUrl} alt="" loading="lazy" />
+                    <Image src={item.coverImageUrl} alt="" fill sizes="56px" />
                   ) : (
                     item.title.slice(0, 1)
                   )}

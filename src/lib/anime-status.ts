@@ -15,20 +15,24 @@ export type AnimeListStatusValue =
 
 /** Ordem de exibição dos status (prateleira, chips e abas) — versão A, 2026-12-27. */
 export const ANIME_STATUS_ORDER: readonly AnimeListStatusValue[] = [
+  "COMPLETED",
   "WATCHING",
   "WATCHLIST",
-  "COMPLETED",
   "PAUSED",
   "DROPPED",
 ];
 
-/** Rótulos em português para a UI. */
+/**
+ * Rótulos em português para a UI — linguagem de tracker (2026-12-27):
+ * já assisti / assistindo / quero assistir são os três principais;
+ * pausado e dropado ficam secundários, no fim da ordem.
+ */
 export const ANIME_STATUS_LABELS: Record<AnimeListStatusValue, string> = {
-  WATCHLIST: "Quero ver",
+  WATCHLIST: "Quero assistir",
   WATCHING: "Assistindo",
   PAUSED: "Pausado",
   DROPPED: "Dropado",
-  COMPLETED: "Concluído",
+  COMPLETED: "Já assisti",
 };
 
 /** Type guard para valores vindos de fora (body da API, query string etc.). */
@@ -99,4 +103,9 @@ export function resolveEntryDates({
   }
 
   return { startedAt: nextStartedAt, completedAt: nextCompletedAt };
+}
+
+/** Classe de cor do status (CSS em globals.css) — sempre com rótulo junto. */
+export function statusColorClass(status: AnimeListStatusValue): string {
+  return `status-text--${status.toLowerCase()}`;
 }

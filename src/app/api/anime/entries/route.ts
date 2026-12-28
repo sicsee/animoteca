@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isAnimeListStatus } from "@/lib/anime-status";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
+import { ownedProfile } from "@/lib/profile-api";
 
 /**
  * Registros do perfil (biblioteca/prateleira). Versão A "só status"
@@ -12,9 +13,9 @@ export async function GET(request: Request) {
   const { data, error } = await auth.getSession();
   if (error || !data?.user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
   const url = new URL(request.url);
-  const profileId = url.searchParams.get("profileId") ?? "";
   const status = url.searchParams.get("status");
-  const profile = await prisma.profile.findFirst({ where: { id: profileId, userId: data.user.id }, select: { id: true } });
+  const profile = await ownedProfile(data.user.id);
+  const profileId = profile?.id ?? "";
   if (!profile) return NextResponse.json({ error: "PROFILE_NOT_FOUND" }, { status: 404 });
   const rows = await prisma.animeListEntry.findMany({
     where: { profileId, ...(isAnimeListStatus(status) ? { status } : {}) },

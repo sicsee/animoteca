@@ -16,7 +16,8 @@ export function DetailFloatingActions({
   profileId,
   initialFavorite,
 }: {
-  animeId: string;
+  /** Null na prévia ainda fora da lista: só o voltar aparece. */
+  animeId: string | null;
   profileId: string | null;
   initialFavorite: boolean;
 }) {
@@ -28,7 +29,7 @@ export function DetailFloatingActions({
 
   async function toggleFavorite() {
     const activeId = profileId ?? localStorage.getItem("anime-plays-profile");
-    if (!activeId || saving) return;
+    if (!animeId || !activeId || saving) return;
     const next = !favorite;
     setSaving(true);
     try {
@@ -63,16 +64,18 @@ export function DetailFloatingActions({
       >
         <ArrowLeft size={20} aria-hidden />
       </button>
-      <button
-        type="button"
-        className={`detail-float detail-float--fav${favorite ? " is-on" : ""}`}
+      {animeId ? (
+        <button
+          type="button"
+          className={`detail-float detail-float--fav${favorite ? " is-on" : ""}`}
         aria-label={t(favorite ? "detail.favoriteRemove" : "detail.favoriteAdd")}
         aria-pressed={favorite}
         disabled={saving}
         onClick={() => void toggleFavorite()}
       >
-        <Heart size={20} aria-hidden fill={favorite ? "currentColor" : "none"} />
-      </button>
+          <Heart size={20} aria-hidden fill={favorite ? "currentColor" : "none"} />
+        </button>
+      ) : null}
     </>
   );
 }

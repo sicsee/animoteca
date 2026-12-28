@@ -103,18 +103,43 @@ function apiErrorMessage(data: unknown, fallback: string, locale: Locale) {
   return fallback;
 }
 
+/**
+ * Editor do registro no sheet do detalhe — o MESMO para anime já
+ * adicionado e para prévia AniList/TMDB ainda fora da lista
+ * (2026-12-27): sem `animeId`, salvar cria o registro via
+ * POST /api/anime com o status escolhido (já assisti / assistindo /
+ * quero assistir, pausado/dropado secundários), nota em estrelas e
+ * review, e leva para a ficha já adicionada.
+ */
+export type AnimeDetailCreate =
+  | { anilistId: number }
+  | { tmdbId: number; kind: "SERIES" | "MOVIE" };
+
 export function AnimeDetailEditor({
   animeId,
+  create,
   entries,
+  initialProfiles,
+  activeProfileId,
 }: {
-  animeId: string;
+  animeId?: string;
+  create?: AnimeDetailCreate;
   entries: Entry[];
+  initialProfiles?: Profile[];
+  activeProfileId?: string | null;
 }) {
+  const isCreate = !animeId;
   const router = useRouter();
   const toast = useToast();
   const { locale, t } = useLocale();
-  const [profiles, setProfiles] = useState<Profile[]>([]);
-  const [profileId, setProfileId] = useState("");
+  // Conta = uma biblioteca só: sem seletor de perfil.
+  const [profileId, setProfileId] = useState(
+    () =>
+      initialProfiles?.find((profile) => profile.id === activeProfileId)?.id ??
+      initialProfiles?.[0]?.id ??
+      activeProfileId ??
+      "",
+  );
   const [status, setStatus] = useState<AnimeListStatusValue>("WATCHLIST");
   const [rating, setRating] = useState<number | null>(null);
   const [ratingInput, setRatingInput] = useState("");
@@ -159,48 +184,22 @@ export function AnimeDetailEditor({
     [entries, locale],
   );
 
-  // Perfis da conta para editar o registro de qualquer perfil (não só o
-  // ativo). Começa pelo perfil ativo do navegador, como antes.
-  const profilesLoadedRef = useRef(false);
+  const loadedRef = useRef(false);
   useEffect(() => {
-    // Só na montagem: router.refresh() após salvar troca `entries`, mas o
-    // formulário já reflete o salvo e não deve voltar ao perfil ativo.
-    if (profilesLoadedRef.current) return;
-    profilesLoadedRef.current = true;
-    let cancelled = false;
-    async function loadProfiles() {
-      const stored = localStorage.getItem("anime-plays-profile") ?? "";
-      try {
-        const response = await fetch("/api/profiles", { cache: "no-store" });
+    if (loadedRef.current) return;
+    loadedRef.current = true;
+    if (profileId) { applyEntry(profileId); return; }
+    // Sem biblioteca vinda do servidor: resolve pela sessão.
+    void fetch("/api/profiles", { cache: "no-store" })
+      .then(async (response) => {
         if (!response.ok) throw new Error();
         const data = await response.json();
-        const loaded: Profile[] = Array.isArray(data?.profiles) ? data.profiles : [];
-        if (cancelled) return;
-        setProfiles(loaded);
-        const initial =
-          loaded.find((profile) => profile.id === stored)?.id ??
-          loaded[0]?.id ??
-          "";
-        setProfileId(initial);
-        applyEntry(initial);
-      } catch {
-        if (cancelled) return;
-        // Sem a lista de perfis, mantém o comportamento anterior: edita o
-        // perfil ativo (a API valida a propriedade ao salvar).
-        setProfileId(stored);
-        applyEntry(stored);
-      }
-    }
-    void loadProfiles();
-    return () => {
-      cancelled = true;
-    };
-  }, [applyEntry]);
-
-  function chooseProfile(id: string) {
-    setProfileId(id);
-    applyEntry(id);
-  }
+        const id = data?.activeProfileId ?? data?.profiles?.[0]?.id ?? "";
+        setProfileId(id);
+        applyEntry(id);
+      })
+      .catch(() => applyEntry(""));
+  }, [applyEntry, profileId]);
 
   function fail(message: string) {
     setError(message);
@@ -233,6 +232,75 @@ export function AnimeDetailEditor({
     setSaving(true);
     setError(null);
     try {
+      if (isCreate) {
+        // Prévia fora da lista: cria o registro com o status marcado.
+        // Campos vazios são omitidos para não apagar dado de quem já
+        // tinha o anime; favorito só vai quando marcado.
+        const response = await fetch("/api/anime", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ...create,
+            profileId,
+            status,
+            ...(parsedRating !== null ? { rating: parsedRating } : {}),
+            ...(review.trim() ? { review: review.trim() } : {}),
+            ...(isFavorite ? { isFavorite: true } : {}),
+            ...(startedAt ? { startedAt: fromDateInputValue(startedAt) } : {}),
+            ...(completedAt
+              ? { completedAt: fromDateInputValue(completedAt) }
+              : {}),
+          }),
+        });
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(apiErrorMessage(data, t("editor.saveError"), locale));
+        }
+        const newAnimeId =
+          data && typeof data === "object" && typeof data.anime?.id === "string"
+            ? data.anime.id
+            : null;
+        // Já estava na lista deste perfil: o POST preserva o registro,
+        // então aplica o status marcado com um PUT (sem apagar nota/
+        // review que a pessoa não mexeu neste sheet).
+        const outcome = Array.isArray(data?.entries)
+          ? data.entries.find(
+              (item: { profileId?: unknown }) => item?.profileId === profileId,
+            )?.outcome
+          : null;
+        if (newAnimeId && outcome === "preserved") {
+          const put = await fetch(`/api/anime/${newAnimeId}/entries`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              profileId,
+              status,
+              ...(parsedRating !== null ? { rating: parsedRating } : {}),
+              ...(review.trim() ? { review: review.trim() } : {}),
+              ...(isFavorite ? { isFavorite: true } : {}),
+              ...(startedAt ? { startedAt: fromDateInputValue(startedAt) } : {}),
+              ...(completedAt
+                ? { completedAt: fromDateInputValue(completedAt) }
+                : {}),
+            }),
+          });
+          if (!put.ok) {
+            const putData = await put.json().catch(() => null);
+            throw new Error(
+              apiErrorMessage(putData, t("editor.saveError"), locale),
+            );
+          }
+        }
+        if (status === "COMPLETED") playUiSound("complete");
+        else if (isFavorite) playUiSound("favorite");
+        else playUiSound("add");
+        toast.success(
+          t("editor.addedAs", { status: statusLabel(locale, status) }),
+        );
+        if (newAnimeId) router.push(`/anime/${newAnimeId}`);
+        router.refresh();
+        return;
+      }
       const response = await fetch(`/api/anime/${animeId}/entries`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -313,6 +381,7 @@ export function AnimeDetailEditor({
 
   async function remove() {
     if (
+      !animeId ||
       !profileId ||
       !window.confirm(t("editor.removeConfirm"))
     ) {
@@ -346,30 +415,8 @@ export function AnimeDetailEditor({
     <form className="anime-detail-editor" onSubmit={save}>
       <header>
         <p className="profile-kicker">{t("editor.kicker")}</p>
-        <h2>{t("editor.title")}</h2>
+        <h2>{isCreate ? t("editor.titleAdd") : t("editor.title")}</h2>
       </header>
-      <label>
-        {t("editor.profile")}
-        <select
-          value={profileId}
-          onChange={(event) => chooseProfile(event.target.value)}
-          disabled={saving || profiles.length === 0}
-          aria-label={t("editor.profileLabel")}
-        >
-          {profiles.length === 0 ? (
-            <option value={profileId}>{t("history.activeProfile")}</option>
-          ) : (
-            profiles.map((profile) => (
-              <option key={profile.id} value={profile.id}>
-                {profile.name}
-                {entries.some((item) => item.profileId === profile.id)
-                  ? ""
-                  : t("editor.noEntrySuffix")}
-              </option>
-            ))
-          )}
-        </select>
-      </label>
       {!hasEntry && profileId ? (
         <p className="anime-entry-empty">
           {t("editor.noEntry")}
@@ -452,17 +499,24 @@ export function AnimeDetailEditor({
         />{" "}
         {t("editor.markFavorite")}
       </label>
-      <AnimeEntryTags
-        animeId={animeId}
-        profileId={profileId}
-        hasEntry={hasEntry}
-        disabled={saving}
-      />
+      {animeId ? (
+        <AnimeEntryTags
+          animeId={animeId}
+          profileId={profileId}
+          hasEntry={hasEntry}
+          disabled={saving}
+        />
+      ) : null}
       {error && <p role="alert">{error}</p>}
       <Button type="submit" disabled={saving || !profileId}>
-        <Save size={16} /> {saving ? t("common.saving") : t("editor.saveEntry")}
+        <Save size={16} />{" "}
+        {saving
+          ? t("common.saving")
+          : isCreate
+            ? t("editor.addEntry")
+            : t("editor.saveEntry")}
       </Button>
-      {hasEntry && (
+      {animeId && hasEntry && (
         <button
           className="anime-remove-entry"
           type="button"

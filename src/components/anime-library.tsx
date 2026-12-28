@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
-import { BookmarkX, Ellipsis, Heart, Search, SlidersHorizontal, Star } from "lucide-react";
+import { BookmarkX, Ellipsis, Heart, Search, SlidersHorizontal, Star, X } from "lucide-react";
 import { StatusSheet, type StatusSheetItem } from "@/components/status-sheet";
 import { resolveAnimePosterUrl } from "@/lib/tmdb-image";
 import {
@@ -25,6 +25,7 @@ import {
   type MessageKey,
 } from "@/lib/i18n";
 import { playUiSound } from "@/lib/ui-sounds";
+import { resolveActiveProfile } from "@/lib/active-profile-client";
 import { useToast } from "@/components/toast-provider";
 import {
   isLibrarySortKey,
@@ -132,10 +133,15 @@ function paramValue(
 export function AnimeLibrary({
   initialStatus,
   searchParams,
+  initialProfileId,
+  initialDefaultSort,
 }: {
   initialStatus?: AnimeListStatusValue;
   /** searchParams da página, para restaurar filtros de um link compartilhado/recarregado. */
   searchParams?: Record<string, string | string[] | undefined>;
+  /** Perfil ativo vindo do servidor: entradas carregam sem cascata. */
+  initialProfileId?: string;
+  initialDefaultSort?: string;
 }) {
   const pathname = usePathname();
   const { locale, t } = useLocale();
@@ -160,11 +166,17 @@ export function AnimeLibrary({
   const [tag, setTag] = useState(() => paramValue(searchParams, "tag"));
   const sortFromUrl = paramValue(searchParams, "ordem");
   const [sort, setSort] = useState<SortKey>(() =>
-    isLibrarySortKey(sortFromUrl) ? sortFromUrl : "recent",
+    isLibrarySortKey(sortFromUrl)
+      ? sortFromUrl
+      : isLibrarySortKey(initialDefaultSort)
+        ? initialDefaultSort
+        : "recent",
   );
   // Ordenação padrão das configurações, aplicada só quando a URL não
   // traz `ordem` (link compartilhado/recarregado manda).
-  const [defaultSort, setDefaultSort] = useState<SortKey>("recent");
+  const [defaultSort, setDefaultSort] = useState<SortKey>(() =>
+    isLibrarySortKey(initialDefaultSort) ? initialDefaultSort : "recent",
+  );
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [loading, setLoading] = useState(true);
   // Erro de carga é estado próprio (não vira "biblioteca vazia").
@@ -175,22 +187,13 @@ export function AnimeLibrary({
     const timer = window.setTimeout(() => setQuery(queryInput), 250);
     return () => window.clearTimeout(timer);
   }, [queryInput]);
-  // Filtros extras recolhidos atrás de "Filtros" (abre se a URL já traz algum).
-  const [filtersOpen, setFiltersOpen] = useState(
-    () =>
-      Boolean(
-        paramValue(searchParams, "genero") ||
-          paramValue(searchParams, "ano") ||
-          paramValue(searchParams, "formato") ||
-          paramValue(searchParams, "nota") ||
-          paramValue(searchParams, "tag") ||
-          paramValue(searchParams, "favoritos") === "1",
-      ),
-  );
+  // Filtros extras em sheet compacto (2026-12-27): fechado por
+  // padrão para as capas aparecerem cedo; contagem no botão.
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [openActionsId, setOpenActionsId] = useState<string | null>(null);
   const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
   const [selected, setSelected] = useState<Entry | null>(null);
-  const [profileId, setProfileId] = useState("");
+  const [profileId, setProfileId] = useState(initialProfileId ?? "");
   const toast = useToast();
 
   async function load(profile: string) {
@@ -211,20 +214,34 @@ export function AnimeLibrary({
   }
 
   useEffect(() => {
-    const id = localStorage.getItem("anime-plays-profile") ?? "";
-    if (!id) { window.location.replace("/profiles"); return; }
-    setProfileId(id);
-    if (!isLibrarySortKey(sortFromUrl)) {
-      void fetch(`/api/settings?profileId=${encodeURIComponent(id)}`, { cache: "no-store" })
-        .then((response) => (response.ok ? response.json() : null))
-        .then((data) => {
-          if (data && isLibrarySortKey(data.defaultLibrarySort)) {
-            setDefaultSort(data.defaultLibrarySort);
-            setSort(data.defaultLibrarySort);
-          }
-        })
-        .catch(() => {});
-    }
+    // Perfil veio do servidor: entradas já carregam pelo efeito abaixo.
+    if (initialProfileId) return;
+    // Fallback: perfil ativo do tracker (cookie/servidor).
+    let cancelled = false;
+    void resolveActiveProfile().then((result) => {
+      if (cancelled) return;
+      if (result.status === "unauthenticated") {
+        window.location.replace("/auth/sign-in");
+        return;
+      }
+      if (result.status !== "ok") return;
+      const id = result.profile.id;
+      setProfileId(id);
+      if (!isLibrarySortKey(sortFromUrl)) {
+        void fetch(`/api/settings?profileId=${encodeURIComponent(id)}`, { cache: "no-store" })
+          .then((response) => (response.ok ? response.json() : null))
+          .then((data) => {
+            if (data && isLibrarySortKey(data.defaultLibrarySort)) {
+              setDefaultSort(data.defaultLibrarySort);
+              setSort(data.defaultLibrarySort);
+            }
+          })
+          .catch(() => {});
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => { if (profileId) void load(profileId); }, [profileId]);
@@ -478,6 +495,7 @@ export function AnimeLibrary({
             <button
               key={key}
               type="button"
+              data-status={key}
               aria-pressed={status === key}
               onClick={() => setStatus(key)}
             >
@@ -488,12 +506,33 @@ export function AnimeLibrary({
       </div>
 
       {filtersOpen && (
-        <div
-          className="library-toolbar library-extra-filters"
-          id="library-extra-filters"
-          role="group"
-          aria-label={t("library.filters")}
-        >
+        <>
+          <div
+            className="sheet-scrim"
+            onClick={() => setFiltersOpen(false)}
+            aria-hidden="true"
+          />
+          <section
+            className="status-sheet library-filters-sheet"
+            id="library-extra-filters"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("library.filters")}
+          >
+            <div className="status-sheet-head">
+              <div className="status-sheet-who">
+                <h2>{t("library.filters")}</h2>
+              </div>
+              <button
+                type="button"
+                className="status-sheet-close"
+                aria-label={t("common.close")}
+                onClick={() => setFiltersOpen(false)}
+              >
+                <X size={20} aria-hidden />
+              </button>
+            </div>
+            <div className="library-filters-grid">
           <label className="library-sort">
             {t("library.sortBy")}
             <select
@@ -597,12 +636,23 @@ export function AnimeLibrary({
             />
             <Heart size={15} aria-hidden /> {t("library.onlyFavorites")}
           </label>
-          {hasActiveFilters ? (
-            <button type="button" className="library-clear-button" onClick={clearFilters}>
-              {t("library.clearFilters")}
-            </button>
-          ) : null}
-        </div>
+            </div>
+            <div className="library-filters-actions">
+              {hasActiveFilters ? (
+                <button type="button" className="library-clear-button" onClick={clearFilters}>
+                  {t("library.clearFilters")}
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="status-sheet-save"
+                onClick={() => setFiltersOpen(false)}
+              >
+                {t("library.filtersApply")}
+              </button>
+            </div>
+          </section>
+        </>
       )}
 
       {loading ? (
@@ -660,7 +710,7 @@ export function AnimeLibrary({
                       onClick={() => setSelected(item)}
                     >
                       {posterUrl ? (
-                        <Image src={posterUrl} alt="" fill sizes="(max-width:640px) 30vw, 180px" unoptimized />
+                        <Image src={posterUrl} alt="" fill sizes="(max-width:640px) 30vw, 180px" />
                       ) : (
                         <span>{t("library.noPoster")}</span>
                       )}
@@ -685,7 +735,7 @@ export function AnimeLibrary({
                       </button>
                     </div>
                     <span className="shelf-sub">
-                      <span className={item.status === "WATCHING" ? "shelf-status shelf-status--watching" : "shelf-status"}>
+                      <span className={`shelf-status shelf-status--${item.status.toLowerCase()}`}>
                         {statusLabel(locale, item.status)}
                       </span>
 

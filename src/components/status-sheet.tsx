@@ -14,8 +14,8 @@ import { statusLabel } from "@/lib/i18n";
 import { playUiSound } from "@/lib/ui-sounds";
 
 /**
- * Chips de status da versão A "Prateleira por status" (2026-12-27):
- * Assistindo / Quero ver / Concluído / Pausado / Dropado, nessa ordem,
+ * Chips de status do tracker (2026-12-27):
+ * Já assisti / Assistindo / Quero assistir / Pausado / Dropado, nessa ordem,
  * com o ativo em vermelho do sol. Usado na folha, na ficha e nas prévias.
  */
 export function StatusChips({
@@ -36,7 +36,7 @@ export function StatusChips({
         <button
           key={status}
           type="button"
-          className={`status-chip${status === value ? " is-on" : ""}`}
+          className={`status-chip status-chip--${status.toLowerCase()}${status === value ? " is-on" : ""}`}
           aria-pressed={status === value}
           disabled={disabled}
           onClick={() => onChange(status)}
@@ -138,7 +138,7 @@ export function StatusSheet({
         <div className="status-sheet-head">
           <span className="status-sheet-cover" aria-hidden="true">
             {item.posterUrl ? (
-              <Image src={item.posterUrl} alt="" fill sizes="56px" unoptimized />
+              <Image src={item.posterUrl} alt="" fill sizes="56px" />
             ) : (
               item.title.slice(0, 1)
             )}

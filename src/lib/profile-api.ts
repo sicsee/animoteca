@@ -33,13 +33,27 @@ export function invalidInput(message: string, error = "INVALID_INPUT") {
   return NextResponse.json({ error, message }, { status: 400 });
 }
 
-/** Perfil somente se pertencer à conta da sessão; senão, null. */
-export async function ownedProfile(userId: string, profileId: unknown) {
-  if (typeof profileId !== "string" || !profileId) return null;
-  return prisma.profile.findFirst({
-    where: { id: profileId, userId },
+/**
+ * Biblioteca única da conta (2026-12-27: lógica de perfis removida).
+ * O registro interno continua na tabela profiles (schema compatível),
+ * um por conta — o mais antigo, para onde os dados foram fundidos.
+ * `profileId` legado é ignorado: a conta da sessão manda.
+ */
+export async function ownedProfile(userId: string, _profileId?: unknown) {
+  const existing = await prisma.profile.findFirst({
+    where: { userId },
+    orderBy: { createdAt: "asc" },
     select: { id: true },
   });
+  if (existing) return existing;
+  try {
+    return await prisma.profile.create({
+      data: { userId, name: "Minha página", color: "#c8100a" },
+      select: { id: true },
+    });
+  } catch {
+    return prisma.profile.findFirst({ where: { userId }, orderBy: { createdAt: "asc" }, select: { id: true } });
+  }
 }
 
 /** Body JSON como objeto simples, ou null quando inválido/ausente. */

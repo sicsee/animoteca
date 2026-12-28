@@ -49,7 +49,7 @@ export default async function HomePage() {
                 alt=""
                 fill
                 sizes="(max-width: 640px) 33vw, 180px"
-                unoptimized
+               
                 priority={index < 3}
               />
             ) : (

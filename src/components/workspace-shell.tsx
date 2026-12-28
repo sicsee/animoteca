@@ -4,12 +4,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Home, ListVideo, Plus, Search } from "lucide-react";
+import { ArrowRight, Bell, Home, ListVideo, Plus, Search, X } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import type { MessageKey } from "@/lib/i18n";
 import { playUiSound, primeUiSounds } from "@/lib/ui-sounds";
+import { resolveActiveProfile } from "@/lib/active-profile-client";
 
 type Profile = { id: string; name: string; color: string; avatarUrl: string | null };
+type ShellNotification = {
+  id: string;
+  kind: "sequel" | "airing" | "upcoming";
+  title: string;
+  detail: string | null;
+  href: string;
+  posterUrl: string | null;
+};
 type NavItem = { href: string; labelKey: MessageKey; icon: typeof Home; match: (path: string) => boolean };
 
 
@@ -17,29 +26,45 @@ type NavItem = { href: string; labelKey: MessageKey; icon: typeof Home; match: (
  * Casca do app na base aprovada (2026-12-27): dock flutuante em pílula
  * com o item ativo expandido (ícone + texto) — Início, Buscar, +
  * vermelho (adicionar), Minha lista e Perfil. Destinos secundários
- * (Quero ver, listas, histórico, retrospectiva, configurações, trocar
- * perfil) moram na página do Perfil.
+ * (Quero assistir, listas, histórico, retrospectiva, configurações,
+ * trocar de perfil e sair da conta) moram na página do Perfil.
  */
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { t } = useLocale();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [notifications, setNotifications] = useState<ShellNotification[]>([]);
+  const [bellOpen, setBellOpen] = useState(false);
 
   useEffect(() => {
+    // Tracker: perfil ativo vem do cookie/servidor (ou do aparelho,
+    // no legado) — nunca desvia para a seleção de perfis. Seleção
+    // só ao trocar de perfil, pela página do Perfil.
     const load = async () => {
-      const id = localStorage.getItem("anime-plays-profile");
-      if (!id) { window.location.replace("/profiles"); return; }
-      try {
-        const response = await fetch("/api/profiles", { cache: "no-store" });
-        if (!response.ok) throw new Error();
-        const { profiles } = await response.json();
-        const found = profiles.find((item: Profile) => item.id === id);
-        if (!found) { localStorage.removeItem("anime-plays-profile"); window.location.replace("/profiles"); return; }
-        setProfile(found);
-        primeUiSounds(found.id);
-      } catch { window.location.replace("/profiles"); }
+      const result = await resolveActiveProfile();
+      if (result.status === "unauthenticated") {
+        window.location.replace("/auth/sign-in");
+        return;
+      }
+      if (result.status === "ok") {
+        setProfile(result.profile);
+        primeUiSounds(result.profile.id);
+      }
+      // Erro de rede: mantém a casca; a página mostra o próprio estado.
     };
     void load();
+    // Sino do header: busca depois do primeiro paint, sem travar a tela.
+    const timer = window.setTimeout(() => {
+      void fetch("/api/notifications", { cache: "no-store" })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (Array.isArray(data?.notifications)) {
+            setNotifications(data.notifications);
+          }
+        })
+        .catch(() => {});
+    }, 600);
+    return () => window.clearTimeout(timer);
   }, []);
 
 
@@ -48,10 +73,10 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     { href: "/discover", labelKey: "nav.search", icon: Search, match: (path) => path.startsWith("/discover") },
     { href: "/library", labelKey: "nav.myList", icon: ListVideo, match: (path) => path.startsWith("/library") || path.startsWith("/watchlist") },
     {
-      href: profile ? `/profiles/${profile.id}` : "/profiles",
+      href: "/account",
       labelKey: "nav.profile",
       icon: Home,
-      match: (path) => path.startsWith("/profiles") || path.startsWith("/settings"),
+      match: (path) => path.startsWith("/account") || path.startsWith("/settings"),
     },
   ];
 
@@ -93,7 +118,86 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <span>Anime <b>Plays</b></span>
         </Link>
         <span className="workspace-topbar-tagline" aria-hidden="true">{t("nav.tagline")}</span>
+        <div className="workspace-topbar-actions">
+          <button
+            type="button"
+            className="workspace-bell"
+            aria-label={t("bell.label")}
+            aria-expanded={bellOpen}
+            onClick={() => setBellOpen(true)}
+          >
+            <Bell size={20} aria-hidden />
+            {notifications.length > 0 && (
+              <span className="workspace-bell-dot" aria-hidden="true" />
+            )}
+          </button>
+          {profile && (
+            <Link
+              href="/account"
+              className="workspace-profile-chip"
+              aria-label={`${t("nav.profile")}: ${profile.name}`}
+            >
+              <span
+                className="workspace-avatar workspace-avatar--bar"
+                aria-hidden="true"
+                style={{ background: profile.color }}
+              >
+                {profile.avatarUrl ? (
+                  <img src={profile.avatarUrl} alt="" />
+                ) : (
+                  profile.name.slice(0, 1)
+                )}
+              </span>
+              <span>{profile.name}</span>
+            </Link>
+          )}
+        </div>
       </header>
+      {bellOpen && (
+        <>
+          <div className="sheet-scrim" onClick={() => setBellOpen(false)} aria-hidden="true" />
+          <section className="status-sheet home-sheet" role="dialog" aria-label={t("bell.title")}>
+            <div className="status-sheet-head">
+              <div className="status-sheet-who">
+                <h2>{t("bell.title")}</h2>
+              </div>
+              <button type="button" className="status-sheet-close" aria-label={t("common.close")} onClick={() => setBellOpen(false)}>
+                <X size={20} aria-hidden />
+              </button>
+            </div>
+            {notifications.length ? (
+              <div className="home-list">
+                {notifications.map((item) => (
+                  <Link key={item.id} href={item.href} className="home-list-row" onClick={() => setBellOpen(false)}>
+                    <span className="home-list-cover">
+                      {item.posterUrl ? (
+                        <Image src={item.posterUrl} alt="" fill sizes="56px" />
+                      ) : (
+                        <Bell size={18} aria-hidden />
+                      )}
+                    </span>
+                    <span className="home-list-info">
+                      <b>
+                        {item.kind === "sequel"
+                          ? t("bell.sequel", { title: item.title })
+                          : item.kind === "airing"
+                            ? t("bell.airing", { title: item.title })
+                            : t("bell.upcoming", { title: item.title })}
+                      </b>
+                      {item.detail && <small>{item.detail}</small>}
+                    </span>
+                    <span className="home-go" aria-hidden="true">
+                      <ArrowRight size={17} />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="home-bell-empty">{t("bell.empty")}</p>
+            )}
+          </section>
+        </>
+      )}
       <main id="conteudo" tabIndex={-1} className="workspace-main">{children}</main>
 
       <nav className="dock" aria-label={t("nav.mainMenu")}>

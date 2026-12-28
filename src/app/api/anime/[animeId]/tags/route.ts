@@ -35,8 +35,7 @@ export async function GET(request: Request, { params }: Context) {
   const user = await sessionUser();
   if (!user) return unauthenticated();
   const { animeId } = await params;
-  const profileId = new URL(request.url).searchParams.get("profileId") ?? "";
-  const profile = await ownedProfile(user.id, profileId);
+  const profile = await ownedProfile(user.id); const profileId = profile?.id ?? "";
   if (!profile) return profileNotFound();
   const anime = await prisma.anime.findUnique({
     where: { id: animeId },

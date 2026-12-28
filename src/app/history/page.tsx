@@ -299,7 +299,7 @@ export default async function HistoryPage({
         {!profiles.length ? (
           <div className="workspace-empty">
             <p>{t("history.noProfile")}</p>
-            <Link href="/profiles">{t("common.goProfiles")}</Link>
+            <Link href="/account">{t("common.goProfiles")}</Link>
           </div>
         ) : (
           <AnimeHistory

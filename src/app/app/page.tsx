@@ -1,19 +1,21 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import {
   AnimeDashboard,
+  DiscoverSection,
+  DiscoverSectionSkeleton,
+  HomeHero,
   type DiscoverEntry,
-  type HomeHero,
-  type HomeNotification,
+  type HomeHeroData,
+  type HomeStats,
   type ShelfEntry,
 } from "@/components/anime-dashboard";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { formatDate, translator } from "@/lib/i18n";
+import { translator } from "@/lib/i18n";
 import {
-  getAnilistAnimeExtras,
   getCurrentSeasonAnilistAnime,
   getTrendingAnilistAnime,
   type AnilistAnime,
@@ -23,6 +25,8 @@ import {
   resolveAnimePosterUrl,
 } from "@/lib/tmdb-image";
 import { getLocale } from "@/lib/locale";
+import { getProfilesWithActive } from "@/lib/active-profile-server";
+import { intlLocale } from "@/lib/i18n";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = translator(await getLocale());
@@ -37,26 +41,23 @@ export default function AppPage() {
  * Home da base aprovada (2026-12-27) + hero/descoberta (mesmo dia):
  * hero estilo RaulFlix com a última adição do perfil de fundo (sem
  * adição, o nº 1 do trending rotulado "Em alta agora" — nunca
- * fingindo que é do perfil), Favoritos (máx. 3 manuais), Assistindo,
- * Quero ver, Em alta agora e Temporada atual (AniList, cache de
- * 30 min do módulo; falha vira seção vazia honesta, home não quebra).
- * Só status, sem episódio. Sino: temporada nova (relação SEQUEL no
- * AniList dos concluídos recentes), em exibição (nextAiringAt
- * futuro) e estreia futura — só dado real.
+ * fingindo que é do perfil), Stats reais do perfil (carrossel no
+ * lugar dos favoritos, que seguem no perfil/detalhe), Assistindo,
+ * Quero assistir, Em alta agora e Temporada atual. Performance
+ * (2026-12-27): a home não espera o AniList — descoberta e hero
+ * sem adição vão em Suspense (cache de 30 min do módulo; falha
+ * vira seção vazia honesta) e o sino busca via API no header.
+ * Só status, sem episódio.
  */
 async function Dashboard() {
   const { data } = await auth.getSession();
   if (!data?.user) redirect("/auth/sign-in");
   const locale = await getLocale();
   const t = translator(locale);
-  const profiles = await prisma.profile.findMany({
-    where: { userId: data.user.id },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, name: true },
-  });
-  const requestedId = (await cookies()).get("anime_plays_active_profile")?.value;
-  const selected = profiles.find((profile) => profile.id === requestedId) ?? profiles[0];
-  const profileWhere = { id: selected?.id ?? "", userId: data.user.id };
+  // Tracker: perfil ativo do cookie; sem cookie, o primeiro; conta
+  // nova ganha o perfil padrão — login/cadastro caem direto aqui.
+  const { active: selected } = await getProfilesWithActive(data.user);
+  const profileWhere = { id: selected.id, userId: data.user.id };
 
   const [statusGroups, rows] = await Promise.all([
     prisma.animeListEntry.groupBy({
@@ -133,40 +134,16 @@ async function Dashboard() {
     isFavorite: entry.anime.ratings[0]?.isFavorite ?? false,
   }));
 
-  // Descoberta AniList: sequencial (não em paralelo) para não tomar
-  // 429 de burst; com o cache de 30 min do módulo, o custo é só na
-  // primeira home de cada janela. Falha = lista vazia, sem inventar.
-  const trendingRaw = await getTrendingAnilistAnime(12).catch(
-    () => [] as AnilistAnime[],
-  );
-  const seasonRaw = await getCurrentSeasonAnilistAnime(12).catch(
-    () => [] as AnilistAnime[],
-  );
   const inLibrary = new Set(
     rows.map((row) => row.anime.anilistId).filter((id) => id !== null),
   );
-  const toDiscover = (anime: AnilistAnime): DiscoverEntry => ({
-    anilistId: anime.anilistId,
-    title: anime.displayTitle,
-    posterUrl: anime.coverImageUrl,
-    bannerUrl: anime.bannerImageUrl,
-    averageScore: anime.averageScore,
-    genre: anime.genres[0] ?? null,
-    year: anime.seasonYear ?? anime.startDate?.year ?? null,
-    episodeCount: anime.episodeCount,
-    durationMinutes: anime.durationMinutes,
-    inLibrary: inLibrary.has(anime.anilistId),
-  });
-  const trending = trendingRaw.map(toDiscover);
-  const season = seasonRaw.map(toDiscover);
 
   // Hero: última coisa adicionada pelo perfil (createdAt da entrada).
-  // Sem adição, trending nº 1 rotulado como em alta; sem AniList,
-  // hero sem imagem (a UI mostra convite, nunca um título inventado).
+  // Sem adição, trending nº 1 em Suspense — a home não espera AniList.
   const latest = [...rows].sort(
     (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
   )[0];
-  const hero: HomeHero | null = latest
+  const latestHero: HomeHeroData | null = latest
     ? {
         kind: "latest",
         title: latest.anime.title,
@@ -183,118 +160,196 @@ async function Dashboard() {
         episodeCount: latest.anime.episodeCount,
         genre: latest.anime.genres[0] ?? null,
       }
-    : trending[0]
-      ? {
-          kind: "trending",
-          title: trending[0].title,
-          backdropUrl: trending[0].bannerUrl ?? trending[0].posterUrl,
-          href: `/anime/anilist/${trending[0].anilistId}`,
-          averageScore: trending[0].averageScore,
-          year: trending[0].year,
-          durationMinutes: trending[0].durationMinutes,
-          episodeCount: trending[0].episodeCount,
-          genre: trending[0].genre,
-        }
-      : null;
+    : null;
 
-  const notifications = await buildNotifications(rows, t, locale);
+  const stats = await buildHomeStats(profileWhere, counts, locale);
 
   return (
     <WorkspaceShell>
       <AnimeDashboard
         entries={entries}
         counts={counts}
-        profileId={selected?.id ?? ""}
-        profileName={selected?.name ?? ""}
-        notifications={notifications}
-        hero={hero}
-        trending={trending}
-        season={season}
+        profileId={selected.id}
+        profileName={selected.name}
+        heroSlot={
+          latestHero ? (
+            <HomeHero hero={latestHero} profileName={selected.name} />
+          ) : (
+            <Suspense
+              fallback={<HomeHero hero={null} profileName={selected.name} />}
+            >
+              <TrendingHero profileName={selected.name} />
+            </Suspense>
+          )
+        }
+        stats={stats}
+        discoverTrending={
+          <Suspense
+            fallback={<DiscoverSectionSkeleton title={t("home.trending")} />}
+          >
+            <DiscoverSlot
+              kind="trending"
+              title={t("home.trending")}
+              profileId={selected.id}
+              inLibrary={inLibrary}
+            />
+          </Suspense>
+        }
+        discoverSeason={
+          <Suspense
+            fallback={<DiscoverSectionSkeleton title={t("home.seasonNow")} />}
+          >
+            <DiscoverSlot
+              kind="season"
+              title={t("home.seasonNow")}
+              profileId={selected.id}
+              inLibrary={inLibrary}
+            />
+          </Suspense>
+        }
       />
     </WorkspaceShell>
   );
 }
 
-type Row = {
-  status: string;
-  anime: {
-    id: string;
-    anilistId: number | null;
-    title: string;
-    posterPath: string | null;
-    coverImageUrl: string | null;
-    releaseStatus: string | null;
-    nextAiringAt: Date | null;
+function toDiscover(
+  anime: AnilistAnime,
+  inLibrary: Set<number | null>,
+): DiscoverEntry {
+  return {
+    anilistId: anime.anilistId,
+    title: anime.displayTitle,
+    posterUrl: anime.coverImageUrl,
+    bannerUrl: anime.bannerImageUrl,
+    averageScore: anime.averageScore,
+    genre: anime.genres[0] ?? null,
+    year: anime.seasonYear ?? anime.startDate?.year ?? null,
+    episodeCount: anime.episodeCount,
+    durationMinutes: anime.durationMinutes,
+    inLibrary: inLibrary.has(anime.anilistId),
   };
-};
-
-async function buildNotifications(
-  rows: Row[],
-  t: ReturnType<typeof translator>,
-  locale: Awaited<ReturnType<typeof getLocale>>,
-): Promise<HomeNotification[]> {
-  const now = new Date();
-  const notifications: HomeNotification[] = [];
-  const inLibrary = new Set(
-    rows.map((row) => row.anime.anilistId).filter((id) => id !== null),
-  );
-
-  // Em exibição / estreia futura, direto dos dados salvos do AniList.
-  for (const row of rows) {
-    if (row.status !== "WATCHING" && row.status !== "WATCHLIST") continue;
-    const { anime } = row;
-    if (anime.nextAiringAt && anime.nextAiringAt > now) {
-      notifications.push({
-        id: `airing-${anime.id}`,
-        kind: "airing",
-        title: anime.title,
-        detail: t("bell.nextEpisode", { date: formatDate(locale, anime.nextAiringAt) }),
-        href: `/anime/${anime.id}`,
-        posterUrl: resolveAnimePosterUrl(anime),
-      });
-    } else if (anime.releaseStatus === "NOT_YET_RELEASED") {
-      notifications.push({
-        id: `upcoming-${anime.id}`,
-        kind: "upcoming",
-        title: anime.title,
-        detail: null,
-        href: `/anime/${anime.id}`,
-        posterUrl: resolveAnimePosterUrl(anime),
-      });
-    }
-  }
-
-  // Temporada nova: relação SEQUEL (AniList) dos concluídos/favoritos
-  // recentes que ainda não está na prateleira. Limitado e com cache
-  // do módulo AniList; falha de rede = sem item, nunca inventado.
-  const candidates = rows
-    .filter((row) => row.status === "COMPLETED" && row.anime.anilistId !== null)
-    .slice(0, 6);
-  const extrasList = await Promise.all(
-    candidates.map(async (row) => {
-      try {
-        return { row, extras: await getAnilistAnimeExtras(row.anime.anilistId!) };
-      } catch {
-        return { row, extras: null };
-      }
-    }),
-  );
-  for (const { row, extras } of extrasList) {
-    const sequel = extras?.relations.find(
-      (relation) =>
-        relation.relationType === "SEQUEL" && !inLibrary.has(relation.anilistId),
-    );
-    if (sequel) {
-      notifications.unshift({
-        id: `sequel-${sequel.anilistId}`,
-        kind: "sequel",
-        title: row.anime.title,
-        detail: sequel.displayTitle,
-        href: `/anime/anilist/${sequel.anilistId}`,
-        posterUrl: sequel.coverImageUrl,
-      });
-    }
-  }
-
-  return notifications.slice(0, 12);
 }
+
+/** Seção AniList fora do caminho crítico da home (Suspense + cache). */
+async function DiscoverSlot({
+  kind,
+  title,
+  profileId,
+  inLibrary,
+}: {
+  kind: "trending" | "season";
+  title: string;
+  profileId: string;
+  inLibrary: Set<number | null>;
+}) {
+  const raw =
+    kind === "trending"
+      ? await getTrendingAnilistAnime(12).catch(() => [] as AnilistAnime[])
+      : await getCurrentSeasonAnilistAnime(12).catch(
+          () => [] as AnilistAnime[],
+        );
+  return (
+    <DiscoverSection
+      title={title}
+      items={raw.map((anime) => toDiscover(anime, inLibrary))}
+      profileId={profileId}
+    />
+  );
+}
+
+/** Hero sem adição do perfil: trending nº 1, sem travar a home. */
+async function TrendingHero({ profileName }: { profileName: string }) {
+  const trending = await getTrendingAnilistAnime(1).catch(
+    () => [] as AnilistAnime[],
+  );
+  const first = trending[0];
+  const hero: HomeHeroData | null = first
+    ? {
+        kind: "trending",
+        title: first.displayTitle,
+        backdropUrl: first.bannerImageUrl ?? first.coverImageUrl,
+        href: `/anime/anilist/${first.anilistId}`,
+        averageScore: first.averageScore,
+        year: first.seasonYear ?? first.startDate?.year ?? null,
+        durationMinutes: first.durationMinutes,
+        episodeCount: first.episodeCount,
+        genre: first.genres[0] ?? null,
+      }
+    : null;
+  return <HomeHero hero={hero} profileName={profileName} />;
+}
+
+/**
+ * Stats reais do perfil ativo (carrossel da home). Contagens vêm do
+ * groupBy; nota média, gênero mais assistido (entre os "já assisti")
+ * e atividade do mês são consultas próprias — nunca estimadas a
+ * partir da lista truncada da home. Sem dado, null/0 e a UI mostra
+ * o vazio honesto.
+ */
+async function buildHomeStats(
+  profileWhere: { id: string; userId: string },
+  counts: HomeStatsCounts,
+  locale: Awaited<ReturnType<typeof getLocale>>,
+): Promise<HomeStats> {
+  const now = new Date();
+  // Início do mês em America/Sao_Paulo (UTC-3, sem horário de verão).
+  const parts = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "numeric",
+    timeZone: "America/Sao_Paulo",
+  }).formatToParts(now);
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  const monthStart = new Date(Date.UTC(year, month - 1, 1, 3, 0, 0));
+  const monthLabel = new Intl.DateTimeFormat(intlLocale(locale), {
+    month: "long",
+    timeZone: "America/Sao_Paulo",
+  }).format(now);
+
+  const [ratingAgg, completedGenres, monthActivity] = await Promise.all([
+    prisma.animeRating.aggregate({
+      where: { profile: profileWhere, rating: { not: null } },
+      _avg: { rating: true },
+      _count: { _all: true },
+    }),
+    prisma.animeListEntry.findMany({
+      where: { profile: profileWhere, status: "COMPLETED" },
+      select: { anime: { select: { genres: true } } },
+    }),
+    prisma.animeListEntry.count({
+      where: { profile: profileWhere, updatedAt: { gte: monthStart } },
+    }),
+  ]);
+
+  const genreCounts = new Map<string, number>();
+  for (const entry of completedGenres) {
+    for (const genre of entry.anime.genres) {
+      genreCounts.set(genre, (genreCounts.get(genre) ?? 0) + 1);
+    }
+  }
+  const topGenreEntry = [...genreCounts.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  )[0];
+
+  return {
+    completed: counts.COMPLETED,
+    watching: counts.WATCHING,
+    want: counts.WATCHLIST,
+    averageRating:
+      ratingAgg._avg.rating !== null ? Number(ratingAgg._avg.rating) : null,
+    ratedCount: ratingAgg._count._all,
+    topGenre: topGenreEntry
+      ? { name: topGenreEntry[0], count: topGenreEntry[1] }
+      : null,
+    monthActivity,
+    monthLabel,
+  };
+}
+
+type HomeStatsCounts = {
+  WATCHING: number;
+  WATCHLIST: number;
+  COMPLETED: number;
+  PAUSED: number;
+  DROPPED: number;
+};

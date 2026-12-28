@@ -94,7 +94,7 @@ export function ProfileSettingsForm({ profile }: { profile: ProfileSettings }) {
     setSaving(true);
     setError(null);
     try {
-      const response = await fetch(`/api/profiles/${profile.id}`, {
+      const response = await fetch("/api/account", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

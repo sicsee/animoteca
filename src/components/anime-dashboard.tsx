@@ -3,22 +3,23 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   ArrowRight,
-  Bell,
+  Bookmark,
+  CalendarDays,
   Check,
   ChevronRight,
-  LoaderCircle,
+  PlayCircle,
   Plus,
+  Shapes,
   Star,
-  X,
 } from "lucide-react";
 import { StatusSheet, type StatusSheetItem } from "@/components/status-sheet";
 import { useLocale } from "@/components/locale-provider";
 import { useToast } from "@/components/toast-provider";
 import type { AnimeListStatusValue } from "@/lib/anime-status";
-import { MAX_FAVORITES } from "@/lib/favorites";
+import { ratingToStars } from "@/lib/favorites";
 import { formatRating, statusLabel } from "@/lib/i18n";
 
 export type ShelfEntry = {
@@ -38,7 +39,7 @@ export type ShelfEntry = {
 };
 
 /** Hero do topo: última adição do perfil ou, sem adição, trending nº 1. */
-export type HomeHero = {
+export type HomeHeroData = {
   kind: "latest" | "trending";
   title: string;
   backdropUrl: string | null;
@@ -64,16 +65,26 @@ export type DiscoverEntry = {
   inLibrary: boolean;
 };
 
-export type HomeNotification = {
-  id: string;
-  kind: "sequel" | "airing" | "upcoming";
-  title: string;
-  detail: string | null;
-  href: string;
-  posterUrl: string | null;
-};
-
 type Counts = Record<AnimeListStatusValue, number>;
+
+/**
+ * Stats reais do perfil ativo para o carrossel da home (2026-12-27,
+ * no lugar dos favoritos — favoritos máx. 3 seguem no perfil/detalhe).
+ * Só dado real: sem nota/gênero, o card mostra vazio honesto.
+ */
+export type HomeStats = {
+  completed: number;
+  watching: number;
+  want: number;
+  /** Nota média do perfil na escala 0–10; null sem nenhuma nota. */
+  averageRating: number | null;
+  ratedCount: number;
+  /** Gênero mais frequente entre os "já assisti"; null sem concluído. */
+  topGenre: { name: string; count: number } | null;
+  /** Registros mexidos (updatedAt) no mês atual. */
+  monthActivity: number;
+  monthLabel: string;
+};
 
 function greetingKey(): "home.greetingMorning" | "home.greetingAfternoon" | "home.greetingEvening" {
   const hour = Number(
@@ -94,29 +105,34 @@ function greetingKey(): "home.greetingMorning" | "home.greetingAfternoon" | "hom
  * (banner escurecido da última adição, chip de saudação por horário
  * com o nome do perfil ativo, título gigante, pergunta, botões e
  * metadados reais; sem adição, trending nº 1 rotulado "Em alta
- * agora"), sino, Favoritos (máx. 3 manuais), Assistindo, Quero ver,
- * Em alta agora e Temporada atual (AniList, adicionar em 1 toque
- * como Quero ver). Seção pessoal vazia vira convite curto — a home
- * nunca abre vazia. Só status — sem episódio.
+ * agora"), Stats do perfil (carrossel de cards reais),
+ * Assistindo, Quero assistir, Em alta agora e Temporada atual
+ * (AniList em Suspense; adicionar abre o mesmo modal de status +
+ * estrelas, nada direto para a watchlist). Favoritos
+ * máx. 3 moram no perfil/detalhe, não mais na home. Seção pessoal
+ * vazia vira convite curto — a home nunca abre vazia. Só status,
+ * sem episódio: é tracker, não streaming.
  */
 export function AnimeDashboard({
   entries: initialEntries,
   counts: initialCounts,
   profileId,
   profileName,
-  notifications,
-  hero,
-  trending,
-  season,
+  heroSlot,
+  stats,
+  discoverTrending,
+  discoverSeason,
 }: {
   entries: ShelfEntry[];
   counts: Counts;
   profileId: string;
   profileName: string;
-  notifications: HomeNotification[];
-  hero: HomeHero | null;
-  trending: DiscoverEntry[];
-  season: DiscoverEntry[];
+  /** Hero (última adição ou trending em Suspense). */
+  heroSlot: React.ReactNode;
+  stats: HomeStats;
+  /** Seções AniList em Suspense: a home não espera por elas. */
+  discoverTrending: React.ReactNode;
+  discoverSeason: React.ReactNode;
 }) {
   const { locale, t } = useLocale();
   const toast = useToast();
@@ -124,18 +140,8 @@ export function AnimeDashboard({
   const [entries, setEntries] = useState(initialEntries);
   const [counts, setCounts] = useState(initialCounts);
   const [selected, setSelected] = useState<ShelfEntry | null>(null);
-  const [bellOpen, setBellOpen] = useState(false);
-  const [favEditorOpen, setFavEditorOpen] = useState(false);
-  const [favDraft, setFavDraft] = useState<string[]>([]);
-  const [favSaving, setFavSaving] = useState(false);
-  const [favIndex, setFavIndex] = useState(0);
-  const favTrackRef = useRef<HTMLDivElement>(null);
-  const [addingIds, setAddingIds] = useState<Set<number>>(new Set());
-  const [addedIds, setAddedIds] = useState<Set<number>>(new Set());
+  const [statsIndex, setStatsIndex] = useState(0);
 
-  const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
-  // Favoritos na ordem salva (servidor já ordena); máx. 3 no carrossel.
-  const favorites = entries.filter((entry) => entry.isFavorite).slice(0, MAX_FAVORITES);
   const watching = entries.filter((entry) => entry.status === "WATCHING");
   const want = entries.filter((entry) => entry.status === "WATCHLIST");
   const quiet = (["COMPLETED", "PAUSED", "DROPPED"] as AnimeListStatusValue[]).filter(
@@ -180,118 +186,6 @@ export function AnimeDashboard({
     }
   }
 
-  function openFavEditor() {
-    setFavDraft(favorites.map((entry) => entry.animeId));
-    setFavEditorOpen(true);
-  }
-
-  function toggleFavDraft(animeId: string) {
-    setFavDraft((prev) => {
-      if (prev.includes(animeId)) return prev.filter((id) => id !== animeId);
-      if (prev.length >= MAX_FAVORITES) {
-        toast.error(t("favEditor.limit", { max: MAX_FAVORITES }));
-        return prev;
-      }
-      return [...prev, animeId];
-    });
-  }
-
-  async function saveFavorites() {
-    if (!profileId) return;
-    setFavSaving(true);
-    try {
-      const response = await fetch(`/api/profiles/${profileId}/favorites`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ animeIds: favDraft }),
-      });
-      if (!response.ok) throw new Error();
-      const order = new Map(favDraft.map((id, index) => [id, index]));
-      setEntries((prev) =>
-        [...prev]
-          .map((entry) => ({ ...entry, isFavorite: order.has(entry.animeId) }))
-          .sort((a, b) => (order.get(a.animeId) ?? 99) - (order.get(b.animeId) ?? 99)),
-      );
-      setFavEditorOpen(false);
-      toast.success(t("favEditor.saved"));
-      router.refresh();
-    } catch {
-      toast.error(t("favEditor.saveError"));
-    } finally {
-      setFavSaving(false);
-    }
-  }
-
-  /** Adicionar em 1 toque das seções AniList: entra como Quero ver. */
-  async function addDiscover(item: DiscoverEntry) {
-    if (!profileId || addingIds.has(item.anilistId)) return;
-    setAddingIds((prev) => new Set(prev).add(item.anilistId));
-    try {
-      const response = await fetch("/api/anime", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          anilistId: item.anilistId,
-          profileId,
-          status: "WATCHLIST",
-        }),
-      });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        throw new Error(
-          typeof body?.message === "string" ? body.message : t("catalog.addError"),
-        );
-      }
-      setAddedIds((prev) => new Set(prev).add(item.anilistId));
-      if (body?.alreadyInLibrary) {
-        // Já estava na prateleira: status antigo preservado, nada muda.
-        toast.success(t("home.alreadyInList", { title: item.title }));
-      } else {
-        if (typeof body?.anime?.id === "string") {
-          setEntries((prev) =>
-            prev.some((entry) => entry.animeId === body.anime.id)
-              ? prev
-              : [
-                  {
-                    animeId: body.anime.id,
-                    title: item.title,
-                    posterUrl: item.posterUrl,
-                    backdropUrl: item.bannerUrl,
-                    status: "WATCHLIST" as const,
-                    rating: null,
-                    averageScore: item.averageScore,
-                    genre: item.genre,
-                    year: item.year,
-                    episodeCount: item.episodeCount,
-                    isFavorite: false,
-                  },
-                  ...prev,
-                ],
-          );
-          setCounts((prev) => ({ ...prev, WATCHLIST: prev.WATCHLIST + 1 }));
-        }
-        toast.success(
-          t("sheet.saved", {
-            title: item.title,
-            status: statusLabel(locale, "WATCHLIST"),
-          }),
-        );
-      }
-      // Recarrega o servidor: o hero passa a mostrar esta adição.
-      router.refresh();
-    } catch (error) {
-      toast.error(
-        error instanceof Error && error.message ? error.message : t("catalog.addError"),
-      );
-    } finally {
-      setAddingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(item.anilistId);
-        return next;
-      });
-    }
-  }
-
   const sheetItem: StatusSheetItem | null = selected
     ? {
         title: selected.title,
@@ -328,7 +222,7 @@ export function AnimeDashboard({
       >
         <span className="home-mini-cover">
           {entry.posterUrl ? (
-            <Image src={entry.posterUrl} alt="" fill sizes="140px" unoptimized />
+            <Image src={entry.posterUrl} alt="" fill sizes="140px" />
           ) : (
             <span aria-hidden="true">{entry.title.slice(0, 1)}</span>
           )}
@@ -344,94 +238,6 @@ export function AnimeDashboard({
     );
   }
 
-  function discoverCard(item: DiscoverEntry) {
-    const added = item.inLibrary || addedIds.has(item.anilistId);
-    const adding = addingIds.has(item.anilistId);
-    const score =
-      item.averageScore !== null ? formatRating(locale, item.averageScore / 10) : null;
-    const meta = [
-      item.year ? String(item.year) : null,
-      item.genre,
-      item.episodeCount ? `${item.episodeCount} eps` : null,
-    ]
-      .filter(Boolean)
-      .join(" · ");
-    return (
-      <div key={item.anilistId} className="home-discover">
-        <Link
-          href={`/anime/anilist/${item.anilistId}`}
-          className="home-discover-link"
-          aria-label={item.title}
-        >
-          <span className="home-mini-cover">
-            {item.posterUrl ? (
-              <Image src={item.posterUrl} alt="" fill sizes="140px" unoptimized />
-            ) : (
-              <span aria-hidden="true">{item.title.slice(0, 1)}</span>
-            )}
-            {score && (
-              <span className="home-rate">
-                <Star size={11} aria-hidden className="home-rate-star" /> {score}
-              </span>
-            )}
-          </span>
-          <b>{item.title}</b>
-          <small>{meta}</small>
-        </Link>
-        <button
-          type="button"
-          className={`home-discover-add${added ? " is-added" : ""}`}
-          aria-label={
-            added
-              ? t("home.inList", { title: item.title })
-              : t("home.addWant", { title: item.title })
-          }
-          aria-pressed={added}
-          disabled={added || adding}
-          onClick={() => void addDiscover(item)}
-        >
-          {adding ? (
-            <LoaderCircle size={18} aria-hidden className="spin" />
-          ) : added ? (
-            <Check size={18} aria-hidden />
-          ) : (
-            <Plus size={18} aria-hidden />
-          )}
-        </button>
-      </div>
-    );
-  }
-
-  function discoverSection(title: string, items: DiscoverEntry[]) {
-    return (
-      <section className="home-section" aria-label={title}>
-        {sectionHead(title, "/discover")}
-        {items.length ? (
-          <div className="home-row">{items.map(discoverCard)}</div>
-        ) : (
-          <p className="shelf-empty home-invite">{t("home.discoverEmpty")}</p>
-        )}
-      </section>
-    );
-  }
-
-  const heroMeta = hero
-    ? [
-        hero.averageScore !== null
-          ? `★ ${formatRating(locale, hero.averageScore / 10)}`
-          : null,
-        hero.year ? String(hero.year) : null,
-        hero.durationMinutes
-          ? `${hero.durationMinutes} min`
-          : hero.episodeCount
-            ? `${hero.episodeCount} eps`
-            : null,
-        hero.genre,
-      ]
-        .filter(Boolean)
-        .join(" · ")
-    : "";
-
   function sectionHead(title: string, href: string | null, action?: React.ReactNode) {
     return (
       <div className="home-section-head">
@@ -446,132 +252,118 @@ export function AnimeDashboard({
     );
   }
 
+  // Cards de stats: só dado real do perfil; vazio honesto quando
+  // ainda não há nota/gênero/atividade para mostrar.
+  const averageStars =
+    stats.averageRating !== null ? ratingToStars(stats.averageRating) : null;
+  const statCards = [
+    {
+      key: "completed",
+      iconClass: "home-stat-icon--completed",
+      icon: <Check size={20} aria-hidden />,
+      value: String(counts.COMPLETED),
+      label: statusLabel(locale, "COMPLETED"),
+      detail:
+        counts.COMPLETED > 0
+          ? t("home.statsCompletedDetail")
+          : t("home.statsCompletedEmpty"),
+      href: "/library?status=COMPLETED",
+    },
+    {
+      key: "watching",
+      iconClass: "home-stat-icon--watching",
+      icon: <PlayCircle size={20} aria-hidden />,
+      value: String(counts.WATCHING),
+      label: statusLabel(locale, "WATCHING"),
+      detail:
+        counts.WATCHING > 0
+          ? t("home.statsWatchingDetail")
+          : t("home.statsWatchingEmpty"),
+      href: "/library?status=WATCHING",
+    },
+    {
+      key: "want",
+      iconClass: "home-stat-icon--watchlist",
+      icon: <Bookmark size={20} aria-hidden />,
+      value: String(counts.WATCHLIST),
+      label: statusLabel(locale, "WATCHLIST"),
+      detail: counts.WATCHLIST > 0 ? t("home.statsWantDetail") : t("home.statsWantEmpty"),
+      href: "/library?status=WATCHLIST",
+    },
+    {
+      key: "average",
+      iconClass: "home-stat-icon--gold",
+      icon: <Star size={20} aria-hidden />,
+      value:
+        averageStars !== null ? `${formatRating(locale, averageStars)} ★` : "—",
+      label: t("home.statsAverage"),
+      detail:
+        stats.averageRating !== null
+          ? t("home.statsAverageDetail", { count: stats.ratedCount })
+          : t("home.statsAverageEmpty"),
+      href: "/library",
+    },
+    {
+      key: "genre",
+      iconClass: "home-stat-icon--gold",
+      icon: <Shapes size={20} aria-hidden />,
+      value: stats.topGenre ? stats.topGenre.name : "—",
+      label: t("home.statsGenre"),
+      detail: stats.topGenre
+        ? t("home.statsGenreDetail", { count: stats.topGenre.count })
+        : t("home.statsGenreEmpty"),
+      href: stats.topGenre
+        ? `/library?genero=${encodeURIComponent(stats.topGenre.name)}`
+        : "/library?status=COMPLETED",
+    },
+    {
+      key: "month",
+      iconClass: "home-stat-icon--gold",
+      icon: <CalendarDays size={20} aria-hidden />,
+      value: String(stats.monthActivity),
+      label: t("home.statsMonth"),
+      detail:
+        stats.monthActivity > 0
+          ? t("home.statsMonthDetail", { month: stats.monthLabel })
+          : t("home.statsMonthEmpty", { month: stats.monthLabel }),
+      href: "/history",
+    },
+  ];
+
   return (
     <div className="home-page">
-      <section className="home-hero" aria-label={t("home.heroQuestion")}>
-        {hero?.backdropUrl && (
-          <Image
-            src={hero.backdropUrl}
-            alt=""
-            fill
-            sizes="(max-width: 980px) 100vw, 980px"
-            unoptimized
-            priority
-          />
-        )}
-        <span className="home-hero-shade" aria-hidden="true" />
-        <button
-          type="button"
-          className="home-bell home-hero-bell"
-          aria-label={t("bell.label")}
-          aria-expanded={bellOpen}
-          onClick={() => setBellOpen(true)}
-        >
-          <Bell size={20} aria-hidden />
-          {notifications.length > 0 && <span className="home-bell-dot" aria-hidden="true" />}
-        </button>
-        <div className="home-hero-copy">
-          <span className="home-hero-chip">
-            {t(greetingKey(), { name: profileName })}
-          </span>
-          {hero && (
-            <span className="home-hero-kind">
-              {hero.kind === "latest" ? t("home.heroLatest") : t("home.trending")}
-            </span>
-          )}
-          {hero ? (
-            <h1>
-              <Link href={hero.href}>{hero.title}</Link>
-            </h1>
-          ) : (
-            <h1>{t("home.heroEmptyTitle")}</h1>
-          )}
-          <p className="home-hero-question">{t("home.heroQuestion")}</p>
-          {heroMeta && <p className="home-hero-meta">{heroMeta}</p>}
-          <div className="home-hero-actions">
-            <Link href="/discover?novo=1" className="home-hero-btn is-primary">
-              <Plus size={18} aria-hidden /> {t("nav.add")}
-            </Link>
-            <Link href="/library" className="home-hero-btn">
-              {t("nav.myList")}
-            </Link>
-          </div>
-        </div>
-      </section>
+      {heroSlot}
 
       <>
-          <section className="home-section" aria-label={t("home.favorites")}>
-            {sectionHead(
-              t("home.favorites"),
-              null,
-              <button type="button" className="home-edit" onClick={openFavEditor}>
-                {t("home.editFavorites")}
-              </button>,
-            )}
-            {favorites.length ? (
-              <>
-                <div
-                  className="home-fav-track"
-                  ref={favTrackRef}
-                  onScroll={(event) => {
-                    const el = event.currentTarget;
-                    const index = Math.round(el.scrollLeft / (el.clientWidth * 0.86));
-                    setFavIndex(Math.min(index, favorites.length - 1));
-                  }}
-                >
-                  {favorites.map((entry, index) => (
-                    <Link key={entry.animeId} href={`/anime/${entry.animeId}`} className="home-fav-card">
-                      {(entry.backdropUrl || entry.posterUrl) && (
-                        <Image
-                          src={(entry.backdropUrl || entry.posterUrl)!}
-                          alt=""
-                          fill
-                          sizes="(max-width: 640px) 86vw, 560px"
-                          unoptimized
-                        />
-                      )}
-                      <span className="home-fav-shade" aria-hidden="true" />
-                      <span className="home-fav-copy">
-                        <span className="home-fav-rank">{t("home.favoriteRank", { n: index + 1 })}</span>
-                        <b>{entry.title}</b>
-                        <small>
-                          {scoreOf(entry) ? `★ ${scoreOf(entry)} · ` : ""}
-                          {metaOf(entry)}
-                        </small>
-                      </span>
-                      <span className="home-fav-details">
-                        {t("home.details")} <ArrowRight size={14} aria-hidden />
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-                {favorites.length > 1 && (
-                  <div className="home-dots" aria-hidden="true">
-                    {favorites.map((entry, index) => (
-                      <i key={entry.animeId} className={index === favIndex ? "is-on" : ""} />
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="home-fav-empty">
-                {total === 0 ? (
-                  <>
-                    <p>{t("home.favoritesInviteEmpty")}</p>
-                    <Link href="/discover?novo=1" className="app-cta">
-                      {t("nav.add")}
-                    </Link>
-                  </>
-                ) : (
-                  <>
-                    <p>{t("home.favoritesEmpty")}</p>
-                    <button type="button" className="app-cta" onClick={openFavEditor}>
-                      {t("home.chooseFavorites")}
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
+          <section className="home-section" aria-label={t("home.stats")}>
+            {sectionHead(t("home.stats"), null)}
+            <div
+              className="home-stats-track"
+              onScroll={(event) => {
+                const el = event.currentTarget;
+                const card = el.querySelector<HTMLElement>(".home-stat-card");
+                const step = card ? card.offsetWidth + 14 : el.clientWidth;
+                setStatsIndex(
+                  Math.max(0, Math.min(Math.round(el.scrollLeft / step), statCards.length - 1)),
+                );
+              }}
+            >
+              {statCards.map((card) => (
+                <Link key={card.key} href={card.href} className="home-stat-card">
+                  <span className={`home-stat-icon ${card.iconClass}`} aria-hidden="true">
+                    {card.icon}
+                  </span>
+                  <b className="home-stat-value">{card.value}</b>
+                  <span className="home-stat-label">{card.label}</span>
+                  <small className="home-stat-detail">{card.detail}</small>
+                </Link>
+              ))}
+            </div>
+            <div className="home-dots" aria-hidden="true">
+              {statCards.map((card, index) => (
+                <i key={card.key} className={index === statsIndex ? "is-on" : ""} />
+              ))}
+            </div>
           </section>
 
           <section className="home-section" aria-label={statusLabel(locale, "WATCHING")}>
@@ -597,7 +389,7 @@ export function AnimeDashboard({
                   >
                     <span className="home-list-cover">
                       {entry.posterUrl ? (
-                        <Image src={entry.posterUrl} alt="" fill sizes="56px" unoptimized />
+                        <Image src={entry.posterUrl} alt="" fill sizes="56px" />
                       ) : (
                         <span aria-hidden="true">{entry.title.slice(0, 1)}</span>
                       )}
@@ -608,7 +400,7 @@ export function AnimeDashboard({
                         {scoreOf(entry) ? `★ ${scoreOf(entry)} · ` : ""}
                         {metaOf(entry)}
                       </small>
-                      <span className="home-chip">{statusLabel(locale, "WATCHLIST")}</span>
+                      <span className="home-chip home-chip--watchlist">{statusLabel(locale, "WATCHLIST")}</span>
                     </span>
                     <span className="home-go" aria-hidden="true">
                       <ArrowRight size={17} />
@@ -621,14 +413,14 @@ export function AnimeDashboard({
             )}
           </section>
 
-          {discoverSection(t("home.trending"), trending)}
+          {discoverTrending}
 
-          {discoverSection(t("home.seasonNow"), season)}
+          {discoverSeason}
 
           {quiet.length > 0 && (
             <nav className="home-quiet" aria-label={t("nav.myList")}>
               {quiet.map((status) => (
-                <Link key={status} href={`/library?status=${status}`}>
+                <Link key={status} data-status={status} href={`/library?status=${status}`}>
                   {statusLabel(locale, status)} <b>{counts[status]}</b>
                 </Link>
               ))}
@@ -636,112 +428,273 @@ export function AnimeDashboard({
           )}
       </>
 
-      {bellOpen && (
-        <>
-          <div className="sheet-scrim" onClick={() => setBellOpen(false)} aria-hidden="true" />
-          <section className="status-sheet home-sheet" role="dialog" aria-label={t("bell.title")}>
-            <div className="status-sheet-head">
-              <div className="status-sheet-who">
-                <h2>{t("bell.title")}</h2>
-              </div>
-              <button type="button" className="status-sheet-close" aria-label={t("common.close")} onClick={() => setBellOpen(false)}>
-                <X size={20} aria-hidden />
-              </button>
-            </div>
-            {notifications.length ? (
-              <div className="home-list">
-                {notifications.map((item) => (
-                  <Link key={item.id} href={item.href} className="home-list-row" onClick={() => setBellOpen(false)}>
-                    <span className="home-list-cover">
-                      {item.posterUrl ? (
-                        <Image src={item.posterUrl} alt="" fill sizes="56px" unoptimized />
-                      ) : (
-                        <Bell size={18} aria-hidden />
-                      )}
-                    </span>
-                    <span className="home-list-info">
-                      <b>
-                        {item.kind === "sequel"
-                          ? t("bell.sequel", { title: item.title })
-                          : item.kind === "airing"
-                            ? t("bell.airing", { title: item.title })
-                            : t("bell.upcoming", { title: item.title })}
-                      </b>
-                      {item.detail && <small>{item.detail}</small>}
-                    </span>
-                    <span className="home-go" aria-hidden="true">
-                      <ArrowRight size={17} />
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="home-bell-empty">{t("bell.empty")}</p>
-            )}
-          </section>
-        </>
-      )}
-
-      {favEditorOpen && (
-        <>
-          <div className="sheet-scrim" onClick={() => setFavEditorOpen(false)} aria-hidden="true" />
-          <section className="status-sheet home-sheet home-fav-editor" role="dialog" aria-label={t("favEditor.title")}>
-            <div className="status-sheet-head">
-              <div className="status-sheet-who">
-                <h2>{t("favEditor.title")}</h2>
-                <p>{t("favEditor.hint", { max: MAX_FAVORITES })}</p>
-              </div>
-              <button type="button" className="status-sheet-close" aria-label={t("common.close")} onClick={() => setFavEditorOpen(false)}>
-                <X size={20} aria-hidden />
-              </button>
-            </div>
-            <p className="home-fav-count" aria-live="polite">
-              {t("favEditor.count", { count: favDraft.length, max: MAX_FAVORITES })}
-            </p>
-            {entries.length ? (
-              <div className="home-fav-options">
-                {entries.map((entry) => {
-                  const order = favDraft.indexOf(entry.animeId);
-                  const chosen = order >= 0;
-                  const blocked = !chosen && favDraft.length >= MAX_FAVORITES;
-                  return (
-                    <button
-                      key={entry.animeId}
-                      type="button"
-                      className={`home-fav-option${chosen ? " is-chosen" : ""}`}
-                      aria-pressed={chosen}
-                      disabled={blocked}
-                      onClick={() => toggleFavDraft(entry.animeId)}
-                    >
-                      <span className="home-list-cover">
-                        {entry.posterUrl ? (
-                          <Image src={entry.posterUrl} alt="" fill sizes="56px" unoptimized />
-                        ) : (
-                          <span aria-hidden="true">{entry.title.slice(0, 1)}</span>
-                        )}
-                      </span>
-                      <span className="home-list-info">
-                        <b>{entry.title}</b>
-                        <small>{statusLabel(locale, entry.status)}</small>
-                      </span>
-                      <span className="home-fav-check" aria-hidden="true">
-                        {chosen ? order + 1 : <Check size={16} />}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="home-bell-empty">{t("favEditor.empty")}</p>
-            )}
-            <button type="button" className="status-sheet-save" disabled={favSaving} onClick={() => void saveFavorites()}>
-              {favSaving ? t("common.saving") : t("favEditor.save")}
-            </button>
-          </section>
-        </>
-      )}
-
       <StatusSheet item={sheetItem} onClose={() => setSelected(null)} onSave={save} />
     </div>
+  );
+}
+
+/**
+ * Seção de descoberta da home (Em alta / Temporada atual), renderizada
+ * no servidor dentro de Suspense — a home abre sem esperar o AniList.
+ * O botão + abre o MESMO modal de adicionar do resto do app
+ * (status + 5 estrelas + salvar); nada entra direto na watchlist.
+ * Tocar no card abre o detalhe unificado.
+ */
+export function DiscoverSection({
+  title,
+  items,
+  profileId,
+}: {
+  title: string;
+  items: DiscoverEntry[];
+  profileId: string;
+}) {
+  const { locale, t } = useLocale();
+  const toast = useToast();
+  const router = useRouter();
+  const [selected, setSelected] = useState<DiscoverEntry | null>(null);
+  const [addedIds, setAddedIds] = useState<Set<number>>(new Set());
+
+  async function save(
+    status: AnimeListStatusValue,
+    rating: number | null,
+  ): Promise<boolean> {
+    if (!selected || !profileId) return false;
+    const item = selected;
+    try {
+      const response = await fetch("/api/anime", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          anilistId: item.anilistId,
+          profileId,
+          status,
+          ...(rating !== null ? { rating } : {}),
+        }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          typeof body?.message === "string" ? body.message : t("catalog.addError"),
+        );
+      }
+      // Já estava na lista: aplica o status/nota do modal via PUT.
+      const outcome = Array.isArray(body?.entries)
+        ? body.entries.find(
+            (entry: { profileId?: unknown }) => entry?.profileId === profileId,
+          )?.outcome
+        : null;
+      if (outcome === "preserved" && typeof body?.anime?.id === "string") {
+        const put = await fetch(`/api/anime/${body.anime.id}/entries`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            profileId,
+            status,
+            ...(rating !== null ? { rating } : {}),
+          }),
+        });
+        if (!put.ok) throw new Error(t("catalog.addError"));
+      }
+      setAddedIds((prev) => new Set(prev).add(item.anilistId));
+      toast.success(
+        rating !== null
+          ? t("sheet.savedWithRating", {
+              title: item.title,
+              status: statusLabel(locale, status),
+              rating: formatRating(locale, rating),
+            })
+          : t("sheet.saved", {
+              title: item.title,
+              status: statusLabel(locale, status),
+            }),
+      );
+      router.refresh();
+      return true;
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message
+          ? error.message
+          : t("catalog.addError"),
+      );
+      return false;
+    }
+  }
+
+  const sheetItem: StatusSheetItem | null = selected
+    ? {
+        title: selected.title,
+        posterUrl: selected.posterUrl,
+        meta: [selected.genre, selected.year ? String(selected.year) : null]
+          .filter(Boolean)
+          .join(" · "),
+        status: "WATCHLIST",
+        rating: null,
+        detailHref: `/anime/anilist/${selected.anilistId}`,
+      }
+    : null;
+
+  return (
+    <section className="home-section" aria-label={title}>
+      <div className="home-section-head">
+        <h2>{title}</h2>
+        <Link href="/discover">
+          {t("dashboard.viewAll")} <ChevronRight size={15} aria-hidden />
+        </Link>
+      </div>
+      {items.length ? (
+        <div className="home-row">
+          {items.map((item) => {
+            const added = item.inLibrary || addedIds.has(item.anilistId);
+            const score =
+              item.averageScore !== null
+                ? formatRating(locale, item.averageScore / 10)
+                : null;
+            const meta = [
+              item.year ? String(item.year) : null,
+              item.genre,
+              item.episodeCount ? `${item.episodeCount} eps` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <div key={item.anilistId} className="home-discover">
+                <Link
+                  href={`/anime/anilist/${item.anilistId}`}
+                  className="home-discover-link"
+                  aria-label={item.title}
+                >
+                  <span className="home-mini-cover">
+                    {item.posterUrl ? (
+                      <Image src={item.posterUrl} alt="" fill sizes="140px" />
+                    ) : (
+                      <span aria-hidden="true">{item.title.slice(0, 1)}</span>
+                    )}
+                    {score && (
+                      <span className="home-rate">
+                        <Star size={11} aria-hidden className="home-rate-star" />{" "}
+                        {score}
+                      </span>
+                    )}
+                  </span>
+                  <b>{item.title}</b>
+                  <small>{meta}</small>
+                </Link>
+                <button
+                  type="button"
+                  className={`home-discover-add${added ? " is-added" : ""}`}
+                  aria-label={
+                    added
+                      ? t("home.inList", { title: item.title })
+                      : t("catalog.openSheet", { title: item.title })
+                  }
+                  aria-pressed={added}
+                  onClick={() => setSelected(item)}
+                >
+                  {added ? (
+                    <Check size={18} aria-hidden />
+                  ) : (
+                    <Plus size={18} aria-hidden />
+                  )}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p className="shelf-empty home-invite">{t("home.discoverEmpty")}</p>
+      )}
+      <StatusSheet
+        item={sheetItem}
+        onClose={() => setSelected(null)}
+        onSave={save}
+      />
+    </section>
+  );
+}
+
+/** Esqueleto enquanto a seção AniList carrega (Suspense). */
+export function DiscoverSectionSkeleton({ title }: { title: string }) {
+  return (
+    <section className="home-section" aria-label={title} aria-busy="true">
+      <div className="home-section-head">
+        <h2>{title}</h2>
+      </div>
+      <div className="home-discover-skeleton" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+    </section>
+  );
+}
+
+/** Hero da home: última adição do perfil ou trending nº 1 rotulado. */
+export function HomeHero({
+  hero,
+  profileName,
+}: {
+  hero: HomeHeroData | null;
+  profileName: string;
+}) {
+  const { locale, t } = useLocale();
+  const heroMeta = hero
+    ? [
+        hero.averageScore !== null
+          ? `★ ${formatRating(locale, hero.averageScore / 10)}`
+          : null,
+        hero.year ? String(hero.year) : null,
+        hero.durationMinutes
+          ? `${hero.durationMinutes} min`
+          : hero.episodeCount
+            ? `${hero.episodeCount} eps`
+            : null,
+        hero.genre,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+  return (
+    <section className="home-hero" aria-label={t("home.heroQuestion")}>
+      {hero?.backdropUrl && (
+        <Image
+          src={hero.backdropUrl}
+          alt=""
+          fill
+          sizes="(max-width: 980px) 100vw, 980px"
+          priority
+        />
+      )}
+      <span className="home-hero-shade" aria-hidden="true" />
+      <div className="home-hero-copy">
+        <span className="home-hero-chip">
+          {t(greetingKey(), { name: profileName })}
+        </span>
+        {hero && (
+          <span className="home-hero-kind">
+            {hero.kind === "latest" ? t("home.heroLatest") : t("home.trending")}
+          </span>
+        )}
+        {hero ? (
+          <h1>
+            <Link href={hero.href}>{hero.title}</Link>
+          </h1>
+        ) : (
+          <h1>{t("home.heroEmptyTitle")}</h1>
+        )}
+        <p className="home-hero-question">{t("home.heroQuestion")}</p>
+        <p className="home-hero-lead">{t("home.heroLead")}</p>
+        {heroMeta && <p className="home-hero-meta">{heroMeta}</p>}
+        <div className="home-hero-actions">
+          <Link href="/discover?novo=1" className="home-hero-btn is-primary">
+            <Plus size={18} aria-hidden /> {t("nav.add")}
+          </Link>
+          <Link href="/library" className="home-hero-btn">
+            {t("nav.myList")}
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

@@ -201,7 +201,7 @@ export function AnimeHistory({
                               alt=""
                               fill
                               sizes="46px"
-                              unoptimized
+                             
                               style={{ objectFit: "cover" }}
                             />
                           ) : (

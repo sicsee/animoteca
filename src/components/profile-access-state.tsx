@@ -30,7 +30,7 @@ export async function ProfileAccessState({
             ? t("access.unauthenticatedBody")
             : t("access.noProfileBody")}
         </p>
-        <Link href={unauthenticated ? "/auth/sign-in" : "/profiles"}>
+        <Link href={unauthenticated ? "/auth/sign-in" : "/account"}>
           {unauthenticated ? t("common.signIn") : t("common.goProfiles")}
         </Link>
       </div>

@@ -11,6 +11,7 @@ import {
 import { isAnimeListStatus } from "@/lib/anime-status";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
+import { ownedProfile } from "@/lib/profile-api";
 
 async function userId() {
   const { data, error } = await auth.getSession();
@@ -177,39 +178,10 @@ export async function POST(request: Request) {
     return invalidInput("INVALID_INPUT", "Dados inválidos para adicionar o anime.");
   }
 
-  // Perfis: profileIds[] novo + profileId único legado.
-  if (
-    body.profileIds !== undefined &&
-    (!Array.isArray(body.profileIds) ||
-      body.profileIds.some(
-        (id: unknown) => typeof id !== "string" || !id.trim(),
-      ))
-  ) {
-    return invalidInput(
-      "INVALID_INPUT",
-      "Selecione ao menos um perfil válido para registrar o anime.",
-    );
-  }
-  if (body.profileId !== undefined && typeof body.profileId !== "string") {
-    return invalidInput(
-      "INVALID_INPUT",
-      "Selecione ao menos um perfil válido para registrar o anime.",
-    );
-  }
-  const profileIds = Array.from(
-    new Set<string>([
-      ...((body.profileIds as string[] | undefined) ?? []),
-      ...(typeof body.profileId === "string" && body.profileId.trim()
-        ? [body.profileId]
-        : []),
-    ]),
-  );
-  if (profileIds.length === 0 || profileIds.length > MAX_PROFILES_PER_REGISTRATION) {
-    return invalidInput(
-      "INVALID_INPUT",
-      "Selecione ao menos um perfil válido para registrar o anime.",
-    );
-  }
+  // Conta = uma biblioteca só: profileId(s) legado é ignorado.
+  const library = await ownedProfile(ownerId);
+  if (!library) return NextResponse.json({ error: "PROFILE_NOT_FOUND", message: "Biblioteca não encontrada nesta conta." }, { status: 404 });
+  const profileIds = [library.id];
 
   if (body.status !== undefined && !isAnimeListStatus(body.status)) {
     return invalidInput("INVALID_STATUS", "Status inválido.");
@@ -266,22 +238,6 @@ export async function POST(request: Request) {
   }
   if (startedAt) registration.startedAt = startedAt;
   if (completedAt) registration.completedAt = completedAt;
-
-  // Todos os perfis precisam pertencer à conta; a resposta não revela
-  // qual deles falhou (nem se ele existe em outra conta).
-  const ownedProfiles = await prisma.profile.findMany({
-    where: { id: { in: profileIds }, userId: ownerId },
-    select: { id: true },
-  });
-  if (ownedProfiles.length !== profileIds.length) {
-    return NextResponse.json(
-      {
-        error: "PROFILE_NOT_FOUND",
-        message: "Um dos perfis selecionados não foi encontrado nesta conta.",
-      },
-      { status: 404 },
-    );
-  }
 
   function saveErrorResponse(error: unknown) {
     if (error instanceof InvalidEntryDateRangeError) {

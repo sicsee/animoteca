@@ -36,8 +36,7 @@ const SETTINGS_SELECT = {
 export async function GET(request: Request) {
   const user = await sessionUser();
   if (!user) return unauthenticated();
-  const profileId = new URL(request.url).searchParams.get("profileId") ?? "";
-  const profile = await ownedProfile(user.id, profileId);
+  const profile = await ownedProfile(user.id); const profileId = profile?.id ?? "";
   if (!profile) return profileNotFound();
   const settings = await prisma.profile.findUnique({
     where: { id: profileId },

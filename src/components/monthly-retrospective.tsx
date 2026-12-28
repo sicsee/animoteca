@@ -83,7 +83,7 @@ function PosterCard({
             alt=""
             fill
             sizes="170px"
-            unoptimized
+           
             style={{ objectFit: "cover" }}
           />
         ) : (

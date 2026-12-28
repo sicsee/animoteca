@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
+import { ownedProfile } from "@/lib/profile-api";
 import { isValidFavoriteIds, MAX_FAVORITES } from "@/lib/favorites";
 
 /**
@@ -9,25 +10,18 @@ import { isValidFavoriteIds, MAX_FAVORITES } from "@/lib/favorites";
  * exato escolhido no editor (na ordem enviada); nota/review existentes
  * são preservados. Limite imposto aqui no servidor, não só na UI.
  */
-type Context = { params: Promise<{ id: string }> };
 
 async function owner() {
   const { data, error } = await auth.getSession();
   return error ? null : data?.user ?? null;
 }
 
-async function ownedProfile(id: string, userId: string) {
-  return prisma.profile.findFirst({
-    where: { id, userId },
-    select: { id: true },
-  });
-}
 
-export async function GET(_request: Request, { params }: Context) {
+export async function GET() {
   const user = await owner();
   if (!user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
-  const { id } = await params;
-  if (!(await ownedProfile(id, user.id))) {
+  const library = await ownedProfile(user.id); const id = library?.id ?? "";
+  if (!library) {
     return NextResponse.json({ error: "PROFILE_NOT_FOUND" }, { status: 404 });
   }
   const favorites = await prisma.animeRating.findMany({
@@ -42,10 +36,9 @@ export async function GET(_request: Request, { params }: Context) {
   });
 }
 
-export async function PUT(request: Request, { params }: Context) {
+export async function PUT(request: Request) {
   const user = await owner();
   if (!user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
-  const { id } = await params;
   const body = await request.json().catch(() => null);
   const animeIds = body?.animeIds;
   if (!isValidFavoriteIds(animeIds)) {
@@ -57,7 +50,8 @@ export async function PUT(request: Request, { params }: Context) {
       { status: 400 },
     );
   }
-  if (!(await ownedProfile(id, user.id))) {
+  const library = await ownedProfile(user.id); const id = library?.id ?? "";
+  if (!library) {
     return NextResponse.json({ error: "PROFILE_NOT_FOUND" }, { status: 404 });
   }
   // Só animes que já estão na prateleira do perfil (entrada ou nota).

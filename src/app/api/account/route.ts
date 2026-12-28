@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
+import { ownedProfile } from "@/lib/profile-api";
 
-type Context = { params: Promise<{ id: string }> };
 
 /**
  * Limites do perfil (Fase 3, frente C). Manter em sincronia com
@@ -66,14 +66,16 @@ async function currentUser() {
   return error ? null : (data?.user ?? null);
 }
 
-export async function PATCH(request: Request, { params }: Context) {
+export async function PATCH(request: Request) {
   const user = await currentUser();
   if (!user)
     return NextResponse.json(
       { error: "UNAUTHENTICATED", message: "Sua sessão expirou. Entre novamente." },
       { status: 401 },
     );
-  const { id } = await params;
+  const library = await ownedProfile(user.id);
+  if (!library) return NextResponse.json({ error: "PROFILE_NOT_FOUND", message: "Biblioteca não encontrada nesta conta." }, { status: 404 });
+  const id = library.id;
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") {
     return NextResponse.json(
@@ -180,21 +182,3 @@ export async function PATCH(request: Request, { params }: Context) {
   return NextResponse.json({ profile });
 }
 
-export async function DELETE(_request: Request, { params }: Context) {
-  const user = await currentUser();
-  if (!user)
-    return NextResponse.json(
-      { error: "UNAUTHENTICATED", message: "Sua sessão expirou. Entre novamente." },
-      { status: 401 },
-    );
-  const { id } = await params;
-  const deleted = await prisma.profile.deleteMany({
-    where: { id, userId: user.id },
-  });
-  if (!deleted.count)
-    return NextResponse.json(
-      { error: "PROFILE_NOT_FOUND", message: "Perfil não encontrado nesta conta." },
-      { status: 404 },
-    );
-  return new NextResponse(null, { status: 204 });
-}
