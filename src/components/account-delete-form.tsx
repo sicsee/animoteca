@@ -72,7 +72,9 @@ export function AccountDeleteForm() {
             ? t("settings.deleteAccountWrongPassword")
             : data?.error === "CONFIRMATION_MISMATCH"
               ? t("settings.deleteAccountMismatch")
-              : t("settings.deleteAccountError"),
+              : data?.error === "AUTH_DELETE_FAILED"
+                ? t("settings.deleteAccountAuthFailed")
+                : t("settings.deleteAccountError"),
         );
         setDeleting(false);
         return;

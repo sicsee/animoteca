@@ -348,6 +348,7 @@ const pt = {
   "settings.deleteAccountWrongPassword": "Senha incorreta. A conta não foi excluída.",
   "settings.deleteAccountMismatch": "O e-mail digitado não é o da conta. Nada foi excluído.",
   "settings.deleteAccountError": "Não foi possível excluir a conta. Tente novamente.",
+  "settings.deleteAccountAuthFailed": "Não foi possível apagar seu login agora, então nada foi excluído. Tente novamente em instantes.",
   // Página
   "profile.kicker": "Minha página",
   "profile.noBio": "Ainda sem bio. Edite sua página para contar um pouco sobre você.",
@@ -937,6 +938,7 @@ const en: Record<MessageKey, string> = {
   "settings.deleteAccountWrongPassword": "Wrong password. The account was not deleted.",
   "settings.deleteAccountMismatch": "The email typed is not the account email. Nothing was deleted.",
   "settings.deleteAccountError": "Could not delete the account. Try again.",
+  "settings.deleteAccountAuthFailed": "We could not delete your login right now, so nothing was deleted. Try again in a moment.",
   "profile.kicker": "My page",
   "profile.noBio": "No bio yet. Edit your page to tell a little about yourself.",
   "profile.bannerAlt": "Page banner for {name}",

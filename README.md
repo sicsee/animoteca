@@ -30,6 +30,7 @@ Copie `.env.example` para `.env.local` e preencha os valores reais (nunca versio
 | `NEON_AUTH_BASE_URL` | URL base do Neon Auth |
 | `NEON_AUTH_COOKIE_SECRET` | Segredo dos cookies de autenticação |
 | `TMDB_API_KEY` | Chave da API do TMDB |
+| `NEON_API_KEY` + `NEON_PROJECT_ID` + `NEON_BRANCH_ID` | Opcionais: exclusão de conta apaga o usuário via API da Neon; sem elas, apaga direto no schema `neon_auth` do próprio banco |
 
 ## Rodar localmente
 
@@ -51,7 +52,7 @@ npm run build
 
 ## Deploy (Vercel)
 
-1. Importe o repositório `sicsee/animoteca` na Vercel (framework Next.js, sem ajustes).
+1. Importe o repositório `sicsee/Anime-Plays` na Vercel (framework Next.js, sem ajustes).
 2. Cadastre as 5 variáveis acima em Settings → Environment Variables (Production e Preview), com os mesmos valores do `.env.local`.
 3. Deploy. O build já roda `prisma generate` antes do `next build`.
 4. Confira que o domínio de produção está liberado nas configurações do Neon Auth, se ele restringir origens.
