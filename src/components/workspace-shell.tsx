@@ -118,6 +118,34 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           <span>Anime <b>Plays</b></span>
         </Link>
         <span className="workspace-topbar-tagline" aria-hidden="true">{t("nav.tagline")}</span>
+        {/* Desktop AC2 (≥1024px): nav textual + busca no topo.
+            Oculta no mobile, onde o dock segue como aprovado. */}
+        <nav className="desktop-nav" aria-label={t("nav.mainMenu")}>
+          {[
+            { href: "/app", labelKey: "nav.home" as MessageKey, active: pathname === "/app" },
+            { href: "/discover", labelKey: "nav.search" as MessageKey, active: pathname.startsWith("/discover") },
+            { href: "/library", labelKey: "nav.myList" as MessageKey, active: pathname.startsWith("/library") || pathname.startsWith("/watchlist") },
+            { href: "/lists", labelKey: "nav.lists" as MessageKey, active: pathname.startsWith("/lists") },
+            { href: "/history", labelKey: "nav.history" as MessageKey, active: pathname.startsWith("/history") },
+          ].map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => playUiSound("nav")}
+              aria-current={item.active ? "page" : undefined}
+              className={item.active ? "is-active" : undefined}
+            >
+              {t(item.labelKey)}
+            </Link>
+          ))}
+        </nav>
+        <form className="desktop-search" action="/discover" method="get" role="search">
+          <Search size={16} aria-hidden />
+          <input name="q" type="search" placeholder={t("catalog.searchPlaceholder")} aria-label={t("nav.search")} />
+        </form>
+        <Link href="/discover?novo=1" className="desktop-add" onClick={() => playUiSound("nav")}>
+          <Plus size={17} aria-hidden /> Adicionar
+        </Link>
         <div className="workspace-topbar-actions">
           <button
             type="button"

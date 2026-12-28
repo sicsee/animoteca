@@ -52,8 +52,11 @@ export function AnimeCatalog({
   );
 
   useEffect(() => {
+    // Busca do topo desktop chega como /discover?q=...
+    const initialQuery = new URLSearchParams(window.location.search).get("q")?.trim() ?? "";
+    if (initialQuery) setQuery(initialQuery);
     if (initialProfileId) {
-      void search("", false);
+      void search(initialQuery, false);
       return;
     }
     // Fallback: perfil ativo do tracker (cookie/servidor).
@@ -70,7 +73,7 @@ export function AnimeCatalog({
         })
         .catch(() => {});
     });
-    void search("", false);
+    void search(initialQuery, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -2161,3 +2161,119 @@ html, body { max-width: 100%; overflow-x: clip; }
   .anime-detail-hero { padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
   .anime-detail-poster { width: 96px; }
 }
+
+/* ============================================================
+   DESKTOP AC2 (2026-12-28, escolha do chefe): mistura inversa
+   — hero dividido editorial serifado creme/dourado + arte,
+   stats em cards, fileiras streaming de 8, nav topo c/ busca.
+   SÓ ≥1024px: mobile aprovado fica intocado.
+   ============================================================ */
+.desktop-nav, .desktop-search, .desktop-add { display: none; }
+@media (min-width: 1024px) {
+  :root { --page-gutter: 40px; }
+  .workspace-main { padding-bottom: 64px; }
+  .dock { display: none; }
+  .workspace-topbar { min-height: 68px; padding-inline: max(40px, calc((100vw - 1400px) / 2 + 40px)); gap: 26px; }
+  .workspace-topbar-tagline { display: none; }
+  .desktop-nav { display: flex; align-items: center; gap: 26px; margin-left: 12px; }
+  .desktop-nav a { position: relative; padding: 8px 0; color: var(--ink-dim); font-size: 15px; font-weight: 650; }
+  .desktop-nav a:hover { color: var(--ink); }
+  .desktop-nav a.is-active { color: var(--ink); }
+  .desktop-nav a.is-active::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px; background: var(--brand); }
+  .desktop-search {
+    display: flex; align-items: center; gap: 9px; flex: 1 1 280px; max-width: 460px; margin-left: auto;
+    min-height: 46px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 999px;
+    background: rgba(14, 17, 32, 0.55); color: var(--ink-dim);
+  }
+  .desktop-search:focus-within { border-color: var(--gold-dim); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 22%, transparent); }
+  .desktop-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 14.5px; }
+  .desktop-search input::placeholder { color: var(--ink-dim); }
+  .desktop-add {
+    display: inline-flex; align-items: center; gap: 7px; flex: none;
+    min-height: 46px; padding: 0 22px; border-radius: 999px;
+    background: var(--brand); color: var(--on-brand); font-size: 15px; font-weight: 750;
+  }
+  .desktop-add:hover { background: var(--brand-deep); }
+
+  /* Home larga */
+  .home-page { max-width: 1400px; padding: 34px 0 64px; }
+  .home-section { margin-top: 46px; }
+  .home-section-head h2 { font-size: 23px; }
+  .home-section-head h2::before { content: "●"; margin-right: 10px; font-size: 13px; color: var(--gold); vertical-align: 3px; }
+
+  /* Hero dividido editorial */
+  .home-hero {
+    display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 22px; align-items: stretch; min-height: 0;
+    margin-inline: var(--page-gutter); overflow: visible;
+    border-radius: 0; background: transparent;
+  }
+  .home-hero > img {
+    position: relative !important; inset: auto !important;
+    order: 2; width: 100% !important; height: 100% !important; min-height: 440px;
+    border-radius: 28px; object-fit: cover;
+  }
+  .home-hero-shade { display: none; }
+  .home-hero-copy {
+    order: 1; display: flex; flex-direction: column; justify-content: center;
+    gap: 16px; max-width: none; padding: 56px;
+    border: 1px solid var(--line); border-radius: 28px;
+    background: linear-gradient(160deg, #171c38, #10142a 70%);
+  }
+  .home-hero-chip { order: 0; background: transparent; color: var(--gold); padding: 0; font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; }
+  .home-hero-kind { order: 1; color: var(--gold); letter-spacing: 0.16em; }
+  .home-hero-question {
+    order: 2; font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(46px, 4.2vw, 64px); font-weight: 700; line-height: 1.08;
+    letter-spacing: -0.01em; color: var(--cream);
+  }
+  .home-hero-copy h1 { order: 3; font-size: 19px; font-weight: 700; line-height: 1.4; text-shadow: none; color: var(--ink-muted); }
+  .home-hero-copy h1 a:hover { color: var(--cream); text-decoration: underline; text-underline-offset: 4px; }
+  .home-hero-lead { order: 4; font-size: 16px; max-width: 46ch; }
+  .home-hero-meta { order: 5; align-self: flex-start; padding: 7px 14px; border-radius: 999px; background: rgba(7, 9, 18, 0.6); color: var(--cream); font-weight: 700; }
+  .home-hero-actions { order: 6; margin-top: 8px; }
+  .home-hero-btn { background: transparent; border-color: var(--line-strong); }
+  .home-hero-btn:hover { border-color: var(--ink-dim); }
+
+  /* Stats em grade completa, sem carrossel/corte */
+  .home-stats-track { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; overflow: visible; padding: 2px var(--page-gutter) 0; }
+  .home-stat-card { flex: none; min-height: 150px; padding: 22px; }
+  .home-stat-value { font-size: 34px; }
+  .home-dots { display: none; }
+
+  /* Fileiras streaming de 8 */
+  .home-row, .home-discover-skeleton { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 18px; overflow: visible; padding: 2px var(--page-gutter) 0; }
+  .home-mini, .home-discover { flex: none; min-width: 0; }
+  .home-mini-cover { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 18px; }
+  .home-mini:hover, .home-discover-link:hover { transform: translateY(-4px); }
+  .home-discover-skeleton i { flex: none; width: 100%; height: auto; aspect-ratio: 2 / 3; }
+  .home-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .home-quiet { padding-top: 46px; }
+
+  /* Biblioteca / busca / listas largas */
+  .workspace-section { width: min(100%, 1400px); padding-top: 44px; }
+  .shelf-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 30px 18px; }
+  .catalog-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; }
+  .dashboard-posters { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+
+  /* Ficha em 2 colunas, registro sticky */
+  .anime-detail-page { width: min(100%, 1400px); }
+  .anime-detail-hero { min-height: 440px; padding-inline: var(--page-gutter); border-radius: 0 0 28px 28px; }
+  .anime-detail-body { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 34px; padding: 34px var(--page-gutter); }
+  .anime-detail-body > #seu-registro { position: sticky; top: 92px; align-self: start; }
+  .detail-related-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; overflow: visible; }
+  .detail-related-card { flex: none; min-width: 0; }
+
+  /* Minha página em colunas */
+  .profile-detail-page { max-width: 1400px; padding-inline: var(--page-gutter); }
+  .profile-stat-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .profile-activity-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .profile-top10-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  .desktop-nav { gap: 18px; }
+  .desktop-search { max-width: 300px; }
+  .home-stats-track { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .home-row, .shelf-grid, .dashboard-posters { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .profile-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
