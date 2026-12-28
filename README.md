@@ -51,7 +51,7 @@ npm run build
 
 ## Deploy (Vercel)
 
-1. Importe o repositório `sicsee/Anime-Plays` na Vercel (framework Next.js, sem ajustes).
+1. Importe o repositório `sicsee/animoteca` na Vercel (framework Next.js, sem ajustes).
 2. Cadastre as 5 variáveis acima em Settings → Environment Variables (Production e Preview), com os mesmos valores do `.env.local`.
 3. Deploy. O build já roda `prisma generate` antes do `next build`.
 4. Confira que o domínio de produção está liberado nas configurações do Neon Auth, se ele restringir origens.
