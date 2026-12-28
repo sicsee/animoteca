@@ -226,7 +226,7 @@ export function AnimeDashboard({
       >
         <span className="home-mini-cover">
           {entry.posterUrl ? (
-            <Image src={entry.posterUrl} alt="" fill sizes="140px" />
+            <Image src={entry.posterUrl} alt="" fill quality={85} sizes="(max-width: 1023px) 50vw, 260px" />
           ) : (
             <span aria-hidden="true">{entry.title.slice(0, 1)}</span>
           )}
@@ -393,7 +393,7 @@ export function AnimeDashboard({
                   >
                     <span className="home-list-cover">
                       {entry.posterUrl ? (
-                        <Image src={entry.posterUrl} alt="" fill sizes="56px" />
+                        <Image src={entry.posterUrl} alt="" fill quality={85} sizes="128px" />
                       ) : (
                         <span aria-hidden="true">{entry.title.slice(0, 1)}</span>
                       )}
@@ -570,7 +570,7 @@ export function DiscoverSection({
                 >
                   <span className="home-mini-cover">
                     {item.posterUrl ? (
-                      <Image src={item.posterUrl} alt="" fill sizes="140px" />
+                      <Image src={item.posterUrl} alt="" fill quality={85} sizes="(max-width: 1023px) 50vw, 260px" />
                     ) : (
                       <span aria-hidden="true">{item.title.slice(0, 1)}</span>
                     )}

@@ -290,7 +290,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                   <Link key={item.id} href={item.href} className="home-list-row" onClick={() => setBellOpen(false)}>
                     <span className="home-list-cover">
                       {item.posterUrl ? (
-                        <Image src={item.posterUrl} alt="" fill sizes="56px" />
+                        <Image src={item.posterUrl} alt="" fill quality={85} sizes="112px" />
                       ) : (
                         <Bell size={18} aria-hidden />
                       )}

@@ -250,7 +250,7 @@ export default async function AccountPage() {
                   >
                     <span className="profile-activity-cover">
                       {posterUrl ? (
-                        <Image src={posterUrl} alt="" fill sizes="56px" />
+                        <Image src={posterUrl} alt="" fill quality={85} sizes="128px" />
                       ) : (
                         <span aria-hidden="true">
                           {entry.anime.title.slice(0, 1)}
@@ -291,7 +291,7 @@ export default async function AccountPage() {
                 >
                   <span className="profile-activity-cover">
                     {item.posterUrl ? (
-                      <Image src={item.posterUrl} alt="" fill sizes="56px" />
+                      <Image src={item.posterUrl} alt="" fill quality={85} sizes="128px" />
                     ) : (
                       <span aria-hidden="true">
                         {item.animeTitle.slice(0, 1)}
@@ -365,7 +365,7 @@ function AnimeLink({
     <Link href={`/anime/${anime.id}`} className="dashboard-poster">
       <div className="dashboard-poster-art">
         {posterUrl && (
-          <Image src={posterUrl} alt="" fill sizes="150px" />
+          <Image src={posterUrl} alt="" fill quality={85} sizes="(max-width: 1023px) 50vw, 300px" />
         )}
       </div>
       <strong>{anime.title}</strong>

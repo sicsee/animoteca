@@ -10,6 +10,7 @@ import { useLocale } from "@/components/locale-provider";
 import { formatLabel, formatRating, statusLabel } from "@/lib/i18n";
 import { isAnimeListStatus, type AnimeListStatusValue } from "@/lib/anime-status";
 import { resolveActiveProfile } from "@/lib/active-profile-client";
+import { upgradePosterUrl } from "@/lib/tmdb-image";
 
 type Result = {
   anilistId: number;
@@ -171,7 +172,7 @@ export function AnimeCatalog({
   const sheetItem: StatusSheetItem | null = selected
     ? {
         title: selected.title,
-        posterUrl: selected.coverImageUrl,
+        posterUrl: upgradePosterUrl(selected.coverImageUrl),
         meta: [
           selected.genres?.[0],
           selected.seasonYear ? String(selected.seasonYear) : null,
@@ -252,7 +253,7 @@ export function AnimeCatalog({
               >
                 <span className="catalog-result-cover" aria-hidden="true">
                   {item.coverImageUrl ? (
-                    <Image src={item.coverImageUrl} alt="" fill sizes="56px" />
+                    <Image src={upgradePosterUrl(item.coverImageUrl) ?? item.coverImageUrl} alt="" fill quality={85} sizes="176px" />
                   ) : (
                     item.title.slice(0, 1)
                   )}

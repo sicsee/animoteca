@@ -23,6 +23,7 @@ import {
 import {
   resolveAnimeBackdropUrl,
   resolveAnimePosterUrl,
+  upgradePosterUrl,
 } from "@/lib/tmdb-image";
 import { getLocale } from "@/lib/locale";
 import { getProfilesWithActive } from "@/lib/active-profile-server";
@@ -224,7 +225,7 @@ function toDiscover(
   return {
     anilistId: anime.anilistId,
     title: anime.displayTitle,
-    posterUrl: anime.coverImageUrl,
+    posterUrl: upgradePosterUrl(anime.coverImageUrl),
     bannerUrl: anime.bannerImageUrl,
     averageScore: anime.averageScore,
     genre: anime.genres[0] ?? null,

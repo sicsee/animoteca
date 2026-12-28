@@ -2532,3 +2532,87 @@ html, body { max-width: 100%; overflow-x: clip; }
   .home-stats { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   .catalog-results { grid-template-columns: 1fr !important; }
 }
+
+/* Rodada 3 (2026-12-28): chefe esclareceu — só pôsteres maiores.
+   Reverte a escala geral da rodada 2 (fonte/títulos/cards voltam ao
+   tamanho da auditoria), sidebar menor e pôsteres desktop maiores.
+   SÓ ≥1024px; mobile intocado. */
+@media (min-width: 1024px) {
+  :root { --sidebar-w: 232px; --page-gutter: 40px; }
+  .workspace-main { font-size: 16px; padding-bottom: 64px; }
+
+  /* Sidebar menor: largura, fonte, ícones e respiros */
+  .desktop-sidebar { gap: 16px; padding: 22px 18px 18px; }
+  .desktop-sidebar-brand { gap: 11px; }
+  .desktop-sidebar-logo { width: 44px; height: 44px; flex-basis: 44px; border-radius: 13px; }
+  .desktop-sidebar-brand-copy b { font-size: 20px; }
+  .desktop-sidebar-brand-copy small { font-size: 11.5px; }
+  .desktop-sidebar-search { min-height: 44px; padding: 0 13px; border-radius: 13px; gap: 8px; }
+  .desktop-sidebar-search input { font-size: 14px; }
+  .desktop-sidebar-add { min-height: 46px; border-radius: 13px; font-size: 15px; gap: 8px; }
+  .desktop-sidebar-nav, .desktop-sidebar-secondary { gap: 4px; }
+  .desktop-sidebar-secondary { padding-top: 14px; }
+  .desktop-sidebar-nav a, .desktop-sidebar-secondary a, .desktop-sidebar-bell, .desktop-sidebar-account {
+    min-height: 44px; padding: 0 12px; gap: 11px; border-radius: 12px; font-size: 14.5px;
+  }
+  .desktop-sidebar svg { width: 19px; height: 19px; flex: none; }
+  .desktop-sidebar-foot { gap: 6px; padding-top: 14px; }
+  .desktop-sidebar-bell b { min-width: 22px; height: 22px; font-size: 11.5px; }
+  .desktop-sidebar-avatar { width: 36px; height: 36px; flex-basis: 36px; font-size: 14px; }
+  .desktop-sidebar-account-copy b { font-size: 14.5px; }
+  .desktop-sidebar-account-copy small { font-size: 12px; }
+
+  /* Escala geral de volta ao tamanho da auditoria (9f81b13) */
+  .home-page, .workspace-section, .catalog-page, .shelf-page, .profile-detail-page, .settings-page, .anime-detail-page {
+    width: min(100%, 1400px) !important;
+  }
+  .workspace-section, .catalog-page, .shelf-page { padding: 44px var(--page-gutter) 64px !important; }
+  .workspace-section h1, .catalog-head h1, .shelf-page h1 { font-size: 40px !important; line-height: 1.08; letter-spacing: -0.025em; }
+  .workspace-lead { font-size: 15px !important; line-height: 1.65; max-width: 720px; }
+  .profile-kicker { font-size: 12px !important; }
+  .home-page { padding: 34px 0 64px !important; }
+  .home-hero { min-height: 0 !important; }
+  .home-hero-question { font-size: clamp(44px, 3.9vw, 60px) !important; }
+  .home-hero-copy { font-size: 16px !important; }
+  .home-hero-lead { font-size: 16.5px !important; line-height: 1.65; }
+  .home-section-head h2, .workspace-section h2 { font-size: 23px !important; }
+  .home-stat-card { min-height: 150px; padding: 22px; }
+  .home-stat-value { font-size: 34px; }
+  .shelf-card b, .catalog-info strong, .shelf-title-row { font-size: 14px !important; }
+  .shelf-card small, .catalog-info small, .shelf-meta, .shelf-sub { font-size: 12.5px !important; }
+  .catalog-result { padding: 12px 14px !important; border-radius: 16px !important; }
+  .catalog-search input, .library-query input { min-height: 52px; font-size: 16px !important; }
+  button, .library-tabs button, .library-filters-button, .library-sort select { font-size: inherit; }
+  .library-tabs button { min-height: 44px; padding-inline: 16px; }
+  .editorial-lists-grid, .lists-grid { gap: 18px !important; }
+  .history-months { gap: 34px !important; margin-top: 30px !important; }
+  .history-months h2 { font-size: 24px !important; margin-bottom: 16px !important; }
+  .history-months h3 { font-size: 15px !important; }
+  .history-events { gap: 12px !important; }
+  .history-events > li { padding: 16px !important; gap: 16px !important; border-radius: 18px !important; }
+  .history-events strong { font-size: 15.5px !important; }
+  .history-events p { font-size: 14px !important; line-height: 1.55; }
+  .profile-detail-page { padding: 36px var(--page-gutter) 64px !important; }
+  .profile-detail-hero h1 { font-size: 40px !important; }
+  .profile-stat-grid { gap: 14px !important; }
+  .profile-stat { padding: 20px !important; }
+  .profile-activity-card { padding: 12px 14px !important; gap: 14px !important; }
+  .anime-detail-body { font-size: 16px; }
+  .anime-detail-heading h1 { font-size: clamp(34px, 4vw, 56px) !important; }
+  .status-sheet { width: min(640px, calc(100vw - 48px)) !important; padding: 26px 28px !important; }
+
+  /* Pôsteres maiores no PC (o pedido original) */
+  .home-row, .shelf-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 26px 20px !important; }
+  .home-discover-skeleton { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+  .dashboard-posters { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 20px; }
+  .detail-related-row { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px; }
+  .catalog-result-cover { width: 88px !important; height: 132px !important; flex-basis: 88px !important; }
+  .history-events > li > a { width: 64px !important; height: 96px !important; flex-basis: 64px !important; border-radius: 12px !important; }
+  .profile-activity-cover { width: 60px !important; height: 90px !important; flex-basis: 60px !important; }
+  .profile-top10-list img, .top10-poster-empty { width: 56px; height: 80px; }
+  .anime-detail-poster { width: 176px; }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  :root { --sidebar-w: 216px; --page-gutter: 32px; }
+  .home-row, .shelf-grid, .dashboard-posters, .detail-related-row { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+}

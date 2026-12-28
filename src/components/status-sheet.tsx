@@ -138,7 +138,7 @@ export function StatusSheet({
         <div className="status-sheet-head">
           <span className="status-sheet-cover" aria-hidden="true">
             {item.posterUrl ? (
-              <Image src={item.posterUrl} alt="" fill sizes="56px" />
+              <Image src={item.posterUrl} alt="" fill quality={85} sizes="112px" />
             ) : (
               item.title.slice(0, 1)
             )}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { upgradePosterUrl } from "@/lib/tmdb-image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Search, Star } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
@@ -168,7 +169,7 @@ export default async function EditorialListPage({
                   {item.coverImageUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={item.coverImageUrl}
+                      src={upgradePosterUrl(item.coverImageUrl) ?? item.coverImageUrl}
                       alt=""
                       loading="lazy"
                       style={{

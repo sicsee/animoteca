@@ -666,7 +666,7 @@ export function AnimeLibrary({
                       onClick={() => setSelected(item)}
                     >
                       {posterUrl ? (
-                        <Image src={posterUrl} alt="" fill sizes="(max-width:640px) 30vw, 180px" />
+                        <Image src={posterUrl} alt="" fill quality={85} sizes="(max-width:640px) 45vw, 260px" />
                       ) : (
                         <span>{t("library.noPoster")}</span>
                       )}

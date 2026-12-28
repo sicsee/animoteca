@@ -290,7 +290,7 @@ export default async function AnimeDetailPage({
                           alt=""
                           fill
                          
-                          sizes="160px"
+                          quality={85} sizes="260px"
                           style={{ objectFit: "cover" }}
                         />
                       )}
@@ -339,7 +339,7 @@ export default async function AnimeDetailPage({
                           alt=""
                           fill
                          
-                          sizes="160px"
+                          quality={85} sizes="260px"
                           style={{ objectFit: "cover" }}
                         />
                       )}
@@ -393,7 +393,7 @@ export default async function AnimeDetailPage({
                           alt=""
                           fill
                          
-                          sizes="44px"
+                          quality={85} sizes="96px"
                           style={{ objectFit: "cover" }}
                         />
                       ) : (

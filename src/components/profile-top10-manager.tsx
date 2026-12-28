@@ -117,7 +117,7 @@ export function ProfileTop10Manager({ profileId }: { profileId: string }) {
                   >
                     <span className="top10-pick-cover">
                       {posterUrl ? (
-                        <Image src={posterUrl} alt="" fill sizes="120px" />
+                        <Image src={posterUrl} alt="" fill quality={85} sizes="240px" />
                       ) : (
                         <span aria-hidden="true">{anime.title.slice(0, 1)}</span>
                       )}

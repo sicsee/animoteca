@@ -197,7 +197,7 @@ export function AnimeHistory({
                               src={posterUrl}
                               alt=""
                               fill
-                              sizes="46px"
+                              quality={85} sizes="128px"
                              
                               style={{ objectFit: "cover" }}
                             />

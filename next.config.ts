@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // Hostname-only patterns (no protocol/port), per Next.js allowedDevOrigins.
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*"],
   images: {
+    qualities: [75, 85, 90],
     remotePatterns: [
       {
         protocol: "https",

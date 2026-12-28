@@ -396,6 +396,18 @@ function cleanString(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
+/**
+ * A API devolve /cover/medium/ (~155px, borrado no pôster grande) no campo
+ * large, e /cover/extraLarge/ responde 404 em muitos títulos.
+ * /cover/large/ tem 460px e existe sempre: normaliza para ele.
+ */
+function normalizeCoverUrl(url: string | null): string | null {
+  if (!url) return null;
+  return url
+    .replace("/cover/medium/", "/cover/large/")
+    .replace("/cover/extraLarge/", "/cover/large/");
+}
+
 function cleanNumber(value: number | null | undefined): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
@@ -491,9 +503,10 @@ function normalizeMedia(raw: RawMedia): AnilistAnime | null {
     ),
     averageScore: cleanNumber(raw.averageScore),
     popularity: cleanNumber(raw.popularity),
-    coverImageUrl:
-      cleanString(raw.coverImage?.extraLarge) ??
-      cleanString(raw.coverImage?.large),
+    coverImageUrl: normalizeCoverUrl(
+      cleanString(raw.coverImage?.large) ??
+        cleanString(raw.coverImage?.extraLarge),
+    ),
     bannerImageUrl: cleanString(raw.bannerImage),
     description: cleanDescription(raw.description),
     startDate,
@@ -832,9 +845,10 @@ function normalizeExtras(raw: RawExtrasMedia): AnilistAnimeExtras {
         cleanString(node.title?.native) ??
         "Sem título",
       format: cleanEnum<AnilistFormat>(node.format, FORMATS),
-      coverImageUrl:
-        cleanString(node.coverImage?.extraLarge) ??
-        cleanString(node.coverImage?.large),
+      coverImageUrl: normalizeCoverUrl(
+        cleanString(node.coverImage?.large) ??
+          cleanString(node.coverImage?.extraLarge),
+      ),
     });
   }
   relations.sort(

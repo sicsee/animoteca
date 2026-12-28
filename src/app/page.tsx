@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth/server";
 import { getTrendingAnilistAnime } from "@/lib/anilist";
 import { translator } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { upgradePosterUrl } from "@/lib/tmdb-image";
 
 export const dynamic = "force-dynamic";
 
@@ -45,10 +46,10 @@ export default async function HomePage() {
           <span key={index} className="welcome-tile">
             {tile.coverImageUrl ? (
               <Image
-                src={tile.coverImageUrl}
+                src={upgradePosterUrl(tile.coverImageUrl) ?? tile.coverImageUrl}
                 alt=""
                 fill
-                sizes="(max-width: 640px) 33vw, 180px"
+                quality={85} sizes="(max-width: 640px) 50vw, 440px"
                
                 priority={index < 3}
               />

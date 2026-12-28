@@ -43,7 +43,7 @@ export function AnimeDetailLayout({
     <div className="anime-detail-page">
       <section className="anime-detail-hero">
         {bannerUrl && (
-          <Image src={bannerUrl} alt="" fill priority sizes="100vw" />
+          <Image src={bannerUrl} alt="" fill priority quality={85} sizes="100vw" />
         )}
         <div className="anime-detail-shade" />
         {floating}
@@ -56,7 +56,7 @@ export function AnimeDetailLayout({
                 fill
                 priority
                
-                sizes="180px"
+                quality={90} sizes="360px"
               />
             ) : (
               <Clapperboard />
