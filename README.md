@@ -1,18 +1,17 @@
 # Anime Plays
 
-Diário pessoal de animes: acompanhe o que quer assistir, o que está assistindo e o que já concluiu, com progresso por episódio, notas, reviews, favoritos e Top 10 por perfil.
+Diário pessoal de animes: acompanhe o que quer assistir, o que está assistindo e o que já concluiu, com status, notas, reviews, favoritos e Top 10 por perfil.
 
 Uma conta pode ter **vários perfis**; cada perfil mantém seus próprios registros sobre o catálogo compartilhado. Não há funcionalidades de compartilhamento.
 
 ## Funcionalidades
 
 - Conta com e-mail e senha via Neon Auth, com vários perfis por conta.
-- Tela principal prática: **Continuar assistindo** no topo (próximo episódio + botão "Assisti"), estatísticas e capas. Navegação por dock flutuante, paleta derivada da logo (máscara de raposa), animações com `prefers-reduced-motion`.
-- Descoberta e busca via **AniList** (fonte principal); **TMDB** complementa sinopse em português, imagens e temporadas/episódios quando há correspondência confiável (tipo, ano e título exato normalizado). Sem correspondência, o título fica só com AniList.
+- Tela principal **Minha prateleira** por status (Assistindo / Quero ver / Concluído; Pausado/Dropado recolhidos), barra inferior fixa com botão **+** central para adicionar em 3 toques (busca, resultado, status/nota). Paleta derivada da logo (máscara de raposa), animações com prefers-reduced-motion. **Sem marcação por episódio**: só status + nota/review/favorito/datas.
+- Descoberta e busca via **AniList** (fonte principal); **TMDB** complementa sinopse em português, imagens quando há correspondência confiável (tipo, ano e título exato normalizado). Sem correspondência, o título fica só com AniList.
 - Cadastro completo pela prévia: um ou vários perfis (registro conjunto), status, nota, review, favorito e datas. Readicionar nunca rebaixa status nem apaga dados existentes.
 - Biblioteca/watchlist por perfil: quero assistir, assistindo, pausado, dropado e concluído; datas editáveis; filtros (texto, gênero, ano, formato, nota mínima, favoritos, tag), ordenação e paginação.
 - Nota de 0 a 10 (opcional), review, favorito, tags pessoais por perfil e Top 10 unificado.
-- Progresso por episódio que atualiza o status automaticamente.
 - Histórico em `/history`, listas editoriais em `/lists`, retrospectiva mensal em `/retrospective` (America/Sao_Paulo).
 - Perfil com bio/avatar/banner — edição apenas em `/settings` (imagens como data URL por enquanto, sem storage).
 - Configurações por perfil: português/inglês nas telas principais, sons da interface (desligados por padrão), status e ordenação padrão.
@@ -67,6 +66,6 @@ As migrations já aplicadas no Neon não precisam rodar de novo no deploy; para 
 ## Limitações conhecidas
 
 - Avatar/banner guardados como data URL no banco (sem storage dedicado ainda).
-- Correspondência AniList→TMDB é estrita; títulos sem match ficam sem episódios do TMDB.
+- Correspondência AniList→TMDB é estrita; títulos sem match ficam só com dados da AniList.
 - Histórico é derivado dos registros: mudanças para pausado/dropado e remoções não viram eventos próprios.
 - Importação de dados (AniList/MyAnimeList) ainda não implementada.
