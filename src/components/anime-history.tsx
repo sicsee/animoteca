@@ -111,14 +111,11 @@ function groupEvents(events: HistoryEvent[], locale: Locale): MonthGroup[] {
 
 export function AnimeHistory({
   events,
-  showProfile,
   truncatedNote,
   locale,
 }: {
   locale: Locale;
   events: HistoryEvent[];
-  /** Mostra o nome do perfil em cada evento (modo "todos os perfis"). */
-  showProfile: boolean;
   /** Aviso quando alguma consulta atingiu o teto e eventos antigos ficaram de fora. */
   truncatedNote?: string | null;
 }) {
@@ -238,24 +235,6 @@ export function AnimeHistory({
                           ) : null}
                           <p style={{ color: "var(--ink-dim)", fontSize: 11 }}>
                             <time dateTime={event.at}>{timeLabel(date, locale)}</time>
-                            {showProfile ? (
-                              <>
-                                {" · "}
-                                <span
-                                  aria-hidden
-                                  style={{
-                                    display: "inline-block",
-                                    width: 8,
-                                    height: 8,
-                                    borderRadius: "50%",
-                                    background: event.profileColor,
-                                    marginRight: 5,
-                                    verticalAlign: "middle",
-                                  }}
-                                />
-                                {event.profileName}
-                              </>
-                            ) : null}
                           </p>
                         </div>
                       </li>

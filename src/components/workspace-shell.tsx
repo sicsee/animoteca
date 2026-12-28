@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowRight, Bell, Home, ListVideo, Plus, Search, X } from "lucide-react";
+import { ArrowRight, BarChart3, Bell, History, Home, Layers, ListVideo, Plus, Search, Settings, X } from "lucide-react";
 import { useLocale } from "@/components/locale-provider";
 import type { MessageKey } from "@/lib/i18n";
 import { playUiSound, primeUiSounds } from "@/lib/ui-sounds";
@@ -23,11 +23,9 @@ type NavItem = { href: string; labelKey: MessageKey; icon: typeof Home; match: (
 
 
 /**
- * Casca do app na base aprovada (2026-12-27): dock flutuante em pílula
- * com o item ativo expandido (ícone + texto) — Início, Buscar, +
- * vermelho (adicionar), Minha lista e Perfil. Destinos secundários
- * (Quero assistir, listas, histórico, retrospectiva, configurações,
- * trocar de perfil e sair da conta) moram na página do Perfil.
+ * Casca do app: mobile aprovado com topbar + dock flutuante em pílula;
+ * desktop (≥1024px) com sidebar lateral (pedido do chefe em
+ * 2026-12-28). Conta é uma biblioteca só — sem perfil/troca de perfil.
  */
 export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -39,9 +37,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const [bellClearError, setBellClearError] = useState(false);
 
   useEffect(() => {
-    // Tracker: perfil ativo vem do cookie/servidor (ou do aparelho,
-    // no legado) — nunca desvia para a seleção de perfis. Seleção
-    // só ao trocar de perfil, pela página do Perfil.
+    // Tracker: a biblioteca da conta vem do servidor; login cai
+    // direto no app, sem seleção de perfil no caminho.
     const load = async () => {
       const result = await resolveActiveProfile();
       if (result.status === "unauthenticated") {
@@ -133,6 +130,65 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="workspace-layout">
       <a href="#conteudo" className="skip-link">{t("nav.skipToContent")}</a>
+      <aside className="desktop-sidebar" aria-label={t("nav.mainMenu")}>
+        <Link href="/app" className="desktop-sidebar-brand" onClick={() => playUiSound("nav")}>
+          <span className="desktop-sidebar-logo"><Image src="/logo.png" alt="" width={52} height={52} /></span>
+          <span className="desktop-sidebar-brand-copy">
+            <b>Anime <strong>Plays</strong></b>
+            <small>{t("nav.tagline")}</small>
+          </span>
+        </Link>
+        <form className="desktop-sidebar-search" action="/discover" method="get" role="search">
+          <Search size={20} aria-hidden />
+          <input name="q" type="search" placeholder={t("catalog.searchPlaceholder")} aria-label={t("nav.search")} />
+        </form>
+        <Link href="/discover?novo=1" className="desktop-sidebar-add" onClick={() => playUiSound("nav")}>
+          <Plus size={22} aria-hidden /> {t("common.add")}
+        </Link>
+        <nav className="desktop-sidebar-nav" aria-label={t("nav.mainMenu")}>
+          {[
+            { href: "/app", labelKey: "nav.home" as MessageKey, icon: Home, active: pathname === "/app" },
+            { href: "/discover", labelKey: "nav.search" as MessageKey, icon: Search, active: pathname.startsWith("/discover") },
+            { href: "/library", labelKey: "nav.myList" as MessageKey, icon: ListVideo, active: pathname.startsWith("/library") || pathname.startsWith("/watchlist") },
+            { href: "/lists", labelKey: "nav.lists" as MessageKey, icon: Layers, active: pathname.startsWith("/lists") },
+            { href: "/history", labelKey: "nav.history" as MessageKey, icon: History, active: pathname.startsWith("/history") },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link key={item.href} href={item.href} onClick={() => playUiSound("nav")} aria-current={item.active ? "page" : undefined} className={item.active ? "is-active" : undefined}>
+                <Icon size={23} aria-hidden /><span>{t(item.labelKey)}</span>
+              </Link>
+            );
+          })}
+        </nav>
+        <nav className="desktop-sidebar-secondary" aria-label={t("nav.more")}>
+          <Link href="/retrospective" onClick={() => playUiSound("nav")} aria-current={pathname.startsWith("/retrospective") ? "page" : undefined} className={pathname.startsWith("/retrospective") ? "is-active" : undefined}>
+            <BarChart3 size={21} aria-hidden /><span>{t("nav.retrospective")}</span>
+          </Link>
+          <Link href="/settings" onClick={() => playUiSound("nav")} aria-current={pathname.startsWith("/settings") ? "page" : undefined} className={pathname.startsWith("/settings") ? "is-active" : undefined}>
+            <Settings size={21} aria-hidden /><span>{t("nav.settings")}</span>
+          </Link>
+        </nav>
+        <div className="desktop-sidebar-foot">
+          <button type="button" className="desktop-sidebar-bell" aria-label={t("bell.label")} aria-expanded={bellOpen} onClick={() => setBellOpen(true)}>
+            <span className="desktop-sidebar-bell-icon">
+              <Bell size={22} aria-hidden />
+              {notifications.length > 0 && <span className="workspace-bell-dot" aria-hidden="true" />}
+            </span>
+            <span>{t("bell.label")}</span>
+            {notifications.length > 0 && <b>{notifications.length}</b>}
+          </button>
+          {profile && (
+            <Link href="/account" className={`desktop-sidebar-account${pathname.startsWith("/account") ? " is-active" : ""}`} aria-current={pathname.startsWith("/account") ? "page" : undefined} aria-label={`${t("nav.profile")}: ${profile.name}`} onClick={() => playUiSound("nav")}>
+              <span className="desktop-sidebar-avatar" aria-hidden="true" style={{ background: profile.color }}>
+                {profile.avatarUrl ? <img src={profile.avatarUrl} alt="" /> : profile.name.slice(0, 1)}
+              </span>
+              <span className="desktop-sidebar-account-copy"><b>{profile.name}</b><small>{t("nav.profile")}</small></span>
+              <ArrowRight size={19} aria-hidden />
+            </Link>
+          )}
+        </div>
+      </aside>
       <header className="workspace-topbar">
         <Link href="/app" className="workspace-brand">
           <Image src="/logo.png" alt="" width={40} height={40} />

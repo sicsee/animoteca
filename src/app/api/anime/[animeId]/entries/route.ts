@@ -181,7 +181,7 @@ export async function PUT(request: Request, { params }: Context) {
     return NextResponse.json(
       {
         error: "FAVORITES_LIMIT",
-        message: `Você já tem ${MAX_FAVORITES} favoritos. Desmarque um deles no perfil ou na ficha para trocar.`,
+        message: `Você já tem ${MAX_FAVORITES} favoritos. Desmarque um deles na sua página ou na ficha para trocar.`,
       },
       { status: 409 },
     );

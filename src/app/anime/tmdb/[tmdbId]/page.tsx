@@ -7,7 +7,6 @@ import { tmdbImage } from "@/lib/tmdb-image";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { AnimeDetailLayout } from "@/components/anime-detail-layout";
 import { AnimeDetailEditor } from "@/components/anime-detail-editor";
-import { AnimeEntryCards } from "@/components/anime-entry-cards";
 import { DetailFloatingActions } from "@/components/detail-floating-actions";
 import { formatRating, translator } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -144,13 +143,6 @@ export default async function TmdbAnimePreview({
       synopsis={item.overview || t("preview.noSynopsis")}
       metadata={metadata}
     >
-      <AnimeEntryCards
-        locale={locale}
-        entries={existing?.cards ?? []}
-        activeProfileId={
-          account.state === "ok" ? account.activeProfile.id : null
-        }
-      />
-    </AnimeDetailLayout>,
+</AnimeDetailLayout>,
   );
 }

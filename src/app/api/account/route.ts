@@ -79,7 +79,7 @@ export async function PATCH(request: Request) {
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") {
     return NextResponse.json(
-      { error: "INVALID_BODY", message: "Dados do perfil inválidos." },
+      { error: "INVALID_BODY", message: "Dados da conta inválidos." },
       { status: 400 },
     );
   }
@@ -96,14 +96,14 @@ export async function PATCH(request: Request) {
     const name = typeof body.name === "string" ? body.name.trim() : "";
     if (!name)
       return NextResponse.json(
-        { error: "NAME_REQUIRED", message: "Informe um nome para o perfil." },
+        { error: "NAME_REQUIRED", message: "Informe um nome." },
         { status: 400 },
       );
     if (name.length > 40)
       return NextResponse.json(
         {
           error: "NAME_TOO_LONG",
-          message: "O nome do perfil pode ter no máximo 40 caracteres.",
+          message: "O nome pode ter no máximo 40 caracteres.",
         },
         { status: 400 },
       );
@@ -112,7 +112,7 @@ export async function PATCH(request: Request) {
   if ("color" in body) {
     if (typeof body.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(body.color))
       return NextResponse.json(
-        { error: "INVALID_COLOR", message: "Escolha uma cor válida para o perfil." },
+        { error: "INVALID_COLOR", message: "Escolha uma cor válida." },
         { status: 400 },
       );
     data.color = body.color;
@@ -173,7 +173,7 @@ export async function PATCH(request: Request) {
   });
   if (!updated.count)
     return NextResponse.json(
-      { error: "PROFILE_NOT_FOUND", message: "Perfil não encontrado nesta conta." },
+      { error: "PROFILE_NOT_FOUND", message: "Biblioteca não encontrada nesta conta." },
       { status: 404 },
     );
   const profile = await prisma.profile.findFirst({

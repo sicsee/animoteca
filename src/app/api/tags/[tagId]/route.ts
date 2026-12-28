@@ -119,7 +119,7 @@ export async function PATCH(request: Request, { params }: Context) {
       return NextResponse.json(
         {
           error: "TAG_ALREADY_EXISTS",
-          message: "Este perfil já tem uma tag com esse nome.",
+          message: "Sua biblioteca já tem uma tag com esse nome.",
         },
         { status: 409 },
       );

@@ -6,7 +6,6 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { AnimeDetailEditor } from "@/components/anime-detail-editor";
 import { DetailFloatingActions } from "@/components/detail-floating-actions";
 import { AnimeDetailLayout } from "@/components/anime-detail-layout";
-import { AnimeEntryCards } from "@/components/anime-entry-cards";
 import { getProfilesWithActive } from "@/lib/active-profile-server";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
@@ -89,8 +88,8 @@ export default async function AnimeDetailPage({
   });
   if (!anime) notFound();
 
-  // Perfil ativo do tracker: cookie, senão o primeiro (sem seleção
-  // no caminho). O editor abre já neste perfil.
+  // Biblioteca única da conta (registro interno mais antigo);
+  // o editor abre direto nela, sem seleção de perfil.
   const { profiles, active: activeProfile } = await getProfilesWithActive(
     data.user,
   );
@@ -261,28 +260,6 @@ export default async function AnimeDetailPage({
         synopsis={anime.overview || t("detail.noSynopsis")}
         metadata={metadata}
       >
-        <AnimeEntryCards
-          locale={locale}
-          activeProfileId={activeProfile.id}
-          entries={anime.listEntries.filter((entry) => entry.profileId === activeProfile.id).map((entry) => {
-            const rating = anime.ratings.find(
-              (item) => item.profileId === entry.profileId,
-            );
-            return {
-              key: entry.id,
-              profileId: entry.profileId,
-              profileName: entry.profile.name,
-              profileColor: entry.profile.color,
-              profileAvatarUrl: entry.profile.avatarUrl,
-              status: entry.status,
-              rating: rating?.rating != null ? Number(rating.rating) : null,
-              review: rating?.review ?? null,
-              isFavorite: rating?.isFavorite ?? false,
-              startedAt: entry.startedAt,
-              completedAt: entry.completedAt,
-            };
-          })}
-        />
 
           {extras && extras.relations.length > 0 && (
             <section className="anime-detail-entries">

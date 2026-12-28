@@ -91,7 +91,7 @@ export async function PUT(request: Request, { params }: Context) {
       {
         error: "ENTRY_NOT_FOUND",
         message:
-          "Este perfil ainda não tem registro deste anime. Salve o registro antes de aplicar tags.",
+          "Sua biblioteca ainda não tem registro deste anime. Salve o registro antes de aplicar tags.",
       },
       { status: 404 },
     );
@@ -107,7 +107,7 @@ export async function PUT(request: Request, { params }: Context) {
     : [];
   if (tags.length !== tagIds.length) {
     return invalidInput(
-      "Alguma tag enviada não pertence a este perfil.",
+      "Alguma tag enviada não pertence à sua biblioteca.",
       "INVALID_TAGS",
     );
   }

@@ -204,7 +204,7 @@ export default async function AccountPage() {
         </div>
 
         {/* Destinos secundários (base 2026-12-27): fora do dock pílula,
-            moram aqui no Perfil. */}
+            moram aqui na Minha página. */}
         <nav className="profile-more" aria-label={t("profile.more")}>
           <Link href="/watchlist">{t("nav.watchlist")}</Link>
           <Link href="/lists">{t("nav.lists")}</Link>
@@ -264,18 +264,6 @@ export default async function AccountPage() {
                       >
                         {statusLabel(locale, entry.status)}
                       </span>
-                      <small>
-                        {[
-                          entry.startedAt
-                            ? `${t("common.start")}: ${formatDatePtBr(entry.startedAt, locale)}`
-                            : null,
-                          entry.completedAt
-                            ? `${t("common.completion")}: ${formatDatePtBr(entry.completedAt, locale)}`
-                            : null,
-                        ]
-                          .filter(Boolean)
-                          .join(" · ") || t("profile.noDates")}
-                      </small>
                     </span>
                   </Link>
                 );

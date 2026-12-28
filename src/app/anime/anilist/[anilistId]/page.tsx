@@ -7,7 +7,6 @@ import { normalizeAnilistAnime } from "@/lib/anime-catalog-service";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { AnimeDetailLayout } from "@/components/anime-detail-layout";
 import { AnimeDetailEditor } from "@/components/anime-detail-editor";
-import { AnimeEntryCards } from "@/components/anime-entry-cards";
 import { DetailFloatingActions } from "@/components/detail-floating-actions";
 import {
   dictionaryLabel,
@@ -227,13 +226,6 @@ export default async function AnilistAnimePreview({
       synopsis={synopsis || t("preview.noSynopsis")}
       metadata={metadata}
     >
-      <AnimeEntryCards
-        locale={locale}
-        entries={existing?.cards ?? []}
-        activeProfileId={
-          account.state === "ok" ? account.activeProfile.id : null
-        }
-      />
-    </AnimeDetailLayout>,
+</AnimeDetailLayout>,
   );
 }
