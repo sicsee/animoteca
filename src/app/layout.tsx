@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { getLocale } from "@/lib/locale";
 import { LocaleProvider } from "@/components/locale-provider";
 import { ToastProvider } from "@/components/toast-provider";
@@ -54,6 +56,8 @@ export default async function RootLayout({
     <html lang={locale} className={cn("dark", "font-sans")}>
       <body className="app-body">
         <LocaleProvider initialLocale={locale}><ToastProvider>{children}</ToastProvider></LocaleProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
