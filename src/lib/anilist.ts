@@ -202,6 +202,22 @@ const TRENDING_QUERY = /* GraphQL */ `
   }
 `;
 
+const SEASON_QUERY = /* GraphQL */ `
+  query SeasonAnime($season: MediaSeason, $seasonYear: Int, $perPage: Int) {
+    Page(page: 1, perPage: $perPage) {
+      media(
+        type: ANIME
+        isAdult: false
+        season: $season
+        seasonYear: $seasonYear
+        sort: POPULARITY_DESC
+      ) {
+        ${MEDIA_FIELDS}
+      }
+    }
+  }
+`;
+
 const DETAIL_QUERY = /* GraphQL */ `
   query AnimeById($id: Int) {
     Media(id: $id, type: ANIME) {
@@ -527,9 +543,9 @@ export async function searchAnilistAnime(
 
 
 /**
- * Capas em alta no AniList, só para o mosaico da tela inicial
- * pré-login (base 2026-12-27). Cache de 30 min; quem chama degrada
- * para capas de reserva se isto falhar.
+ * Capas em alta no AniList: mosaico da tela inicial pré-login e
+ * seção "Em alta agora" da home (2026-12-27). Cache de 30 min;
+ * quem chama degrada graciosamente se isto falhar.
  */
 export async function getTrendingAnilistAnime(perPage = 9): Promise<AnilistAnime[]> {
   const safePerPage = Math.min(24, Math.max(1, Math.floor(perPage) || 9));
@@ -539,6 +555,40 @@ export async function getTrendingAnilistAnime(perPage = 9): Promise<AnilistAnime
   const data = await anilistGraphQL<{
     Page?: { media?: Array<RawMedia | null> | null } | null;
   }>(TRENDING_QUERY, { perPage: safePerPage });
+  const results = (data.Page?.media ?? [])
+    .filter((media): media is RawMedia => Boolean(media) && !media?.isAdult)
+    .map(normalizeMedia)
+    .filter((anime): anime is AnilistAnime => anime !== null);
+  cacheSet(cacheKey, results, DETAIL_CACHE_TTL_MS);
+  return results;
+}
+
+/**
+ * Temporada atual do AniList (seção da home, 2026-12-27): estação
+ * pelo calendário do AniList — WINTER jan–mar, SPRING abr–jun,
+ * SUMMER jul–set, FALL out–dez — no fuso do usuário
+ * (America/Sao_Paulo), ordenada por popularidade. Mesmo cache de
+ * 30 min do trending; quem chama degrada se isto falhar.
+ */
+export async function getCurrentSeasonAnilistAnime(
+  perPage = 12,
+): Promise<AnilistAnime[]> {
+  const safePerPage = Math.min(24, Math.max(1, Math.floor(perPage) || 12));
+  const parts = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "numeric",
+    timeZone: "America/Sao_Paulo",
+  }).formatToParts(new Date());
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  const season: AnilistSeasonName =
+    month <= 3 ? "WINTER" : month <= 6 ? "SPRING" : month <= 9 ? "SUMMER" : "FALL";
+  const cacheKey = `season:${year}-${season}:${safePerPage}`;
+  const cached = cacheGet<AnilistAnime[]>(cacheKey);
+  if (cached) return cached;
+  const data = await anilistGraphQL<{
+    Page?: { media?: Array<RawMedia | null> | null } | null;
+  }>(SEASON_QUERY, { season, seasonYear: year, perPage: safePerPage });
   const results = (data.Page?.media ?? [])
     .filter((media): media is RawMedia => Boolean(media) && !media?.isAdult)
     .map(normalizeMedia)

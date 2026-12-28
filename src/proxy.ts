@@ -51,5 +51,11 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Assets públicos (logo.png, ícones, fontes, manifest) ficam fora do
+  // middleware de auth: sem isso o otimizador do next/image busca
+  // /logo.png sem cookie de sessão, recebe a tela de login em HTML e
+  // responde 400 — a logo do header quebrava (2026-12-27).
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:png|jpg|jpeg|gif|svg|webp|ico|woff|woff2|ttf|otf|txt|xml|webmanifest)$).*)",
+  ],
 };

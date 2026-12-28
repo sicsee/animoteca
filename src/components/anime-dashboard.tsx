@@ -4,7 +4,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { ArrowRight, Bell, Check, ChevronRight, Star, X } from "lucide-react";
+import {
+  ArrowRight,
+  Bell,
+  Check,
+  ChevronRight,
+  LoaderCircle,
+  Plus,
+  Star,
+  X,
+} from "lucide-react";
 import { StatusSheet, type StatusSheetItem } from "@/components/status-sheet";
 import { useLocale } from "@/components/locale-provider";
 import { useToast } from "@/components/toast-provider";
@@ -26,6 +35,33 @@ export type ShelfEntry = {
   year: number | null;
   episodeCount: number | null;
   isFavorite: boolean;
+};
+
+/** Hero do topo: última adição do perfil ou, sem adição, trending nº 1. */
+export type HomeHero = {
+  kind: "latest" | "trending";
+  title: string;
+  backdropUrl: string | null;
+  href: string;
+  averageScore: number | null;
+  year: number | null;
+  durationMinutes: number | null;
+  episodeCount: number | null;
+  genre: string | null;
+};
+
+/** Card de descoberta do AniList (Em alta / Temporada atual). */
+export type DiscoverEntry = {
+  anilistId: number;
+  title: string;
+  posterUrl: string | null;
+  bannerUrl: string | null;
+  averageScore: number | null;
+  genre: string | null;
+  year: number | null;
+  episodeCount: number | null;
+  durationMinutes: number | null;
+  inLibrary: boolean;
 };
 
 export type HomeNotification = {
@@ -53,10 +89,15 @@ function greetingKey(): "home.greetingMorning" | "home.greetingAfternoon" | "hom
 }
 
 /**
- * Home da base aprovada (2026-12-27), mobile first, estilo streaming
- * escuro: saudação por horário + sino, Favoritos (carrossel de cards
- * grandes, máx. 3 escolhidos manualmente), Assistindo (pôsteres) e
- * Quero ver (lista), com "ver tudo". Só status — sem episódio.
+ * Home da base aprovada (2026-12-27) + hero/descoberta (mesmo dia),
+ * mobile first, estilo streaming escuro: hero estilo RaulFlix
+ * (banner escurecido da última adição, chip de saudação por horário
+ * com o nome do perfil ativo, título gigante, pergunta, botões e
+ * metadados reais; sem adição, trending nº 1 rotulado "Em alta
+ * agora"), sino, Favoritos (máx. 3 manuais), Assistindo, Quero ver,
+ * Em alta agora e Temporada atual (AniList, adicionar em 1 toque
+ * como Quero ver). Seção pessoal vazia vira convite curto — a home
+ * nunca abre vazia. Só status — sem episódio.
  */
 export function AnimeDashboard({
   entries: initialEntries,
@@ -64,12 +105,18 @@ export function AnimeDashboard({
   profileId,
   profileName,
   notifications,
+  hero,
+  trending,
+  season,
 }: {
   entries: ShelfEntry[];
   counts: Counts;
   profileId: string;
   profileName: string;
   notifications: HomeNotification[];
+  hero: HomeHero | null;
+  trending: DiscoverEntry[];
+  season: DiscoverEntry[];
 }) {
   const { locale, t } = useLocale();
   const toast = useToast();
@@ -83,6 +130,8 @@ export function AnimeDashboard({
   const [favSaving, setFavSaving] = useState(false);
   const [favIndex, setFavIndex] = useState(0);
   const favTrackRef = useRef<HTMLDivElement>(null);
+  const [addingIds, setAddingIds] = useState<Set<number>>(new Set());
+  const [addedIds, setAddedIds] = useState<Set<number>>(new Set());
 
   const total = Object.values(counts).reduce((sum, count) => sum + count, 0);
   // Favoritos na ordem salva (servidor já ordena); máx. 3 no carrossel.
@@ -173,6 +222,76 @@ export function AnimeDashboard({
     }
   }
 
+  /** Adicionar em 1 toque das seções AniList: entra como Quero ver. */
+  async function addDiscover(item: DiscoverEntry) {
+    if (!profileId || addingIds.has(item.anilistId)) return;
+    setAddingIds((prev) => new Set(prev).add(item.anilistId));
+    try {
+      const response = await fetch("/api/anime", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          anilistId: item.anilistId,
+          profileId,
+          status: "WATCHLIST",
+        }),
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          typeof body?.message === "string" ? body.message : t("catalog.addError"),
+        );
+      }
+      setAddedIds((prev) => new Set(prev).add(item.anilistId));
+      if (body?.alreadyInLibrary) {
+        // Já estava na prateleira: status antigo preservado, nada muda.
+        toast.success(t("home.alreadyInList", { title: item.title }));
+      } else {
+        if (typeof body?.anime?.id === "string") {
+          setEntries((prev) =>
+            prev.some((entry) => entry.animeId === body.anime.id)
+              ? prev
+              : [
+                  {
+                    animeId: body.anime.id,
+                    title: item.title,
+                    posterUrl: item.posterUrl,
+                    backdropUrl: item.bannerUrl,
+                    status: "WATCHLIST" as const,
+                    rating: null,
+                    averageScore: item.averageScore,
+                    genre: item.genre,
+                    year: item.year,
+                    episodeCount: item.episodeCount,
+                    isFavorite: false,
+                  },
+                  ...prev,
+                ],
+          );
+          setCounts((prev) => ({ ...prev, WATCHLIST: prev.WATCHLIST + 1 }));
+        }
+        toast.success(
+          t("sheet.saved", {
+            title: item.title,
+            status: statusLabel(locale, "WATCHLIST"),
+          }),
+        );
+      }
+      // Recarrega o servidor: o hero passa a mostrar esta adição.
+      router.refresh();
+    } catch (error) {
+      toast.error(
+        error instanceof Error && error.message ? error.message : t("catalog.addError"),
+      );
+    } finally {
+      setAddingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(item.anilistId);
+        return next;
+      });
+    }
+  }
+
   const sheetItem: StatusSheetItem | null = selected
     ? {
         title: selected.title,
@@ -225,6 +344,94 @@ export function AnimeDashboard({
     );
   }
 
+  function discoverCard(item: DiscoverEntry) {
+    const added = item.inLibrary || addedIds.has(item.anilistId);
+    const adding = addingIds.has(item.anilistId);
+    const score =
+      item.averageScore !== null ? formatRating(locale, item.averageScore / 10) : null;
+    const meta = [
+      item.year ? String(item.year) : null,
+      item.genre,
+      item.episodeCount ? `${item.episodeCount} eps` : null,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return (
+      <div key={item.anilistId} className="home-discover">
+        <Link
+          href={`/anime/anilist/${item.anilistId}`}
+          className="home-discover-link"
+          aria-label={item.title}
+        >
+          <span className="home-mini-cover">
+            {item.posterUrl ? (
+              <Image src={item.posterUrl} alt="" fill sizes="140px" unoptimized />
+            ) : (
+              <span aria-hidden="true">{item.title.slice(0, 1)}</span>
+            )}
+            {score && (
+              <span className="home-rate">
+                <Star size={11} aria-hidden className="home-rate-star" /> {score}
+              </span>
+            )}
+          </span>
+          <b>{item.title}</b>
+          <small>{meta}</small>
+        </Link>
+        <button
+          type="button"
+          className={`home-discover-add${added ? " is-added" : ""}`}
+          aria-label={
+            added
+              ? t("home.inList", { title: item.title })
+              : t("home.addWant", { title: item.title })
+          }
+          aria-pressed={added}
+          disabled={added || adding}
+          onClick={() => void addDiscover(item)}
+        >
+          {adding ? (
+            <LoaderCircle size={18} aria-hidden className="spin" />
+          ) : added ? (
+            <Check size={18} aria-hidden />
+          ) : (
+            <Plus size={18} aria-hidden />
+          )}
+        </button>
+      </div>
+    );
+  }
+
+  function discoverSection(title: string, items: DiscoverEntry[]) {
+    return (
+      <section className="home-section" aria-label={title}>
+        {sectionHead(title, "/discover")}
+        {items.length ? (
+          <div className="home-row">{items.map(discoverCard)}</div>
+        ) : (
+          <p className="shelf-empty home-invite">{t("home.discoverEmpty")}</p>
+        )}
+      </section>
+    );
+  }
+
+  const heroMeta = hero
+    ? [
+        hero.averageScore !== null
+          ? `★ ${formatRating(locale, hero.averageScore / 10)}`
+          : null,
+        hero.year ? String(hero.year) : null,
+        hero.durationMinutes
+          ? `${hero.durationMinutes} min`
+          : hero.episodeCount
+            ? `${hero.episodeCount} eps`
+            : null,
+        hero.genre,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : "";
+
   function sectionHead(title: string, href: string | null, action?: React.ReactNode) {
     return (
       <div className="home-section-head">
@@ -241,14 +448,21 @@ export function AnimeDashboard({
 
   return (
     <div className="home-page">
-      <header className="home-header">
-        <div>
-          <h1>{t(greetingKey(), { name: profileName })}</h1>
-          <p>{t("home.subtitle")}</p>
-        </div>
+      <section className="home-hero" aria-label={t("home.heroQuestion")}>
+        {hero?.backdropUrl && (
+          <Image
+            src={hero.backdropUrl}
+            alt=""
+            fill
+            sizes="(max-width: 980px) 100vw, 980px"
+            unoptimized
+            priority
+          />
+        )}
+        <span className="home-hero-shade" aria-hidden="true" />
         <button
           type="button"
-          className="home-bell"
+          className="home-bell home-hero-bell"
           aria-label={t("bell.label")}
           aria-expanded={bellOpen}
           onClick={() => setBellOpen(true)}
@@ -256,17 +470,36 @@ export function AnimeDashboard({
           <Bell size={20} aria-hidden />
           {notifications.length > 0 && <span className="home-bell-dot" aria-hidden="true" />}
         </button>
-      </header>
-
-      {total === 0 ? (
-        <div className="shelf-empty-all">
-          <p>{t("shelf.emptyAll")}</p>
-          <Link href="/discover" className="status-sheet-save shelf-empty-cta">
-            {t("nav.add")}
-          </Link>
+        <div className="home-hero-copy">
+          <span className="home-hero-chip">
+            {t(greetingKey(), { name: profileName })}
+          </span>
+          {hero && (
+            <span className="home-hero-kind">
+              {hero.kind === "latest" ? t("home.heroLatest") : t("home.trending")}
+            </span>
+          )}
+          {hero ? (
+            <h1>
+              <Link href={hero.href}>{hero.title}</Link>
+            </h1>
+          ) : (
+            <h1>{t("home.heroEmptyTitle")}</h1>
+          )}
+          <p className="home-hero-question">{t("home.heroQuestion")}</p>
+          {heroMeta && <p className="home-hero-meta">{heroMeta}</p>}
+          <div className="home-hero-actions">
+            <Link href="/discover?novo=1" className="home-hero-btn is-primary">
+              <Plus size={18} aria-hidden /> {t("nav.add")}
+            </Link>
+            <Link href="/library" className="home-hero-btn">
+              {t("nav.myList")}
+            </Link>
+          </div>
         </div>
-      ) : (
-        <>
+      </section>
+
+      <>
           <section className="home-section" aria-label={t("home.favorites")}>
             {sectionHead(
               t("home.favorites"),
@@ -322,10 +555,21 @@ export function AnimeDashboard({
               </>
             ) : (
               <div className="home-fav-empty">
-                <p>{t("home.favoritesEmpty")}</p>
-                <button type="button" className="app-cta" onClick={openFavEditor}>
-                  {t("home.chooseFavorites")}
-                </button>
+                {total === 0 ? (
+                  <>
+                    <p>{t("home.favoritesInviteEmpty")}</p>
+                    <Link href="/discover?novo=1" className="app-cta">
+                      {t("nav.add")}
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <p>{t("home.favoritesEmpty")}</p>
+                    <button type="button" className="app-cta" onClick={openFavEditor}>
+                      {t("home.chooseFavorites")}
+                    </button>
+                  </>
+                )}
               </div>
             )}
           </section>
@@ -335,7 +579,7 @@ export function AnimeDashboard({
             {watching.length ? (
               <div className="home-row">{watching.slice(0, 12).map(posterCard)}</div>
             ) : (
-              <p className="shelf-empty">{t("dashboard.emptySection")}</p>
+              <p className="shelf-empty home-invite">{t("home.watchingEmpty")}</p>
             )}
           </section>
 
@@ -373,9 +617,13 @@ export function AnimeDashboard({
                 ))}
               </div>
             ) : (
-              <p className="shelf-empty">{t("dashboard.emptySection")}</p>
+              <p className="shelf-empty home-invite">{t("home.wantEmpty")}</p>
             )}
           </section>
+
+          {discoverSection(t("home.trending"), trending)}
+
+          {discoverSection(t("home.seasonNow"), season)}
 
           {quiet.length > 0 && (
             <nav className="home-quiet" aria-label={t("nav.myList")}>
@@ -386,8 +634,7 @@ export function AnimeDashboard({
               ))}
             </nav>
           )}
-        </>
-      )}
+      </>
 
       {bellOpen && (
         <>
