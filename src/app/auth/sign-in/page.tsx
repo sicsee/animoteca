@@ -3,7 +3,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 
 export const metadata: Metadata = {
   title: "Entrar",
-  description: "Entre na sua conta do Anime Plays para acessar seu diário de animes.",
+  description: "Entre na sua conta do Animoteca para acessar sua coleção de animes.",
 };
 
 export default function SignInPage() {

@@ -3,7 +3,7 @@ import { SignInForm } from "@/components/auth/sign-in-form";
 
 export const metadata: Metadata = {
   title: "Criar conta",
-  description: "Crie sua conta no Anime Plays e comece a organizar seu diário de animes.",
+  description: "Crie sua conta no Animoteca e comece a organizar sua coleção de animes.",
 };
 
 export default function SignUpPage() {

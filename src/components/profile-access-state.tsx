@@ -18,7 +18,7 @@ export async function ProfileAccessState({
   const unauthenticated = state === "unauthenticated";
   return (
     <section className="workspace-section">
-      <p className="profile-kicker">Anime Plays</p>
+      <p className="profile-kicker">Animoteca</p>
       <h1>
         {unauthenticated
           ? t("access.unauthenticatedTitle")

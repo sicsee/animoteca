@@ -7,17 +7,17 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: {
-    default: "Anime Plays — Seu diário de animes",
-    template: "%s · Anime Plays",
+    default: "Animoteca — Sua coleção de animes",
+    template: "%s · Animoteca",
   },
   description:
     "Sua prateleira de animes: assistindo, quero ver, concluído — com status e nota.",
   manifest: "/manifest.webmanifest",
-  applicationName: "Anime Plays",
+  applicationName: "Animoteca",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Anime Plays",
+    title: "Animoteca",
   },
   icons: {
     icon: [
@@ -28,12 +28,12 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   openGraph: {
-      title: "Anime Plays — Diário de animes",
+      title: "Animoteca — Sua coleção de animes",
     description:
       "Assistindo, quero ver, concluído: status e nota, só isso.",
     type: "website",
     locale: "pt_BR",
-    siteName: "Anime Plays",
+    siteName: "Animoteca",
   },
 };
 

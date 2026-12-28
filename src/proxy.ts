@@ -8,7 +8,9 @@ import {
 
 const middleware = auth.middleware({
   loginUrl: "/auth/sign-in",
-  publicRoutes: ["/"],
+  // Confirmar e-mail acontece sem sessão (a conta nova sai após o
+  // cadastro), então a tela de verificação precisa ser pública.
+  publicRoutes: ["/", "/auth/sign-in", "/auth/sign-up", "/auth/verify"],
 });
 
 /**

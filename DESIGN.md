@@ -1,4 +1,4 @@
-# Anime Plays — Design
+# Animoteca — Design
 
 ## Direção atual (2026-12-26, pedido do Nicolas)
 

@@ -64,7 +64,7 @@ export default async function HomePage() {
         <p className="welcome-logo">
           <Image src="/logo.png" alt="" width={34} height={34} />
           <span>
-            Anime <b>Plays</b>
+            Animo<b>teca</b>
           </span>
         </p>
         <h1>{t("welcome.title")}</h1>

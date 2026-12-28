@@ -234,7 +234,7 @@ export default async function AnimeDetailPage({
             ) : (
               <span>
                 <Star size={15} />
-                Anime Plays
+                Animoteca
               </span>
             )}
           </>

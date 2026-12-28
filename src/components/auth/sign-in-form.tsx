@@ -7,14 +7,29 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createAuthClient } from "@neon/auth/next";
-import { ArrowRight, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 const authClient = createAuthClient();
 
-type FieldErrors = { email?: string; password?: string };
+/**
+ * Confirmação de e-mail vale para contas criadas a partir desta
+ * rodada (2026-12-28). Contas anteriores — a do Nicolas inclusive —
+ * não são travadas: entram como sempre entraram. Quando o console
+ * do Neon estiver com "require email verification" ligado, o
+ * servidor passa a exigir de todos, e esta tela já oferece o
+ * reenvio para quem ainda não confirmou.
+ */
+const EMAIL_CONFIRMATION_CUTOFF = new Date("2026-12-28T17:00:00.000Z").getTime();
+
+function needsEmailConfirmation(user: { emailVerified?: boolean; createdAt?: string | Date } | null | undefined) {
+  if (!user || user.emailVerified) return false;
+  const createdAt = user.createdAt ? new Date(user.createdAt).getTime() : 0;
+  return createdAt >= EMAIL_CONFIRMATION_CUTOFF;
+}
+
+type FieldErrors = { name?: string; email?: string; password?: string; confirmPassword?: string };
 
 const EMAIL_MESSAGE = "Use um e-mail completo, ex.: voce@gmail.com";
 
@@ -25,7 +40,7 @@ function isCompleteEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
 }
 
-type MappedAuthError = { field?: keyof FieldErrors; text: string };
+type MappedAuthError = { field?: keyof FieldErrors; text: string; unverified?: boolean };
 
 function mapAuthError(raw: unknown, isSignUp: boolean): MappedAuthError {
   const err = (raw ?? {}) as { code?: unknown; message?: unknown; status?: unknown };
@@ -34,6 +49,14 @@ function mapAuthError(raw: unknown, isSignUp: boolean): MappedAuthError {
   const status = Number(err.status ?? 0);
   const haystack = `${code} ${message}`;
 
+  if (
+    haystack.includes("email_not_verified") ||
+    haystack.includes("email not verified") ||
+    haystack.includes("verify your email") ||
+    haystack.includes("verification required")
+  ) {
+    return { text: "Confirme seu e-mail para entrar. Enviamos um novo código para você.", unverified: true };
+  }
   if (haystack.includes("invalid email address") || (code === "validation_error" && message.includes("email"))) {
     return { field: "email", text: EMAIL_MESSAGE };
   }
@@ -52,7 +75,7 @@ function mapAuthError(raw: unknown, isSignUp: boolean): MappedAuthError {
     return { field: "password", text: "A senha precisa ter pelo menos 8 caracteres." };
   }
   if (haystack.includes("invalid_origin") || haystack.includes("invalid origin")) {
-    return { text: "Este endereço não está autorizado para entrar. Abra o Anime Plays pelo endereço oficial e tente de novo." };
+    return { text: "Este endereço não está autorizado para entrar. Abra a Animoteca pelo endereço oficial e tente de novo." };
   }
   if (status === 429 || haystack.includes("rate limit") || haystack.includes("too many")) {
     return { text: "Muitas tentativas seguidas. Espere um pouco e tente de novo." };
@@ -84,37 +107,62 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [passwordValue, setPasswordValue] = useState("");
 
   const isSignUp = mode === "sign-up";
 
   const copy = useMemo(() => {
     if (isSignUp) {
       return {
-        badge: "Cadastro",
-        title: "Crie sua conta",
-        sub: "Use seu e-mail e uma senha com pelo menos oito caracteres. Você cai direto na sua lista.",
+        badge: "Nova conta",
+        title: "Comece sua coleção",
+        sub: "Crie sua conta, confirme o e-mail e monte sua prateleira de animes.",
         submit: "Criar minha conta",
         submitting: "Criando conta…",
         switchText: "Já tem uma conta?",
         switchAction: "Entrar",
         switchMode: "sign-in" as Mode,
         passwordAuto: "new-password" as const,
-        success: "Conta criada! Redirecionando…",
       };
     }
     return {
       badge: "Bem-vindo de volta",
-      title: "Entre no Anime Plays",
-        sub: "Entre para ver o que já assistiu e o que quer assistir.",
+      title: "Entre na Animoteca",
+      sub: "Sua prateleira está te esperando: o que já assistiu e o que quer assistir.",
       submit: "Entrar",
       submitting: "Entrando…",
       switchText: "Ainda não tem conta?",
       switchAction: "Criar conta",
       switchMode: "sign-up" as Mode,
       passwordAuto: "current-password" as const,
-      success: "Login feito! Redirecionando…",
     };
   }, [isSignUp]);
+
+  const passwordChecks = [
+    { label: "Pelo menos 8 caracteres", ok: passwordValue.length >= 8 },
+    { label: "Uma letra", ok: /[a-zA-Z]/.test(passwordValue) },
+    { label: "Um número", ok: /\d/.test(passwordValue) },
+  ];
+
+  async function goToVerify(email: string) {
+    // Dispara o código/link de confirmação e encerra a sessão que o
+    // cadastro abriu: conta nova só entra depois de confirmar.
+    try {
+      await authClient.sendVerificationEmail({
+        email,
+        callbackURL: `${window.location.origin}/auth/verify?email=${encodeURIComponent(email)}`,
+      });
+    } catch {
+      // A tela de confirmação tem reenvio; não travar o fluxo aqui.
+    }
+    try {
+      await authClient.signOut();
+    } catch {
+      // Sessão local expira sozinha; o login volta a pedir confirmação.
+    }
+    router.push(`/auth/verify?email=${encodeURIComponent(email)}`);
+    router.refresh();
+  }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -122,19 +170,25 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
 
     const form = event.currentTarget;
     const formData = new FormData(form);
+    const name = String(formData.get("name") || "").trim();
     const email = String(formData.get("email") || "").trim();
     const password = String(formData.get("password") || "");
+    const confirmPassword = String(formData.get("confirmPassword") || "");
 
     const errors: FieldErrors = {};
+    if (isSignUp && name.length < 2) errors.name = "Digite seu nome.";
     if (!isCompleteEmail(email)) errors.email = EMAIL_MESSAGE;
     if (!password) errors.password = "Digite sua senha.";
     else if (isSignUp && password.length < 8) {
       errors.password = "A senha precisa ter pelo menos 8 caracteres.";
     }
-    if (errors.email || errors.password) {
+    if (isSignUp && confirmPassword !== password) {
+      errors.confirmPassword = "As senhas não são iguais. Confira e tente de novo.";
+    }
+    if (errors.name || errors.email || errors.password || errors.confirmPassword) {
       setFieldErrors(errors);
       setMessage(null);
-      const firstInvalid = errors.email ? "email" : "password";
+      const firstInvalid = errors.name ? "name" : errors.email ? "email" : errors.password ? "password" : "confirmPassword";
       form.querySelector<HTMLInputElement>(`#${firstInvalid}`)?.focus();
       return;
     }
@@ -144,11 +198,35 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     setFieldErrors({});
 
     try {
-      const { error } = isSignUp
-        ? await authClient.signUp.email({ email, password, name: email.split("@")[0] || "Fã de anime" })
-        : await authClient.signIn.email({ email, password });
+      if (isSignUp) {
+        const { data, error } = await authClient.signUp.email({ email, password, name });
+        if (error) {
+          const mapped = mapAuthError(error, true);
+          if (mapped.field) {
+            setFieldErrors({ [mapped.field]: mapped.text });
+            form.querySelector<HTMLInputElement>(`#${mapped.field}`)?.focus();
+          } else {
+            setMessage({ type: "error", text: mapped.text });
+          }
+          return;
+        }
+        if (data?.user?.emailVerified) {
+          setMessage({ type: "success", text: "Conta criada! Redirecionando…" });
+          router.push("/app");
+          router.refresh();
+          return;
+        }
+        await goToVerify(email);
+        return;
+      }
+
+      const { data, error } = await authClient.signIn.email({ email, password });
       if (error) {
-        const mapped = mapAuthError(error, isSignUp);
+        const mapped = mapAuthError(error, false);
+        if (mapped.unverified) {
+          await goToVerify(email);
+          return;
+        }
         if (mapped.field) {
           setFieldErrors({ [mapped.field]: mapped.text });
           form.querySelector<HTMLInputElement>(`#${mapped.field}`)?.focus();
@@ -157,13 +235,19 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
         }
         return;
       }
-      setMessage({ type: "success", text: copy.success });
-      // Tracker: direto para a home, sem seleção de perfil no caminho
-      // (perfil ativo vem do cookie; conta nova ganha o perfil padrão).
+      if (needsEmailConfirmation(data?.user)) {
+        await goToVerify(email);
+        return;
+      }
+      setMessage({ type: "success", text: "Login feito! Redirecionando…" });
       router.push("/app");
       router.refresh();
     } catch (err) {
       const mapped = mapAuthError(err, isSignUp);
+      if (mapped.unverified) {
+        await goToVerify(email);
+        return;
+      }
       if (mapped.field) {
         setFieldErrors({ [mapped.field]: mapped.text });
         form.querySelector<HTMLInputElement>(`#${mapped.field}`)?.focus();
@@ -181,129 +265,207 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     setMessage(null);
     setFieldErrors({});
     setShowPassword(false);
-    const target = next === "sign-in" ? "/auth/sign-in" : "/auth/sign-up";
-    router.replace(target);
+    setPasswordValue("");
+    router.replace(next === "sign-in" ? "/auth/sign-in" : "/auth/sign-up");
   }
 
   return (
-    <Card className="auth-card">
-      <CardContent className="auth-card-content">
-      <div className="auth-card-header">
-        <p className="auth-badge">
-          <ShieldCheck size={14} aria-hidden="true" />
-          {copy.badge}
-        </p>
-        <h1 className="auth-title">{copy.title}</h1>
-        <p className="auth-sub">{copy.sub}</p>
-      </div>
-
-      <form className="auth-form" onSubmit={submit} noValidate>
-        <div className="field">
-          <label className="field-label" htmlFor="email">E-mail</label>
-          <div className="input-wrap">
-            <span className="input-icon" aria-hidden="true">
-              <Mail size={18} />
-            </span>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              disabled={busy}
-              aria-invalid={fieldErrors.email ? true : undefined}
-              aria-describedby={fieldErrors.email ? "email-error" : undefined}
-              onChange={() => fieldErrors.email && setFieldErrors((e) => ({ ...e, email: undefined }))}
-              className="input has-icon"
-              placeholder="voce@exemplo.com"
-            />
-          </div>
-          {fieldErrors.email ? (
-            <p className="field-error" id="email-error" role="alert">{fieldErrors.email}</p>
-          ) : null}
+    <section className="auth-card" aria-labelledby="auth-title">
+      <div className="auth-card-content">
+        <div className="auth-card-header">
+          <p className="auth-badge">
+            <ShieldCheck size={14} aria-hidden="true" />
+            {copy.badge}
+          </p>
+          <h1 className="auth-title" id="auth-title">{copy.title}</h1>
+          <p className="auth-sub">{copy.sub}</p>
         </div>
 
-        <div className="field">
-          <div className="field-label-row">
+        <div className="auth-tabs" role="tablist" aria-label="Entrar ou criar conta">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isSignUp}
+            className={!isSignUp ? "is-active" : undefined}
+            onClick={() => switchMode("sign-in")}
+            disabled={busy}
+          >
+            Entrar
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isSignUp}
+            className={isSignUp ? "is-active" : undefined}
+            onClick={() => switchMode("sign-up")}
+            disabled={busy}
+          >
+            Criar conta
+          </button>
+        </div>
+
+        <form className="auth-form" onSubmit={submit} noValidate>
+          {isSignUp ? (
+            <div className="field">
+              <label className="field-label" htmlFor="name">Seu nome</label>
+              <div className="input-wrap">
+                <span className="input-icon" aria-hidden="true"><User size={18} /></span>
+                <Input
+                  id="name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  required
+                  disabled={busy}
+                  aria-invalid={fieldErrors.name ? true : undefined}
+                  aria-describedby={fieldErrors.name ? "name-error" : undefined}
+                  onChange={() => fieldErrors.name && setFieldErrors((e) => ({ ...e, name: undefined }))}
+                  className="input has-icon"
+                  placeholder="Como quer ser chamado"
+                />
+              </div>
+              {fieldErrors.name ? (
+                <p className="field-error" id="name-error" role="alert">{fieldErrors.name}</p>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="field">
+            <label className="field-label" htmlFor="email">E-mail</label>
+            <div className="input-wrap">
+              <span className="input-icon" aria-hidden="true"><Mail size={18} /></span>
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                required
+                disabled={busy}
+                aria-invalid={fieldErrors.email ? true : undefined}
+                aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                onChange={() => fieldErrors.email && setFieldErrors((e) => ({ ...e, email: undefined }))}
+                className="input has-icon"
+                placeholder="voce@exemplo.com"
+              />
+            </div>
+            {fieldErrors.email ? (
+              <p className="field-error" id="email-error" role="alert">{fieldErrors.email}</p>
+            ) : isSignUp ? (
+              <p className="field-hint">Vamos enviar um código de confirmação para este e-mail.</p>
+            ) : null}
+          </div>
+
+          <div className="field">
             <label className="field-label" htmlFor="password">Senha</label>
+            <div className="input-wrap">
+              <span className="input-icon" aria-hidden="true"><Lock size={18} /></span>
+              <Input
+                id="password"
+                name="password"
+                type={showPassword ? "text" : "password"}
+                autoComplete={copy.passwordAuto}
+                required
+                minLength={isSignUp ? 8 : undefined}
+                disabled={busy}
+                value={passwordValue}
+                aria-invalid={fieldErrors.password ? true : undefined}
+                aria-describedby={fieldErrors.password ? "password-error" : isSignUp ? "password-checks" : undefined}
+                onChange={(event) => {
+                  setPasswordValue(event.target.value);
+                  if (fieldErrors.password) setFieldErrors((e) => ({ ...e, password: undefined }));
+                }}
+                className="input has-icon has-toggle"
+                placeholder={isSignUp ? "Crie uma senha segura" : "Sua senha"}
+              />
+              <button
+                type="button"
+                className="input-toggle"
+                onClick={() => setShowPassword((v) => !v)}
+                disabled={busy}
+                aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
+            {fieldErrors.password ? (
+              <p className="field-error" id="password-error" role="alert">{fieldErrors.password}</p>
+            ) : null}
             {isSignUp ? (
-              <span className="field-hint">Mínimo de 8 caracteres</span>
-            ) : (
-              <span className="field-hint">Use a senha da sua conta</span>
-            )}
+              <ul className="auth-password-checks" id="password-checks" aria-label="Requisitos da senha">
+                {passwordChecks.map((check) => (
+                  <li key={check.label} className={check.ok ? "is-ok" : undefined}>
+                    <Check size={13} aria-hidden="true" />
+                    {check.label}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </div>
-          <div className="input-wrap">
-            <span className="input-icon" aria-hidden="true">
-              <Lock size={18} />
-            </span>
-            <Input
-              id="password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              autoComplete={copy.passwordAuto}
-              required
-              minLength={isSignUp ? 8 : undefined}
-              disabled={busy}
-              aria-invalid={fieldErrors.password ? true : undefined}
-              aria-describedby={fieldErrors.password ? "password-error" : undefined}
-              onChange={() => fieldErrors.password && setFieldErrors((e) => ({ ...e, password: undefined }))}
-              className="input has-icon has-toggle"
-              placeholder={isSignUp ? "Crie uma senha segura" : "Sua senha"}
-            />
-            <button
-              type="button"
-              className="input-toggle"
-              onClick={() => setShowPassword((v) => !v)}
-              disabled={busy}
-              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-              aria-pressed={showPassword}
-            >
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </div>
-          {fieldErrors.password ? (
-            <p className="field-error" id="password-error" role="alert">{fieldErrors.password}</p>
+
+          {isSignUp ? (
+            <div className="field">
+              <label className="field-label" htmlFor="confirmPassword">Confirmar senha</label>
+              <div className="input-wrap">
+                <span className="input-icon" aria-hidden="true"><Lock size={18} /></span>
+                <Input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  required
+                  disabled={busy}
+                  aria-invalid={fieldErrors.confirmPassword ? true : undefined}
+                  aria-describedby={fieldErrors.confirmPassword ? "confirm-password-error" : undefined}
+                  onChange={() => fieldErrors.confirmPassword && setFieldErrors((e) => ({ ...e, confirmPassword: undefined }))}
+                  className="input has-icon"
+                  placeholder="Repita a senha"
+                />
+              </div>
+              {fieldErrors.confirmPassword ? (
+                <p className="field-error" id="confirm-password-error" role="alert">{fieldErrors.confirmPassword}</p>
+              ) : null}
+            </div>
           ) : null}
-        </div>
 
-        {message ? (
-          <div className={`form-alert ${message.type === "error" ? "form-alert-error" : "form-alert-success"}`} role={message.type === "error" ? "alert" : "status"} aria-live={message.type === "error" ? "assertive" : "polite"}>
-            {message.text}
-          </div>
-        ) : null}
+          {message ? (
+            <div
+              className={`form-alert ${message.type === "error" ? "form-alert-error" : "form-alert-success"}`}
+              role={message.type === "error" ? "alert" : "status"}
+              aria-live={message.type === "error" ? "assertive" : "polite"}
+            >
+              {message.text}
+            </div>
+          ) : null}
 
-        <Button type="submit" className="auth-submit" disabled={busy}>
-          {busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : null}
-          <span>{busy ? copy.submitting : copy.submit}</span>
-          {!busy ? <ArrowRight size={18} aria-hidden="true" /> : null}
-        </Button>
-      </form>
+          <Button type="submit" className="auth-submit" disabled={busy}>
+            {busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : null}
+            <span>{busy ? copy.submitting : copy.submit}</span>
+            {!busy ? <ArrowRight size={18} aria-hidden="true" /> : null}
+          </Button>
+        </form>
 
-      <p className="auth-switch">
-        {copy.switchText}{" "}
-        {copy.switchMode === "sign-in" ? (
-          <Link href="/auth/sign-in" className="text-link-btn" onClick={(e) => { e.preventDefault(); switchMode("sign-in"); }}>
+        <p className="auth-switch">
+          {copy.switchText}{" "}
+          <Link
+            href={copy.switchMode === "sign-in" ? "/auth/sign-in" : "/auth/sign-up"}
+            className="text-link-btn"
+            onClick={(event) => {
+              event.preventDefault();
+              switchMode(copy.switchMode);
+            }}
+          >
             {copy.switchAction}
           </Link>
-        ) : (
-          <Link href="/auth/sign-up" className="text-link-btn" onClick={(e) => { e.preventDefault(); switchMode("sign-up"); }}>
-            {copy.switchAction}
-          </Link>
-        )}
-      </p>
+        </p>
 
-      <div className="auth-meta">
-        <ShieldCheck size={14} aria-hidden="true" />
-        <span>Seus dados ficam protegidos na sua conta.</span>
+        <p className="auth-legal">
+          Ao continuar, você concorda em usar a Animoteca para organizar sua coleção pessoal de animes.
+        </p>
       </div>
-
-      <p className="auth-legal">
-        Ao continuar, você concorda em usar o Anime Plays para organizar seu diário pessoal de animes.
-      </p>
-      </CardContent>
-    </Card>
+    </section>
   );
 }

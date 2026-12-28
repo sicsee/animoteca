@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Anime Plays",
-    short_name: "Anime Plays",
+    name: "Animoteca",
+    short_name: "Animoteca",
     description: "Sua prateleira de animes: status e nota, só isso.",
     start_url: "/",
     display: "standalone",

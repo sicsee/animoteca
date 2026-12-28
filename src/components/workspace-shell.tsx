@@ -134,7 +134,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         <Link href="/app" className="desktop-sidebar-brand" onClick={() => playUiSound("nav")}>
           <span className="desktop-sidebar-logo"><Image src="/logo.png" alt="" width={52} height={52} /></span>
           <span className="desktop-sidebar-brand-copy">
-            <b>Anime <strong>Plays</strong></b>
+            <b>Animo<strong>teca</strong></b>
             <small>{t("nav.tagline")}</small>
           </span>
         </Link>
@@ -192,7 +192,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
       <header className="workspace-topbar">
         <Link href="/app" className="workspace-brand">
           <Image src="/logo.png" alt="" width={40} height={40} />
-          <span>Anime <b>Plays</b></span>
+          <span>Animo<b>teca</b></span>
         </Link>
         <span className="workspace-topbar-tagline" aria-hidden="true">{t("nav.tagline")}</span>
         {/* Desktop AC2 (≥1024px): nav textual + busca no topo.

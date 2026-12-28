@@ -13,7 +13,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
   return (
     <main className="app-state-page">
       <Image src="/logo.png" alt="" width={84} height={84} priority />
-      <p className="profile-kicker">Anime Plays</p>
+      <p className="profile-kicker">Animoteca</p>
       <h1>{t("error.title")}</h1>
       <p>{t("error.body")}</p>
       <div className="app-state-actions">

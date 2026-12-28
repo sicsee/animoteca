@@ -1,20 +1,15 @@
-# Anime Plays
+# Animoteca
 
-Diário pessoal de animes: acompanhe o que quer assistir, o que está assistindo e o que já concluiu, com status, notas, reviews, favoritos e Top 10 por perfil.
-
-Uma conta pode ter **vários perfis**; cada perfil mantém seus próprios registros sobre o catálogo compartilhado. Não há funcionalidades de compartilhamento.
+Sua coleção pessoal de animes: acompanhe o que quer assistir, o que está assistindo e o que já assistiu, com status, nota em estrelas, reviews, favoritos e Top 10. Conta é uma biblioteca só, sem perfis e sem marcação por episódio. Sem compartilhamento.
 
 ## Funcionalidades
 
-- Conta com e-mail e senha via Neon Auth, com vários perfis por conta.
-- Tela principal **Minha prateleira** por status (Assistindo / Quero ver / Concluído; Pausado/Dropado recolhidos), barra inferior fixa com botão **+** central para adicionar em 3 toques (busca, resultado, status/nota). Paleta derivada da logo (máscara de raposa), animações com prefers-reduced-motion. **Sem marcação por episódio**: só status + nota/review/favorito/datas.
-- Descoberta e busca via **AniList** (fonte principal); **TMDB** complementa sinopse em português, imagens quando há correspondência confiável (tipo, ano e título exato normalizado). Sem correspondência, o título fica só com AniList.
-- Cadastro completo pela prévia: um ou vários perfis (registro conjunto), status, nota, review, favorito e datas. Readicionar nunca rebaixa status nem apaga dados existentes.
-- Biblioteca/watchlist por perfil: quero assistir, assistindo, pausado, dropado e concluído; datas editáveis; filtros (texto, gênero, ano, formato, nota mínima, favoritos, tag), ordenação e paginação.
-- Nota de 0 a 10 (opcional), review, favorito, tags pessoais por perfil e Top 10 unificado.
-- Histórico em `/history`, listas editoriais em `/lists`, retrospectiva mensal em `/retrospective` (America/Sao_Paulo).
-- Perfil com bio/avatar/banner — edição apenas em `/settings` (imagens como data URL por enquanto, sem storage).
-- Configurações por perfil: português/inglês nas telas principais, sons da interface (desligados por padrão), status e ordenação padrão.
+- Conta com e-mail e senha via Neon Auth; cadastro novo confirma o e-mail por código antes de entrar (contas anteriores à confirmação não são travadas).
+- Home por status (Assistindo / Quero assistir / Em alta / Temporada) com hero da última adição e stats reais; sidebar no desktop, dock flutuante no celular.
+- Descoberta e busca via **AniList** (fonte principal); **TMDB** complementa sinopse em português e imagens quando há correspondência confiável (tipo, ano e título exato normalizado). Sem correspondência, o título fica só com AniList.
+- Registro enxuto: status, nota em 5 estrelas com meia estrela, review e favorito (máx. 3). Sem datas nem tags na interface.
+- Biblioteca com filtros, listas editoriais, histórico de atividade, retrospectiva mensal, Top 10 e sino de temporada nova com limpar notificações.
+- Português/inglês nas telas principais e sons sutis da interface (desligados por padrão).
 
 ## Stack
 
@@ -60,6 +55,7 @@ npm run build
 2. Cadastre as 5 variáveis acima em Settings → Environment Variables (Production e Preview), com os mesmos valores do `.env.local`.
 3. Deploy. O build já roda `prisma generate` antes do `next build`.
 4. Confira que o domínio de produção está liberado nas configurações do Neon Auth, se ele restringir origens.
+5. Confirmação de e-mail no servidor (recomendado): no console do Neon, abra o projeto/branch → Auth → configurações de e-mail e senha e ligue **require email verification**, **send verification email on sign-up** e **send verification email on sign-in**, com método **código (OTP)** — código funciona com o provedor compartilhado do Neon; link exige provedor SMTP próprio. Atualize também o **Application Name** para `Animoteca`, que é o nome que aparece nos e-mails. Atenção: com a exigência ligada no servidor, contas antigas ainda não confirmadas precisam confirmar pelo código/link no próximo login (a tela de login oferece reenvio); nenhum dado é perdido.
 
 As migrations já aplicadas no Neon não precisam rodar de novo no deploy; para um banco novo, rode `npx prisma migrate deploy` uma vez apontando para ele.
 

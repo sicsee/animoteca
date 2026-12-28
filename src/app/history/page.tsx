@@ -221,7 +221,7 @@ export default async function HistoryPage() {
   return (
     <WorkspaceShell>
       <section className="workspace-section">
-        <p className="profile-kicker">Anime Plays</p>
+        <p className="profile-kicker">Animoteca</p>
         <h1>{t("history.title")}</h1>
         <p className="workspace-lead">{t("history.lead")}</p>
 

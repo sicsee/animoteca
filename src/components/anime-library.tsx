@@ -433,7 +433,7 @@ export function AnimeLibrary({
   return (
     <section className="catalog-page">
       <header className="catalog-head">
-        <p className="profile-kicker">Anime Plays</p>
+        <p className="profile-kicker">Animoteca</p>
         <h1>{initialStatus ? statusLabel(locale, initialStatus) : t("library.title")}</h1>
         <p>{t("library.lead")}</p>
       </header>
