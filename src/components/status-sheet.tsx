@@ -168,7 +168,7 @@ export function StatusSheet({
 
         <div className="status-sheet-rating">
           <span>{t("editor.yourRating")}</span>
-          <RatingStars value={rating} onChange={setRating} max={10} size="md" disabled={saving} />
+          <RatingStars value={rating} onChange={setRating} size="md" disabled={saving} />
         </div>
 
         <button

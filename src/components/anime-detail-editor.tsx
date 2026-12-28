@@ -414,7 +414,6 @@ export function AnimeDetailEditor({
             setRating(value);
             setRatingInput(ratingToInput(value, locale));
           }}
-          max={10}
           size="lg"
         />
         <label>

@@ -192,6 +192,17 @@ export default async function ProfileDetailPage({
           <Stat icon={<Star />} value={averageRating === "—" ? averageRating : formatRating(locale, Number(averageRating))} label={t("profile.averageRating")} />
         </div>
 
+        {/* Destinos secundários (base 2026-12-27): fora do dock pílula,
+            moram aqui no Perfil. */}
+        <nav className="profile-more" aria-label={t("profile.more")}>
+          <Link href="/watchlist">{t("nav.watchlist")}</Link>
+          <Link href="/lists">{t("nav.lists")}</Link>
+          <Link href="/history">{t("nav.history")}</Link>
+          <Link href="/retrospective">{t("nav.retrospective")}</Link>
+          <Link href="/settings">{t("nav.settings")}</Link>
+          <Link href="/profiles">{t("nav.switchProfile")}</Link>
+        </nav>
+
         <ProfileTop10Manager profileId={profile.id} />
 
         <section className="profile-detail-section">

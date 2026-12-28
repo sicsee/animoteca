@@ -4,32 +4,45 @@ import { Star, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/components/locale-provider";
 import { formatRating } from "@/lib/i18n";
+import { ratingToStars, starsToRating } from "@/lib/favorites";
 
 type Props = {
+  /** Nota armazenada na escala existente 0–10 (null = sem nota). */
   value: number | null;
   onChange: (value: number | null) => void;
-  max?: number;
   disabled?: boolean;
   className?: string;
   size?: "sm" | "md" | "lg";
 };
 
-export function RatingStars({ value, onChange, max = 10, disabled, className, size = "md" }: Props) {
+/**
+ * Nota em 5 estrelas (base aprovada 2026-12-27), sem quebrar os dados:
+ * a nota continua guardada em 0–10 e a exibição é nota/2, com meia
+ * estrela (nota ímpar). Toque na metade esquerda da estrela = meia,
+ * na direita = inteira; tocar de novo no mesmo valor limpa a nota.
+ */
+export function RatingStars({ value, onChange, disabled, className, size = "md" }: Props) {
   const { locale, t } = useLocale();
-  const current = value ?? 0;
-  const starSize = size === "lg" ? "h-5 w-5 sm:h-6 sm:w-6" : size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4 sm:h-5 sm:w-5";
-  const hit = "h-11 w-11"; // alvo de toque >= 44px também no mobile
+  const stars = ratingToStars(value);
+  const starSize = size === "lg" ? 30 : size === "sm" ? 18 : 24;
+
+  function pick(starIndex: number, half: boolean) {
+    const next = starsToRating(starIndex + (half ? 0.5 : 1));
+    onChange(next === value ? null : next);
+  }
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2">
           <span className="text-2xl font-semibold tabular-nums text-[var(--ink)]">
-            {current > 0 ? formatRating(locale, current) : "—"}
+            {value !== null && value > 0 ? formatRating(locale, stars) : "—"}
           </span>
-          <span className="text-sm text-[var(--ink-dim)]">/ {max}</span>
+          <span className="text-sm text-[var(--ink-dim)]">
+            / 5{value !== null && value > 0 ? ` · ${formatRating(locale, value)}/10` : ""}
+          </span>
         </div>
-        {current > 0 && !disabled ? (
+        {value !== null && value > 0 && !disabled ? (
           <button
             type="button"
             onClick={() => onChange(null)}
@@ -43,31 +56,34 @@ export function RatingStars({ value, onChange, max = 10, disabled, className, si
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1 sm:gap-1.5" role="radiogroup" aria-label={t("common.rating")}>
-        {Array.from({ length: max }, (_, i) => i + 1).map((n) => {
-          const filled = n <= current;
-          const active = n === current;
+      <div className="flex items-center gap-1" role="radiogroup" aria-label={t("common.rating")}>
+        {[0, 1, 2, 3, 4].map((index) => {
+          const fill = Math.min(1, Math.max(0, stars - index));
           return (
-            <button
-              key={n}
-              type="button"
-              disabled={disabled}
-              role="radio"
-              aria-checked={active}
-              onClick={() => onChange(n === current ? null : n)}
-              className={cn(
-                "inline-flex items-center justify-center rounded-xl transition-[background-color,color,transform] duration-150",
-                hit,
-                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)]",
-                "disabled:cursor-not-allowed disabled:opacity-60",
-                active ? "bg-[var(--brand-soft)] ring-1 ring-[var(--brand)] scale-[1.04]" : "hover:bg-white/[0.05] hover:scale-105 active:scale-95",
-                filled ? "text-[var(--brand-ink)]" : "text-[var(--ink-dim)]/50 hover:text-[var(--ink-muted)]",
+            <span key={index} className="relative inline-flex h-11 w-11">
+              <Star size={starSize} aria-hidden className="absolute inset-0 m-auto text-[var(--ink-dim)]/50" />
+              {fill > 0 && (
+                <span aria-hidden className="absolute inset-0 m-auto overflow-hidden" style={{ width: starSize * fill, height: starSize }}>
+                  <Star size={starSize} className="fill-[#ffc53d] text-[#ffc53d]" />
+                </span>
               )}
-              aria-label={t("common.ratingOf", { n, max })}
-              title={`${n}/${max}`}
-            >
-              <Star className={cn(starSize, "transition-transform duration-150", filled ? "fill-current scale-110" : "")} />
-            </button>
+              <button
+                type="button" disabled={disabled} role="radio"
+                aria-checked={stars === index + 0.5}
+                aria-label={t("stars.ratingOf", { n: formatRating(locale, index + 0.5) })}
+                title={`${formatRating(locale, index + 0.5)}/5`}
+                onClick={() => pick(index, true)}
+                className="absolute inset-y-0 left-0 w-1/2 rounded-l-xl transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)] disabled:cursor-not-allowed disabled:opacity-60"
+              />
+              <button
+                type="button" disabled={disabled} role="radio"
+                aria-checked={stars === index + 1}
+                aria-label={t("stars.ratingOf", { n: formatRating(locale, index + 1) })}
+                title={`${index + 1}/5`}
+                onClick={() => pick(index, false)}
+                className="absolute inset-y-0 right-0 w-1/2 rounded-r-xl transition-transform duration-150 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--link)] disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </span>
           );
         })}
       </div>

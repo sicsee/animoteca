@@ -6,6 +6,7 @@ import {
 } from "@/lib/anime-status";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
+import { MAX_FAVORITES } from "@/lib/favorites";
 
 type Context = { params: Promise<{ animeId: string }> };
 async function sessionUser() { const { data, error } = await auth.getSession(); return error ? null : data?.user ?? null; }
@@ -153,6 +154,14 @@ export async function PUT(request: Request, { params }: Context) {
       const rating = body.rating === undefined ? existing?.rating ?? null : body.rating;
       const review = typeof body.review === "string" ? body.review : existing?.review ?? null;
       const isFavorite = typeof body.isFavorite === "boolean" ? body.isFavorite : existing?.isFavorite ?? false;
+      // Favoritos da home: máx. 3 por perfil (base 2026-12-27). Só barra
+      // ADICIONAR um novo além do limite; quem já é favorito continua.
+      if (isFavorite && !existing?.isFavorite) {
+        const favoriteCount = await tx.animeRating.count({
+          where: { profileId, isFavorite: true },
+        });
+        if (favoriteCount >= MAX_FAVORITES) throw new Error("FAVORITES_LIMIT");
+      }
       const saved = await tx.animeRating.upsert({ where: { animeId_profileId: { animeId, profileId } }, create: { animeId, profileId, rating, review, isFavorite }, update: { rating, review, isFavorite } });
       savedRating = {
         rating: saved.rating != null ? Number(saved.rating) : null,
@@ -163,9 +172,19 @@ export async function PUT(request: Request, { params }: Context) {
     return { entry, rating: savedRating };
   }).catch((error: unknown) => {
     if (error instanceof Error && error.message === "INVALID_DATE_RANGE") return null;
+    if (error instanceof Error && error.message === "FAVORITES_LIMIT") return "favorites-limit" as const;
     throw error;
   });
 
+  if (result === "favorites-limit") {
+    return NextResponse.json(
+      {
+        error: "FAVORITES_LIMIT",
+        message: `Você já tem ${MAX_FAVORITES} favoritos. Troque um deles na home (Editar favoritos).`,
+      },
+      { status: 409 },
+    );
+  }
   if (result === null) {
     return NextResponse.json(
       {

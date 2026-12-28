@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { CalendarDays, Clapperboard, Star } from "lucide-react";
 import { WorkspaceShell } from "@/components/workspace-shell";
 import { AnimeDetailEditor } from "@/components/anime-detail-editor";
+import { DetailFloatingActions } from "@/components/detail-floating-actions";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
 import {
@@ -243,6 +244,14 @@ export default async function AnimeDetailPage({
             />
           )}
           <div className="anime-detail-shade" />
+          <DetailFloatingActions
+            animeId={anime.id}
+            profileId={activeProfile?.id ?? null}
+            initialFavorite={
+              anime.ratings.find((item) => item.profileId === activeProfile?.id)
+                ?.isFavorite ?? false
+            }
+          />
           <div className="anime-detail-summary">
             <div className="anime-detail-poster">
               {posterUrl ? (
@@ -277,7 +286,7 @@ export default async function AnimeDetailPage({
                 {anime.averageScore != null ? (
                   <span>
                     <Star size={15} />
-                    AniList {formatNumber(locale, Number(anime.averageScore))}/100
+                    AniList {formatRating(locale, Number(anime.averageScore) / 10)}
                   </span>
                 ) : (
                   <span>
@@ -289,7 +298,7 @@ export default async function AnimeDetailPage({
             </div>
           </div>
         </section>
-        <div className="anime-detail-body">
+        <div className="anime-detail-body anime-detail-sheet">
           {/* Editor de nota/status no topo da ficha (2026-12-27). */}
           <div id="seu-registro">
             <AnimeDetailEditor animeId={anime.id} entries={entries} />
@@ -386,18 +395,12 @@ export default async function AnimeDetailPage({
                 <p className="profile-kicker">AniList</p>
                 <h2>{t("detail.relations")}</h2>
               </header>
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))",
-                  gap: 16,
-                }}
-              >
+              <div className="detail-related-row">
                 {extras.relations.map((relation) => (
                   <Link
                     key={relation.anilistId}
                     href={`/anime/anilist/${relation.anilistId}`}
-                    style={{ display: "grid", gap: 6 }}
+                    className="detail-related-card"
                   >
                     <span
                       style={{

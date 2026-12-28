@@ -192,6 +192,16 @@ const SEARCH_QUERY = /* GraphQL */ `
   }
 `;
 
+const TRENDING_QUERY = /* GraphQL */ `
+  query TrendingAnime($perPage: Int) {
+    Page(page: 1, perPage: $perPage) {
+      media(type: ANIME, isAdult: false, sort: TRENDING_DESC) {
+        ${MEDIA_FIELDS}
+      }
+    }
+  }
+`;
+
 const DETAIL_QUERY = /* GraphQL */ `
   query AnimeById($id: Int) {
     Media(id: $id, type: ANIME) {
@@ -512,6 +522,28 @@ export async function searchAnilistAnime(
     .filter((anime): anime is AnilistAnime => anime !== null);
 
   cacheSet(cacheKey, results, SEARCH_CACHE_TTL_MS);
+  return results;
+}
+
+
+/**
+ * Capas em alta no AniList, só para o mosaico da tela inicial
+ * pré-login (base 2026-12-27). Cache de 30 min; quem chama degrada
+ * para capas de reserva se isto falhar.
+ */
+export async function getTrendingAnilistAnime(perPage = 9): Promise<AnilistAnime[]> {
+  const safePerPage = Math.min(24, Math.max(1, Math.floor(perPage) || 9));
+  const cacheKey = `trending:${safePerPage}`;
+  const cached = cacheGet<AnilistAnime[]>(cacheKey);
+  if (cached) return cached;
+  const data = await anilistGraphQL<{
+    Page?: { media?: Array<RawMedia | null> | null } | null;
+  }>(TRENDING_QUERY, { perPage: safePerPage });
+  const results = (data.Page?.media ?? [])
+    .filter((media): media is RawMedia => Boolean(media) && !media?.isAdult)
+    .map(normalizeMedia)
+    .filter((anime): anime is AnilistAnime => anime !== null);
+  cacheSet(cacheKey, results, DETAIL_CACHE_TTL_MS);
   return results;
 }
 
