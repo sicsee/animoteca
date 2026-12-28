@@ -7,6 +7,7 @@ import { WorkspaceShell } from "@/components/workspace-shell";
 import { AnimeHistory, type HistoryEvent } from "@/components/anime-history";
 import { formatRating, statusLabel, translator } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { ratingToStars } from "@/lib/favorites";
 
 export async function generateMetadata() {
   return { title: translator(await getLocale())("history.title") };
@@ -196,7 +197,7 @@ export default async function HistoryPage({
       if (!hasRating && !hasReview && !rating.isFavorite) continue;
       const base = baseEvent(rating.anime, profile);
       const details: string[] = [];
-      if (hasRating) details.push(t("history.ratingValue", { rating: formatRating(locale, Number(rating.rating)) }));
+      if (hasRating) details.push(t("history.ratingValue", { rating: formatRating(locale, ratingToStars(Number(rating.rating))) }));
       if (rating.isFavorite) details.push(t("history.markedFavorite"));
       if (hasReview) details.push(`“${snippet(rating.review ?? "")}”`);
       events.push({

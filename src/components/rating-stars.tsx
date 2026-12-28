@@ -39,7 +39,7 @@ export function RatingStars({ value, onChange, disabled, className, size = "md" 
             {value !== null && value > 0 ? formatRating(locale, stars) : "—"}
           </span>
           <span className="text-sm text-[var(--ink-dim)]">
-            / 5{value !== null && value > 0 ? ` · ${formatRating(locale, value)}/10` : ""}
+            / 5
           </span>
         </div>
         {value !== null && value > 0 && !disabled ? (

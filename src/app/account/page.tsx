@@ -31,6 +31,7 @@ import {
   type Locale,
 } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { ratingToStars } from "@/lib/favorites";
 
 export const dynamic = "force-dynamic";
 
@@ -113,7 +114,7 @@ export default async function AccountPage() {
           ?.status ?? null,
       description: [
         item.rating !== null
-          ? t("profile.ratingValue", { rating: formatRating(locale, Number(item.rating)) })
+          ? t("profile.ratingValue", { rating: formatRating(locale, ratingToStars(Number(item.rating))) })
           : null,
         item.isFavorite ? t("common.favorite") : null,
         item.review ? t("profile.withReview") : null,
@@ -198,7 +199,7 @@ export default async function AccountPage() {
             />
           ))}
           <Stat icon={<Heart />} value={formatNumber(locale, favorites.length)} label={t("common.favorites")} />
-          <Stat icon={<Star />} value={averageRating === "—" ? averageRating : formatRating(locale, Number(averageRating))} label={t("profile.averageRating")} />
+          <Stat icon={<Star />} value={averageRating === "—" ? averageRating : `${formatRating(locale, ratingToStars(Number(averageRating)))} ★`} label={t("profile.averageRating")} />
         </div>
 
         {/* Destinos secundários (base 2026-12-27): fora do dock pílula,
@@ -237,25 +238,47 @@ export default async function AccountPage() {
             <h2>{t("profile.pausedAndDropped")}</h2>
           </header>
           {pausedOrDropped.length ? (
-            <div className="profile-recent-list">
-              {pausedOrDropped.map((entry) => (
-                <Link href={`/anime/${entry.animeId}`} key={entry.id}>
-                  <strong>{entry.anime.title}</strong>
-                  <span className={statusColorClass(entry.status)}>{statusLabel(locale, entry.status)}</span>
-                  <small>
-                    {[
-                      entry.startedAt
-                        ? `${t("common.start")}: ${formatDatePtBr(entry.startedAt, locale)}`
-                        : null,
-                      entry.completedAt
-                        ? `${t("common.completion")}: ${formatDatePtBr(entry.completedAt, locale)}`
-                        : null,
-                    ]
-                      .filter(Boolean)
-                      .join(" · ") || t("profile.noDates")}
-                  </small>
-                </Link>
-              ))}
+            <div className="profile-activity-list">
+              {pausedOrDropped.map((entry) => {
+                const posterUrl = resolveAnimePosterUrl(entry.anime);
+                return (
+                  <Link
+                    href={`/anime/${entry.animeId}`}
+                    key={entry.id}
+                    className="profile-activity-card"
+                  >
+                    <span className="profile-activity-cover">
+                      {posterUrl ? (
+                        <Image src={posterUrl} alt="" fill sizes="56px" />
+                      ) : (
+                        <span aria-hidden="true">
+                          {entry.anime.title.slice(0, 1)}
+                        </span>
+                      )}
+                    </span>
+                    <span className="profile-activity-info">
+                      <b>{entry.anime.title}</b>
+                      <span
+                        className={`profile-activity-status ${statusColorClass(entry.status)}`}
+                      >
+                        {statusLabel(locale, entry.status)}
+                      </span>
+                      <small>
+                        {[
+                          entry.startedAt
+                            ? `${t("common.start")}: ${formatDatePtBr(entry.startedAt, locale)}`
+                            : null,
+                          entry.completedAt
+                            ? `${t("common.completion")}: ${formatDatePtBr(entry.completedAt, locale)}`
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ") || t("profile.noDates")}
+                      </small>
+                    </span>
+                  </Link>
+                );
+              })}
             </div>
           ) : (
             <p className="profile-empty">

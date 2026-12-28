@@ -21,6 +21,7 @@ import {
   type Translator,
 } from "@/lib/i18n";
 import { playUiSound } from "@/lib/ui-sounds";
+import { ratingToStars, starsToRating } from "@/lib/favorites";
 
 type Entry = {
   profileId: string;
@@ -56,25 +57,26 @@ function fromDateInputValue(value: string) {
   return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
-/** Nota digitada ("8,5" ou "8.5") -> número, null (sem nota) ou erro. */
+/** Estrelas digitadas ("4,5" ou "4.5") -> nota interna, null ou erro. */
 function parseRatingInput(t: Translator, value: string): number | null | string {
   const trimmed = value.trim();
   if (!trimmed) return null;
-  const rating = Number(trimmed.replace(",", "."));
+  const stars = Number(trimmed.replace(",", "."));
   if (
-    !Number.isFinite(rating) ||
-    rating < 0 ||
-    rating > 10 ||
-    Math.abs(rating * 10 - Math.round(rating * 10)) > 1e-9
+    !Number.isFinite(stars) ||
+    stars <= 0 ||
+    stars > 5 ||
+    Math.abs(stars * 2 - Math.round(stars * 2)) > 1e-9
   ) {
     return t("error.invalidRatingExample");
   }
-  return Math.round(rating * 10) / 10;
+  return starsToRating(stars);
 }
 
 function ratingToInput(rating: number | null, locale: Locale) {
   if (rating === null) return "";
-  return locale === "pt" ? String(rating).replace(".", ",") : String(rating);
+  const stars = ratingToStars(rating);
+  return locale === "pt" ? String(stars).replace(".", ",") : String(stars);
 }
 
 const API_ERROR_KEYS: Record<string, MessageKey> = {

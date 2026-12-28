@@ -174,7 +174,7 @@ export function AnimeDashboard({
           ? t("sheet.savedWithRating", {
               title: selected.title,
               status: statusLabel(locale, status),
-              rating: formatRating(locale, rating),
+              rating: formatRating(locale, ratingToStars(rating)),
             })
           : t("sheet.saved", { title: selected.title, status: statusLabel(locale, status) }),
       );
@@ -502,7 +502,7 @@ export function DiscoverSection({
           ? t("sheet.savedWithRating", {
               title: item.title,
               status: statusLabel(locale, status),
-              rating: formatRating(locale, rating),
+              rating: formatRating(locale, ratingToStars(rating)),
             })
           : t("sheet.saved", {
               title: item.title,

@@ -75,7 +75,7 @@ export default async function TmdbAnimePreview({
       ? [
           [
             "TMDB",
-            `${formatRating(locale, item.vote_average)}/10`,
+            formatRating(locale, item.vote_average),
           ] as [string, string],
         ]
       : []),

@@ -48,7 +48,7 @@ export async function ownedProfile(userId: string, _profileId?: unknown) {
   if (existing) return existing;
   try {
     return await prisma.profile.create({
-      data: { userId, name: "Minha página", color: "#c8100a" },
+      data: { userId, name: "Conta", color: "#c8100a" },
       select: { id: true },
     });
   } catch {

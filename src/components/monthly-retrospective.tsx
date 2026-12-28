@@ -9,6 +9,7 @@ import {
   Star,
 } from "lucide-react";
 import { resolveAnimePosterUrl } from "@/lib/tmdb-image";
+import { ratingToStars } from "@/lib/favorites";
 import {
   formatNumber,
   formatRating,
@@ -90,7 +91,7 @@ function PosterCard({
           t("common.noCover")
         )}
         {rating !== undefined ? (
-          <span className="dashboard-rating">★ {formatRating(locale, rating)}</span>
+          <span className="dashboard-rating">★ {formatRating(locale, ratingToStars(rating))}</span>
         ) : null}
       </span>
       <strong
@@ -154,7 +155,7 @@ export function MonthlyRetrospectiveView({
       label: t("retro.averageRating"),
       value:
         data.averageRating !== null
-          ? formatRating(locale, data.averageRating)
+          ? `${formatRating(locale, ratingToStars(data.averageRating))} ★`
           : "—",
       note: data.ratingsCount
         ? t(data.ratingsCount === 1 ? "retro.ratingsBasisOne" : "retro.ratingsBasis", { count: data.ratingsCount })

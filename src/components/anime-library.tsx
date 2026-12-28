@@ -25,6 +25,7 @@ import {
   type MessageKey,
 } from "@/lib/i18n";
 import { playUiSound } from "@/lib/ui-sounds";
+import { ratingToStars } from "@/lib/favorites";
 import { resolveActiveProfile } from "@/lib/active-profile-client";
 import { useToast } from "@/components/toast-provider";
 import {
@@ -607,7 +608,7 @@ export function AnimeLibrary({
               <option value="">{t("common.any")}</option>
               {[5, 6, 7, 8, 9].map((option) => (
                 <option key={option} value={option}>
-                  {t("library.orMore", { value: option })}
+                  {t("library.orMore", { value: formatRating(locale, ratingToStars(option)) })}
                 </option>
               ))}
             </select>
@@ -744,7 +745,7 @@ export function AnimeLibrary({
                           {" · "}
                           <Star size={12} aria-hidden className="shelf-star" />
                           <span className="sr-only">{t("common.rating")}: </span>
-                          {formatRating(locale, rating)}
+                          {formatRating(locale, ratingToStars(rating))}
                         </>
                       ) : null}
                       {isFavorite ? (

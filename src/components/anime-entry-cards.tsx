@@ -10,6 +10,7 @@ import {
   statusColorClass,
   type AnimeListStatusValue,
 } from "@/lib/anime-status";
+import { ratingToStars } from "@/lib/favorites";
 
 export type AnimeEntryCardData = {
   key: string;
@@ -103,7 +104,7 @@ export function AnimeEntryCards({
               {entry.rating !== null && (
                 <strong className="anime-entry-rating">
                   <Star size={15} fill="currentColor" />{" "}
-                  {formatRating(locale, entry.rating)}
+                  {formatRating(locale, ratingToStars(entry.rating))} / 5
                 </strong>
               )}
             </article>
