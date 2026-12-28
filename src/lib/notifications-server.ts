@@ -25,6 +25,11 @@ export async function buildNotifications(
   locale: Locale,
 ): Promise<HomeNotification[]> {
   const t = translator(locale);
+  const owner = await prisma.profile.findFirst({
+    where: profileWhere,
+    select: { dismissedNotificationKeys: true },
+  });
+  const dismissed = new Set(owner?.dismissedNotificationKeys ?? []);
   const rows = await prisma.animeListEntry.findMany({
     where: { profile: profileWhere },
     orderBy: { updatedAt: "desc" },
@@ -55,7 +60,7 @@ export async function buildNotifications(
     const { anime } = row;
     if (anime.nextAiringAt && anime.nextAiringAt > now) {
       notifications.push({
-        id: `airing-${anime.id}`,
+        id: `airing-${anime.id}-${anime.nextAiringAt.getTime()}`,
         kind: "airing",
         title: anime.title,
         detail: t("bell.nextEpisode", {
@@ -105,5 +110,5 @@ export async function buildNotifications(
     }
   }
 
-  return notifications.slice(0, 12);
+  return notifications.filter((item) => !dismissed.has(item.id)).slice(0, 12);
 }

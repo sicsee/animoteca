@@ -8,6 +8,7 @@
 
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { LoaderCircle, Trash2 } from "lucide-react";
+import "@/lib/crypto-random-uuid-polyfill";
 import { createAuthClient } from "@neon/auth/next";
 import { useLocale } from "@/components/locale-provider";
 

@@ -131,6 +131,7 @@ export default async function AccountPage() {
     <WorkspaceShell>
       <section className="profile-detail-page">
         <div
+          className="profile-banner"
           aria-hidden={!profile.bannerUrl}
           style={{
             position: "relative",

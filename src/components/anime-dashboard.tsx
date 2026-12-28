@@ -18,7 +18,7 @@ import {
 import { StatusSheet, type StatusSheetItem } from "@/components/status-sheet";
 import { useLocale } from "@/components/locale-provider";
 import { useToast } from "@/components/toast-provider";
-import type { AnimeListStatusValue } from "@/lib/anime-status";
+import { statusColorClass, type AnimeListStatusValue } from "@/lib/anime-status";
 import { ratingToStars } from "@/lib/favorites";
 import { formatRating, statusLabel } from "@/lib/i18n";
 
@@ -49,6 +49,10 @@ export type HomeHeroData = {
   durationMinutes: number | null;
   episodeCount: number | null;
   genre: string | null;
+  /** Status do usuário (só última adição; trending = null). */
+  status: AnimeListStatusValue | null;
+  /** Nota do usuário 0–10 (só última adição; exibida em estrelas). */
+  rating: number | null;
 };
 
 /** Card de descoberta do AniList (Em alta / Temporada atual). */
@@ -658,13 +662,44 @@ export function HomeHero({
   return (
     <section className="home-hero" aria-label={t("home.heroQuestion")}>
       {hero?.backdropUrl && (
-        <Image
-          src={hero.backdropUrl}
-          alt=""
-          fill
-          sizes="(max-width: 980px) 100vw, 980px"
-          priority
-        />
+        <span className="home-hero-art">
+          <Image
+            src={hero.backdropUrl}
+            alt=""
+            fill
+            sizes="(max-width: 1023px) 100vw, 700px"
+            priority
+          />
+          {/* Complemento desktop da arte (2026-12-28): faixa inferior
+              com título/status/nota/Abrir ficha. Oculto no mobile. */}
+          <span className="home-hero-art-overlay">
+            <span className="home-hero-art-info">
+              <b>{hero.title}</b>
+              <span className="home-hero-art-meta">
+                {hero.kind === "latest" && hero.status ? (
+                  <span className={`profile-activity-status ${statusColorClass(hero.status)}`}>
+                    {statusLabel(locale, hero.status)}
+                  </span>
+                ) : (
+                  <span className="home-hero-art-trending">{t("home.trending")}</span>
+                )}
+                {hero.kind === "latest" && hero.rating !== null ? (
+                  <span className="home-hero-art-stars" aria-label={t("stars.ratingOf", { n: formatRating(locale, ratingToStars(hero.rating)) })}>
+                    {[1,2,3,4,5].map((star) => (
+                      <Star key={star} size={15} aria-hidden className={ratingToStars(hero.rating!) >= star - 0.25 ? "is-on" : ""} fill={ratingToStars(hero.rating!) >= star - 0.25 ? "currentColor" : "none"} />
+                    ))}
+                    <b>{formatRating(locale, ratingToStars(hero.rating))}</b>
+                  </span>
+                ) : hero.averageScore !== null ? (
+                  <span className="home-hero-art-score">★ {formatRating(locale, hero.averageScore / 10)} AniList</span>
+                ) : null}
+              </span>
+            </span>
+            <Link href={hero.href} className="home-hero-art-open">
+              {t("home.openDetail")} <ArrowRight size={16} aria-hidden />
+            </Link>
+          </span>
+        </span>
       )}
       <span className="home-hero-shade" aria-hidden="true" />
       <div className="home-hero-copy">

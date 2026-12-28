@@ -92,6 +92,7 @@ export const ProfileScalarFieldEnum = {
   soundsEnabled: 'soundsEnabled',
   defaultAddStatus: 'defaultAddStatus',
   defaultLibrarySort: 'defaultLibrarySort',
+  dismissedNotificationKeys: 'dismissedNotificationKeys',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

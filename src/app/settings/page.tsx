@@ -22,15 +22,17 @@ export default async function SettingsPage() {
 
   return (
     <WorkspaceShell>
-      <section className="workspace-section" style={{ width: "min(100%, 1200px)" }}>
+      <section className="workspace-section settings-page">
         <p className="profile-kicker">{t("settings.kicker")}</p>
         <h1>{t("settings.title")}</h1>
         <p className="workspace-lead">
           {t("settings.lead", { name: active.profile.name })}
         </p>
-        <ProfileSettingsForm profile={active.profile} />
-        <SettingsForm profileId={active.profile.id} />
-        <AccountDeleteForm />
+        <div className="settings-grid">
+          <ProfileSettingsForm profile={active.profile} />
+          <SettingsForm profileId={active.profile.id} />
+          <AccountDeleteForm />
+        </div>
       </section>
     </WorkspaceShell>
   );

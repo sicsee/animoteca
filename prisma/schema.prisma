@@ -27,6 +27,10 @@ model Profile {
   soundsEnabled      Boolean         @default(false)
   defaultAddStatus   AnimeListStatus @default(WATCHLIST)
   defaultLibrarySort String          @default("recent")
+  // Chaves de notificações do sino já limpas pelo usuário
+  // (2026-12-28): a mesma novidade não volta; novidade nova
+  // (outra chave) aparece normalmente.
+  dismissedNotificationKeys String[] @default([])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   ratings   AnimeRating[]

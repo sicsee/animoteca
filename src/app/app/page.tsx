@@ -159,6 +159,11 @@ async function Dashboard() {
         durationMinutes: latest.anime.durationMinutes,
         episodeCount: latest.anime.episodeCount,
         genre: latest.anime.genres[0] ?? null,
+        status: latest.status,
+        rating:
+          latest.anime.ratings[0]?.rating != null
+            ? Number(latest.anime.ratings[0].rating)
+            : null,
       }
     : null;
 
@@ -274,6 +279,8 @@ async function TrendingHero({ profileName }: { profileName: string }) {
         durationMinutes: first.durationMinutes,
         episodeCount: first.episodeCount,
         genre: first.genres[0] ?? null,
+        status: null,
+        rating: null,
       }
     : null;
   return <HomeHero hero={hero} profileName={profileName} />;

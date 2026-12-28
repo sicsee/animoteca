@@ -135,7 +135,7 @@ export function AnimeHistory({
   const months = groupEvents(events, locale);
 
   return (
-    <div style={{ display: "grid", gap: 34, marginTop: 30 }}>
+    <div className="history-months" style={{ display: "grid", gap: 34, marginTop: 30 }}>
       {truncatedNote ? (
         <p className="catalog-state" role="note" style={{ textAlign: "left" }}>
           {truncatedNote}
@@ -159,7 +159,7 @@ export function AnimeHistory({
                 >
                   {day.label}
                 </h3>
-                <ol style={{ display: "grid", gap: 10, listStyle: "none", margin: 0, padding: 0 }}>
+                <ol className="history-events" style={{ display: "grid", gap: 10, listStyle: "none", margin: 0, padding: 0 }}>
                   {day.events.map((event) => {
                     const Icon = KIND_ICONS[event.kind];
                     const posterUrl = resolveAnimePosterUrl(event);

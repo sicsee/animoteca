@@ -68,6 +68,7 @@ export type ProfileCountAggregateOutputType = {
   soundsEnabled: number
   defaultAddStatus: number
   defaultLibrarySort: number
+  dismissedNotificationKeys: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -118,6 +119,7 @@ export type ProfileCountAggregateInputType = {
   soundsEnabled?: true
   defaultAddStatus?: true
   defaultLibrarySort?: true
+  dismissedNotificationKeys?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -207,6 +209,7 @@ export type ProfileGroupByOutputType = {
   soundsEnabled: boolean
   defaultAddStatus: $Enums.AnimeListStatus
   defaultLibrarySort: string
+  dismissedNotificationKeys: string[]
   createdAt: Date
   updatedAt: Date
   _count: ProfileCountAggregateOutputType | null
@@ -244,6 +247,7 @@ export type ProfileWhereInput = {
   soundsEnabled?: Prisma.BoolFilter<"Profile"> | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFilter<"Profile"> | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFilter<"Profile"> | string
+  dismissedNotificationKeys?: Prisma.StringNullableListFilter<"Profile">
   createdAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   ratings?: Prisma.AnimeRatingListRelationFilter
@@ -266,6 +270,7 @@ export type ProfileOrderByWithRelationInput = {
   soundsEnabled?: Prisma.SortOrder
   defaultAddStatus?: Prisma.SortOrder
   defaultLibrarySort?: Prisma.SortOrder
+  dismissedNotificationKeys?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   ratings?: Prisma.AnimeRatingOrderByRelationAggregateInput
@@ -291,6 +296,7 @@ export type ProfileWhereUniqueInput = Prisma.AtLeast<{
   soundsEnabled?: Prisma.BoolFilter<"Profile"> | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFilter<"Profile"> | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFilter<"Profile"> | string
+  dismissedNotificationKeys?: Prisma.StringNullableListFilter<"Profile">
   createdAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Profile"> | Date | string
   ratings?: Prisma.AnimeRatingListRelationFilter
@@ -313,6 +319,7 @@ export type ProfileOrderByWithAggregationInput = {
   soundsEnabled?: Prisma.SortOrder
   defaultAddStatus?: Prisma.SortOrder
   defaultLibrarySort?: Prisma.SortOrder
+  dismissedNotificationKeys?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ProfileCountOrderByAggregateInput
@@ -335,6 +342,7 @@ export type ProfileScalarWhereWithAggregatesInput = {
   soundsEnabled?: Prisma.BoolWithAggregatesFilter<"Profile"> | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusWithAggregatesFilter<"Profile"> | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringWithAggregatesFilter<"Profile"> | string
+  dismissedNotificationKeys?: Prisma.StringNullableListFilter<"Profile">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Profile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Profile"> | Date | string
 }
@@ -351,6 +359,7 @@ export type ProfileCreateInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
@@ -373,6 +382,7 @@ export type ProfileUncheckedCreateInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
@@ -395,6 +405,7 @@ export type ProfileUpdateInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
@@ -417,6 +428,7 @@ export type ProfileUncheckedUpdateInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
@@ -439,6 +451,7 @@ export type ProfileCreateManyInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -455,6 +468,7 @@ export type ProfileUpdateManyMutationInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -471,8 +485,17 @@ export type ProfileUncheckedUpdateManyInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type ProfileCountOrderByAggregateInput = {
@@ -487,6 +510,7 @@ export type ProfileCountOrderByAggregateInput = {
   soundsEnabled?: Prisma.SortOrder
   defaultAddStatus?: Prisma.SortOrder
   defaultLibrarySort?: Prisma.SortOrder
+  dismissedNotificationKeys?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -528,6 +552,10 @@ export type ProfileScalarRelationFilter = {
   isNot?: Prisma.ProfileWhereInput
 }
 
+export type ProfileCreatedismissedNotificationKeysInput = {
+  set: string[]
+}
+
 export type StringFieldUpdateOperationsInput = {
   set?: string
 }
@@ -542,6 +570,11 @@ export type BoolFieldUpdateOperationsInput = {
 
 export type EnumAnimeListStatusFieldUpdateOperationsInput = {
   set?: $Enums.AnimeListStatus
+}
+
+export type ProfileUpdatedismissedNotificationKeysInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -644,6 +677,7 @@ export type ProfileCreateWithoutListEntriesInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
@@ -665,6 +699,7 @@ export type ProfileUncheckedCreateWithoutListEntriesInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
@@ -702,6 +737,7 @@ export type ProfileUpdateWithoutListEntriesInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
@@ -723,6 +759,7 @@ export type ProfileUncheckedUpdateWithoutListEntriesInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
@@ -744,6 +781,7 @@ export type ProfileCreateWithoutTagsInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
@@ -765,6 +803,7 @@ export type ProfileUncheckedCreateWithoutTagsInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
@@ -802,6 +841,7 @@ export type ProfileUpdateWithoutTagsInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
@@ -823,6 +863,7 @@ export type ProfileUncheckedUpdateWithoutTagsInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
@@ -844,6 +885,7 @@ export type ProfileCreateWithoutSavedListsInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
@@ -865,6 +907,7 @@ export type ProfileUncheckedCreateWithoutSavedListsInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
@@ -902,6 +945,7 @@ export type ProfileUpdateWithoutSavedListsInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
@@ -923,6 +967,7 @@ export type ProfileUncheckedUpdateWithoutSavedListsInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
@@ -944,6 +989,7 @@ export type ProfileCreateWithoutRatingsInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   progress?: Prisma.EpisodeProgressCreateNestedManyWithoutProfileInput
@@ -965,6 +1011,7 @@ export type ProfileUncheckedCreateWithoutRatingsInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   progress?: Prisma.EpisodeProgressUncheckedCreateNestedManyWithoutProfileInput
@@ -1002,6 +1049,7 @@ export type ProfileUpdateWithoutRatingsInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   progress?: Prisma.EpisodeProgressUpdateManyWithoutProfileNestedInput
@@ -1023,6 +1071,7 @@ export type ProfileUncheckedUpdateWithoutRatingsInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   progress?: Prisma.EpisodeProgressUncheckedUpdateManyWithoutProfileNestedInput
@@ -1044,6 +1093,7 @@ export type ProfileCreateWithoutTop10Input = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
@@ -1065,6 +1115,7 @@ export type ProfileUncheckedCreateWithoutTop10Input = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
@@ -1102,6 +1153,7 @@ export type ProfileUpdateWithoutTop10Input = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
@@ -1123,6 +1175,7 @@ export type ProfileUncheckedUpdateWithoutTop10Input = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
@@ -1144,6 +1197,7 @@ export type ProfileCreateWithoutProgressInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingCreateNestedManyWithoutProfileInput
@@ -1165,6 +1219,7 @@ export type ProfileUncheckedCreateWithoutProgressInput = {
   soundsEnabled?: boolean
   defaultAddStatus?: $Enums.AnimeListStatus
   defaultLibrarySort?: string
+  dismissedNotificationKeys?: Prisma.ProfileCreatedismissedNotificationKeysInput | string[]
   createdAt?: Date | string
   updatedAt?: Date | string
   ratings?: Prisma.AnimeRatingUncheckedCreateNestedManyWithoutProfileInput
@@ -1202,6 +1257,7 @@ export type ProfileUpdateWithoutProgressInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUpdateManyWithoutProfileNestedInput
@@ -1223,6 +1279,7 @@ export type ProfileUncheckedUpdateWithoutProgressInput = {
   soundsEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultAddStatus?: Prisma.EnumAnimeListStatusFieldUpdateOperationsInput | $Enums.AnimeListStatus
   defaultLibrarySort?: Prisma.StringFieldUpdateOperationsInput | string
+  dismissedNotificationKeys?: Prisma.ProfileUpdatedismissedNotificationKeysInput | string[]
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ratings?: Prisma.AnimeRatingUncheckedUpdateManyWithoutProfileNestedInput
@@ -1320,6 +1377,7 @@ export type ProfileSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   soundsEnabled?: boolean
   defaultAddStatus?: boolean
   defaultLibrarySort?: boolean
+  dismissedNotificationKeys?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   ratings?: boolean | Prisma.Profile$ratingsArgs<ExtArgs>
@@ -1343,6 +1401,7 @@ export type ProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   soundsEnabled?: boolean
   defaultAddStatus?: boolean
   defaultLibrarySort?: boolean
+  dismissedNotificationKeys?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profile"]>
@@ -1359,6 +1418,7 @@ export type ProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   soundsEnabled?: boolean
   defaultAddStatus?: boolean
   defaultLibrarySort?: boolean
+  dismissedNotificationKeys?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["profile"]>
@@ -1375,11 +1435,12 @@ export type ProfileSelectScalar = {
   soundsEnabled?: boolean
   defaultAddStatus?: boolean
   defaultLibrarySort?: boolean
+  dismissedNotificationKeys?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "avatarUrl" | "bio" | "bannerUrl" | "color" | "locale" | "soundsEnabled" | "defaultAddStatus" | "defaultLibrarySort" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
+export type ProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "avatarUrl" | "bio" | "bannerUrl" | "color" | "locale" | "soundsEnabled" | "defaultAddStatus" | "defaultLibrarySort" | "dismissedNotificationKeys" | "createdAt" | "updatedAt", ExtArgs["result"]["profile"]>
 export type ProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ratings?: boolean | Prisma.Profile$ratingsArgs<ExtArgs>
   progress?: boolean | Prisma.Profile$progressArgs<ExtArgs>
@@ -1414,6 +1475,7 @@ export type $ProfilePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     soundsEnabled: boolean
     defaultAddStatus: $Enums.AnimeListStatus
     defaultLibrarySort: string
+    dismissedNotificationKeys: string[]
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["profile"]>
@@ -1856,6 +1918,7 @@ export interface ProfileFieldRefs {
   readonly soundsEnabled: Prisma.FieldRef<"Profile", 'Boolean'>
   readonly defaultAddStatus: Prisma.FieldRef<"Profile", 'AnimeListStatus'>
   readonly defaultLibrarySort: Prisma.FieldRef<"Profile", 'String'>
+  readonly dismissedNotificationKeys: Prisma.FieldRef<"Profile", 'String[]'>
   readonly createdAt: Prisma.FieldRef<"Profile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Profile", 'DateTime'>
 }

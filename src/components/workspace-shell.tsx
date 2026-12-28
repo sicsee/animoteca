@@ -35,6 +35,8 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [notifications, setNotifications] = useState<ShellNotification[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
+  const [clearingBell, setClearingBell] = useState(false);
+  const [bellClearError, setBellClearError] = useState(false);
 
   useEffect(() => {
     // Tracker: perfil ativo vem do cookie/servidor (ou do aparelho,
@@ -67,6 +69,25 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(timer);
   }, []);
 
+
+  async function clearNotifications() {
+    if (!notifications.length || clearingBell) return;
+    setClearingBell(true);
+    setBellClearError(false);
+    try {
+      const response = await fetch("/api/notifications", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: notifications.map((item) => item.id) }),
+      });
+      if (!response.ok) throw new Error("clear failed");
+      setNotifications([]);
+    } catch {
+      setBellClearError(true);
+    } finally {
+      setClearingBell(false);
+    }
+  }
 
   const items: NavItem[] = [
     { href: "/app", labelKey: "nav.home", icon: Home, match: (path) => path === "/app" },
@@ -193,6 +214,20 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                 <X size={20} aria-hidden />
               </button>
             </div>
+            {notifications.length > 0 && (
+              <button
+                type="button"
+                className="home-bell-clear"
+                onClick={() => void clearNotifications()}
+                disabled={clearingBell}
+                aria-busy={clearingBell}
+              >
+                {clearingBell ? t("bell.clearing") : t("bell.clear")}
+              </button>
+            )}
+            {bellClearError && (
+              <p className="home-bell-clear-error" role="alert">{t("bell.clearError")}</p>
+            )}
             {notifications.length ? (
               <div className="home-list">
                 {notifications.map((item) => (
