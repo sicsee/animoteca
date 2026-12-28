@@ -144,16 +144,23 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     { label: "Um número", ok: /\d/.test(passwordValue) },
   ];
 
-  async function goToVerify(email: string) {
-    // Dispara o código/link de confirmação e encerra a sessão que o
-    // cadastro abriu: conta nova só entra depois de confirmar.
-    try {
-      await authClient.sendVerificationEmail({
-        email,
-        callbackURL: `${window.location.origin}/auth/verify?email=${encodeURIComponent(email)}`,
-      });
-    } catch {
-      // A tela de confirmação tem reenvio; não travar o fluxo aqui.
+  async function goToVerify(email: string, options: { sendCode: boolean }) {
+    // Um disparo só por cadastro: com "Verify at Sign-up" ligado no
+    // console, a Neon já envia o código automaticamente no sign-up.
+    // Reenviar aqui gerava um segundo e-mail com código diferente
+    // (visto em produção em 2026-12-28). O envio explícito fica só
+    // para o login de conta ainda não confirmada, em que nenhum
+    // código novo foi disparado. A tela de confirmação tem reenvio
+    // manual com cooldown se o e-mail não chegar.
+    if (options.sendCode) {
+      try {
+        await authClient.sendVerificationEmail({
+          email,
+          callbackURL: `${window.location.origin}/auth/verify?email=${encodeURIComponent(email)}`,
+        });
+      } catch {
+        // A tela de confirmação tem reenvio; não travar o fluxo aqui.
+      }
     }
     try {
       await authClient.signOut();
@@ -199,7 +206,12 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
 
     try {
       if (isSignUp) {
-        const { data, error } = await authClient.signUp.email({ email, password, name });
+        const { data, error } = await authClient.signUp.email({
+          email,
+          password,
+          name,
+          callbackURL: `${window.location.origin}/auth/verify?email=${encodeURIComponent(email)}`,
+        });
         if (error) {
           const mapped = mapAuthError(error, true);
           if (mapped.field) {
@@ -216,7 +228,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
           router.refresh();
           return;
         }
-        await goToVerify(email);
+        await goToVerify(email, { sendCode: false });
         return;
       }
 
@@ -224,7 +236,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
       if (error) {
         const mapped = mapAuthError(error, false);
         if (mapped.unverified) {
-          await goToVerify(email);
+          await goToVerify(email, { sendCode: true });
           return;
         }
         if (mapped.field) {
@@ -236,7 +248,7 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
         return;
       }
       if (needsEmailConfirmation(data?.user)) {
-        await goToVerify(email);
+        await goToVerify(email, { sendCode: true });
         return;
       }
       setMessage({ type: "success", text: "Login feito! Redirecionando…" });
@@ -245,7 +257,8 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
     } catch (err) {
       const mapped = mapAuthError(err, isSignUp);
       if (mapped.unverified) {
-        await goToVerify(email);
+        // No cadastro a Neon já disparou; só o login pede código novo.
+        await goToVerify(email, { sendCode: !isSignUp });
         return;
       }
       if (mapped.field) {
