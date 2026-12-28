@@ -2137,3 +2137,27 @@ html, body { max-width: 100%; overflow-x: clip; }
 @media (max-width: 760px) {
   .anime-detail-body { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Ficha mobile 2026-12-28: sem estouro horizontal ----------
+   Culpado: chip de metadados longo (gêneros/tags) como flex item com
+   min-width automático empurrava a coluna do grid e a página inteira
+   ficava mais larga que a viewport (banner na metade esquerda). */
+.anime-detail-page { width: min(100%, 1200px); max-width: 100%; overflow-x: clip; }
+.anime-detail-hero { width: 100%; max-width: 100%; }
+.anime-detail-summary { width: 100%; min-width: 0; max-width: 100%; }
+.anime-detail-heading { flex: 1 1 0; min-width: 0; max-width: 100%; }
+.anime-detail-body, .anime-detail-body > *, .anime-overview,
+.anime-detail-entries, .anime-detail-editor { min-width: 0; max-width: 100%; }
+.anime-detail-meta { min-width: 0; max-width: 100%; }
+.anime-detail-meta span {
+  flex: 0 1 auto; min-width: 0; max-width: 100%;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.anime-detail-meta span strong { flex: none; }
+.anime-overview p, .anime-entry-copy, .anime-entry-copy p { overflow-wrap: anywhere; }
+.detail-related-row { min-width: 0; max-width: 100%; overflow-x: auto; }
+@media (max-width: 760px) {
+  .anime-detail-body { grid-template-columns: minmax(0, 1fr); }
+  .anime-detail-hero { padding-left: var(--page-gutter); padding-right: var(--page-gutter); }
+  .anime-detail-poster { width: 96px; }
+}

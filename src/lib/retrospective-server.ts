@@ -3,7 +3,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 
 /**
- * Retrospectiva mensal do perfil ativo, sem compartilhamento: só a
+ * Retrospectiva mensal da sua biblioteca, sem compartilhamento: só a
  * página. Versão A "só status" (2026-12-27): nada de episódio,
  * progresso ou tempo estimado.
  *
@@ -12,7 +12,6 @@ import { prisma } from "@/lib/db";
  * - Notas/favoritos: AnimeRating.updatedAt no mês (não há createdAt;
  *   é "avaliação atualizada no mês", como no histórico).
  * - Gêneros: contagem por título distinto concluído no mês.
- * - Tags pessoais: AnimeEntryTag das entradas concluídas no mês.
  * - Dias com atividade: dias de conclusão ou de avaliação no mês.
  *
  * O mês é o mês civil em America/Sao_Paulo (mesmo fuso do histórico),
@@ -39,7 +38,6 @@ export type MonthlyRetrospective = {
   bestRated: (RetrospectiveAnimeRef & { rating: number }) | null;
   favorites: RetrospectiveAnimeRef[];
   topGenres: Array<{ genre: string; titles: number }>;
-  topTags: Array<{ id: string; name: string; color: string | null; titles: number }>;
   activeDays: number;
   previous: {
     year: number;
@@ -132,7 +130,6 @@ type MonthMetrics = {
   bestRated: MonthlyRetrospective["bestRated"];
   favorites: RetrospectiveAnimeRef[];
   topGenres: MonthlyRetrospective["topGenres"];
-  topTags: MonthlyRetrospective["topTags"];
   activeDays: number;
 };
 
@@ -144,7 +141,7 @@ async function loadMonthMetrics(
   const { start, end } = monthRange(year, month);
   const inMonth = { gte: start, lt: end };
 
-  const [completedEntries, ratingRows, favoriteRows, entryTags] =
+  const [completedEntries, ratingRows, favoriteRows] =
     await Promise.all([
       prisma.animeListEntry.findMany({
         where: { profileId, status: "COMPLETED", completedAt: inMonth },
@@ -160,14 +157,6 @@ async function loadMonthMetrics(
         where: { profileId, isFavorite: true, updatedAt: inMonth },
         orderBy: { updatedAt: "desc" },
         select: { anime: { select: animeSelect } },
-      }),
-      prisma.animeEntryTag.findMany({
-        where: {
-          entry: { profileId, status: "COMPLETED", completedAt: inMonth },
-        },
-        select: {
-          tag: { select: { id: true, name: true, color: true } },
-        },
       }),
     ]);
 
@@ -210,19 +199,6 @@ async function loadMonthMetrics(
     .sort((a, b) => b.titles - a.titles || a.genre.localeCompare(b.genre))
     .slice(0, 6);
 
-  const tagCounts = new Map<
-    string,
-    { id: string; name: string; color: string | null; titles: number }
-  >();
-  for (const row of entryTags) {
-    const current = tagCounts.get(row.tag.id);
-    if (current) current.titles += 1;
-    else tagCounts.set(row.tag.id, { ...row.tag, titles: 1 });
-  }
-  const topTags = [...tagCounts.values()]
-    .sort((a, b) => b.titles - a.titles || a.name.localeCompare(b.name))
-    .slice(0, 8);
-
   return {
     completed,
     ratingsCount: ratingValues.length,
@@ -245,7 +221,6 @@ async function loadMonthMetrics(
       coverImageUrl: row.anime.coverImageUrl,
     })),
     topGenres,
-    topTags,
     activeDays: activeDayKeys.size,
   };
 }

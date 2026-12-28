@@ -442,61 +442,6 @@ export function MonthlyRetrospectiveView({
               </section>
             ) : null}
 
-            <section>
-              <h3 style={{ fontSize: 15, fontWeight: 600 }}>{t("retro.tagsTitle")}</h3>
-              {data.topTags.length ? (
-                <ul
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 8,
-                    listStyle: "none",
-                    margin: "16px 0 0",
-                    padding: 0,
-                  }}
-                >
-                  {data.topTags.map((tag) => (
-                    <li
-                      key={tag.id}
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: 7,
-                        padding: "6px 11px",
-                        borderRadius: 999,
-                        border: "1px solid var(--line-strong)",
-                        fontSize: 12,
-                      }}
-                    >
-                      <span
-                        aria-hidden
-                        style={{
-                          width: 9,
-                          height: 9,
-                          borderRadius: "50%",
-                          background: tag.color ?? "var(--ink-dim)",
-                        }}
-                      />
-                      {tag.name}
-                      <span style={{ color: "var(--ink-dim)", fontSize: 11 }}>
-                        {t(tag.titles === 1 ? "retro.titlesOne" : "retro.titles", { count: tag.titles })}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p
-                  style={{
-                    marginTop: 12,
-                    color: "var(--ink-muted)",
-                    fontSize: 12,
-                    lineHeight: 1.6,
-                  }}
-                >
-                  {t("retro.tagsEmpty")}
-                </p>
-              )}
-            </section>
           </div>
 
           {data.completed.length ? (

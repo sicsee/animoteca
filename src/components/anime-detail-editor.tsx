@@ -6,7 +6,6 @@ import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast-provider";
 import { RatingStars } from "@/components/rating-stars";
-import { AnimeEntryTags } from "@/components/anime-entry-tags";
 import { StatusChips } from "@/components/status-sheet";
 import {
   isAnimeListStatus,
@@ -18,10 +17,8 @@ import {
   translate,
   type Locale,
   type MessageKey,
-  type Translator,
 } from "@/lib/i18n";
 import { playUiSound } from "@/lib/ui-sounds";
-import { ratingToStars, starsToRating } from "@/lib/favorites";
 
 type Entry = {
   profileId: string;
@@ -29,55 +26,11 @@ type Entry = {
   rating: number | null;
   review: string;
   isFavorite: boolean;
-  startedAt?: string | null;
-  completedAt?: string | null;
 };
 
 type Profile = { id: string; name: string; color: string; avatarUrl: string | null };
 
 const REVIEW_MAX_LENGTH = 2000;
-
-/** ISO do servidor -> valor de <input type="date"> no fuso de São Paulo. */
-function toDateInputValue(value: string | null | undefined) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-CA", {
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    timeZone: "America/Sao_Paulo",
-  }).format(date);
-}
-
-/** Valor do input -> ISO (meio-dia local, para o dia não virar no fuso) ou null para limpar. */
-function fromDateInputValue(value: string) {
-  if (!value) return null;
-  const date = new Date(`${value}T12:00:00`);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
-
-/** Estrelas digitadas ("4,5" ou "4.5") -> nota interna, null ou erro. */
-function parseRatingInput(t: Translator, value: string): number | null | string {
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-  const stars = Number(trimmed.replace(",", "."));
-  if (
-    !Number.isFinite(stars) ||
-    stars <= 0 ||
-    stars > 5 ||
-    Math.abs(stars * 2 - Math.round(stars * 2)) > 1e-9
-  ) {
-    return t("error.invalidRatingExample");
-  }
-  return starsToRating(stars);
-}
-
-function ratingToInput(rating: number | null, locale: Locale) {
-  if (rating === null) return "";
-  const stars = ratingToStars(rating);
-  return locale === "pt" ? String(stars).replace(".", ",") : String(stars);
-}
 
 const API_ERROR_KEYS: Record<string, MessageKey> = {
   UNAUTHENTICATED: "error.sessionExpiredSave",
@@ -86,8 +39,6 @@ const API_ERROR_KEYS: Record<string, MessageKey> = {
   INVALID_INPUT: "error.invalidInput",
   INVALID_STATUS: "error.invalidStatus",
   INVALID_RATING: "error.invalidRating",
-  INVALID_DATE: "error.invalidDate",
-  INVALID_DATE_RANGE: "error.invalidDateRange",
 };
 
 function apiErrorMessage(data: unknown, fallback: string, locale: Locale) {
@@ -144,16 +95,8 @@ export function AnimeDetailEditor({
   );
   const [status, setStatus] = useState<AnimeListStatusValue>("WATCHLIST");
   const [rating, setRating] = useState<number | null>(null);
-  const [ratingInput, setRatingInput] = useState("");
   const [review, setReview] = useState("");
   const [isFavorite, setFavorite] = useState(false);
-  const [startedAt, setStartedAt] = useState("");
-  const [completedAt, setCompletedAt] = useState("");
-  // Datas como vieram do servidor: só enviamos o campo quando ele muda,
-  // para o servidor preencher automaticamente ao trocar de status e para
-  // limpar (null) apenas quando a pessoa apaga uma data existente.
-  const [initialStartedAt, setInitialStartedAt] = useState("");
-  const [initialCompletedAt, setInitialCompletedAt] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -164,23 +107,13 @@ export function AnimeDetailEditor({
       if (entry) {
         setStatus(entry.status);
         setRating(entry.rating);
-        setRatingInput(ratingToInput(entry.rating, locale));
         setReview(entry.review);
         setFavorite(entry.isFavorite);
-        setStartedAt(toDateInputValue(entry.startedAt));
-        setCompletedAt(toDateInputValue(entry.completedAt));
-        setInitialStartedAt(toDateInputValue(entry.startedAt));
-        setInitialCompletedAt(toDateInputValue(entry.completedAt));
       } else {
         setStatus("WATCHLIST");
         setRating(null);
-        setRatingInput("");
         setReview("");
         setFavorite(false);
-        setStartedAt("");
-        setCompletedAt("");
-        setInitialStartedAt("");
-        setInitialCompletedAt("");
       }
     },
     [entries, locale],
@@ -214,21 +147,9 @@ export function AnimeDetailEditor({
       fail(t("editor.selectProfile"));
       return;
     }
-    const parsedRating = parseRatingInput(t, ratingInput);
-    if (typeof parsedRating === "string") {
-      fail(parsedRating);
-      return;
-    }
+    const parsedRating = rating;
     if (review.length > REVIEW_MAX_LENGTH) {
       fail(t("error.invalidReview", { max: REVIEW_MAX_LENGTH }));
-      return;
-    }
-    if (startedAt && completedAt && completedAt < startedAt) {
-      fail(t("error.invalidDateRange"));
-      return;
-    }
-    if (completedAt && status !== "COMPLETED") {
-      fail(t("editor.completionNeedsCompleted"));
       return;
     }
     setSaving(true);
@@ -248,10 +169,6 @@ export function AnimeDetailEditor({
             ...(parsedRating !== null ? { rating: parsedRating } : {}),
             ...(review.trim() ? { review: review.trim() } : {}),
             ...(isFavorite ? { isFavorite: true } : {}),
-            ...(startedAt ? { startedAt: fromDateInputValue(startedAt) } : {}),
-            ...(completedAt
-              ? { completedAt: fromDateInputValue(completedAt) }
-              : {}),
           }),
         });
         const data = await response.json().catch(() => null);
@@ -262,7 +179,7 @@ export function AnimeDetailEditor({
           data && typeof data === "object" && typeof data.anime?.id === "string"
             ? data.anime.id
             : null;
-        // Já estava na lista deste perfil: o POST preserva o registro,
+        // Já estava na sua biblioteca: o POST preserva o registro,
         // então aplica o status marcado com um PUT (sem apagar nota/
         // review que a pessoa não mexeu neste sheet).
         const outcome = Array.isArray(data?.entries)
@@ -280,10 +197,6 @@ export function AnimeDetailEditor({
               ...(parsedRating !== null ? { rating: parsedRating } : {}),
               ...(review.trim() ? { review: review.trim() } : {}),
               ...(isFavorite ? { isFavorite: true } : {}),
-              ...(startedAt ? { startedAt: fromDateInputValue(startedAt) } : {}),
-              ...(completedAt
-                ? { completedAt: fromDateInputValue(completedAt) }
-                : {}),
             }),
           });
           if (!put.ok) {
@@ -312,12 +225,6 @@ export function AnimeDetailEditor({
           rating: parsedRating,
           review,
           isFavorite,
-          ...(startedAt !== initialStartedAt
-            ? { startedAt: fromDateInputValue(startedAt) }
-            : {}),
-          ...(completedAt !== initialCompletedAt
-            ? { completedAt: fromDateInputValue(completedAt) }
-            : {}),
         }),
       });
       const data = await response.json().catch(() => null);
@@ -326,28 +233,14 @@ export function AnimeDetailEditor({
           apiErrorMessage(data, t("editor.saveError"), locale),
         );
       }
-      // Reflete as datas/status que o servidor resolveu, quando a API retorna o entry.
+      // Reflete o status que o servidor resolveu, quando a API retorna o entry.
       const saved = (
         data && typeof data === "object" && "entry" in data
           ? (data as { entry?: unknown }).entry
           : data
-      ) as
-        | { status?: unknown; startedAt?: string | null; completedAt?: string | null }
-        | null;
-      if (
-        saved &&
-        typeof saved === "object" &&
-        ("status" in saved || "startedAt" in saved || "completedAt" in saved)
-      ) {
-        if (isAnimeListStatus(saved.status)) setStatus(saved.status);
-        if ("startedAt" in saved) {
-          setStartedAt(toDateInputValue(saved.startedAt));
-          setInitialStartedAt(toDateInputValue(saved.startedAt));
-        }
-        if ("completedAt" in saved) {
-          setCompletedAt(toDateInputValue(saved.completedAt));
-          setInitialCompletedAt(toDateInputValue(saved.completedAt));
-        }
+      ) as { status?: unknown } | null;
+      if (saved && typeof saved === "object" && isAnimeListStatus(saved.status)) {
+        setStatus(saved.status);
       }
       const savedRating =
         data && typeof data === "object" && "rating" in data
@@ -361,7 +254,6 @@ export function AnimeDetailEditor({
         };
         if ("rating" in record) {
           setRating(record.rating ?? null);
-          setRatingInput(ratingToInput(record.rating ?? null, locale));
         }
         if (typeof record.review === "string") setReview(record.review);
         if (typeof record.isFavorite === "boolean") setFavorite(record.isFavorite);
@@ -432,53 +324,18 @@ export function AnimeDetailEditor({
           label={t("editor.status")}
           onChange={(value) => {
             setStatus(value);
-            if (value !== "COMPLETED") setCompletedAt("");
           }}
         />
       </div>
-      <label>
-        {t("editor.startDate")}
-        <input
-          type="date"
-          value={startedAt}
-          onChange={(event) => setStartedAt(event.target.value)}
-        />
-      </label>
-      <label>
-        {t("editor.completionDate")}
-        <input
-          type="date"
-          value={completedAt}
-          onChange={(event) => setCompletedAt(event.target.value)}
-        />
-      </label>
-      <p className="anime-entry-empty">
-        {t("editor.datesHint")}
-      </p>
       <div className="anime-star-rating">
         <span>{t("editor.yourRating")}</span>
         <RatingStars
           value={rating}
           onChange={(value) => {
             setRating(value);
-            setRatingInput(ratingToInput(value, locale));
           }}
           size="lg"
         />
-        <label>
-          {t("editor.exactRating")}
-          <input
-            value={ratingInput}
-            onChange={(event) => {
-              setRatingInput(event.target.value);
-              const parsed = parseRatingInput(t, event.target.value);
-              if (typeof parsed !== "string") setRating(parsed);
-            }}
-            inputMode="decimal"
-            placeholder={t("editor.ratingPlaceholder")}
-            aria-label={t("editor.exactRatingLabel")}
-          />
-        </label>
       </div>
       <label>
         {t("editor.review")}
@@ -501,14 +358,6 @@ export function AnimeDetailEditor({
         />{" "}
         {t("editor.markFavorite")}
       </label>
-      {animeId ? (
-        <AnimeEntryTags
-          animeId={animeId}
-          profileId={profileId}
-          hasEntry={hasEntry}
-          disabled={saving}
-        />
-      ) : null}
       {error && <p role="alert">{error}</p>}
       <Button type="submit" disabled={saving || !profileId}>
         <Save size={16} />{" "}

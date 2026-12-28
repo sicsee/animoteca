@@ -30,9 +30,7 @@ import { resolveActiveProfile } from "@/lib/active-profile-client";
 import { useToast } from "@/components/toast-provider";
 import {
   isLibrarySortKey,
-  TAG_DEFAULT_COLOR,
   type LibrarySortKey,
-  type ProfileTagSummary,
 } from "@/lib/profile-tags";
 
 type Entry = {
@@ -42,8 +40,6 @@ type Entry = {
   completedAt?: string | null;
   createdAt?: string;
   updatedAt: string;
-  /** Tags pessoais do perfil aplicadas à entrada (Fase 4). */
-  tags?: ProfileTagSummary[];
   anime: {
     id: string;
     title: string;
@@ -162,9 +158,6 @@ export function AnimeLibrary({
   const [favoritesOnly, setFavoritesOnly] = useState(
     () => paramValue(searchParams, "favoritos") === "1",
   );
-  // Filtro por tag pessoal: parâmetro `tag` guarda o ID da tag (estável
-  // mesmo se a tag for renomeada; o nome normalizado mudaria no rename).
-  const [tag, setTag] = useState(() => paramValue(searchParams, "tag"));
   const sortFromUrl = paramValue(searchParams, "ordem");
   const [sort, setSort] = useState<SortKey>(() =>
     isLibrarySortKey(sortFromUrl)
@@ -259,18 +252,17 @@ export function AnimeLibrary({
     if (format) params.set("formato", format);
     if (minRating) params.set("nota", minRating);
     if (favoritesOnly) params.set("favoritos", "1");
-    if (tag) params.set("tag", tag);
     if (sort !== defaultSort) params.set("ordem", sort);
     const next = params.toString() ? `${pathname}?${params}` : pathname;
     if (next !== `${window.location.pathname}${window.location.search}`) {
       window.history.replaceState(null, "", next);
     }
-  }, [status, query, genre, year, format, minRating, favoritesOnly, tag, sort, pathname, defaultStatus, defaultSort]);
+  }, [status, query, genre, year, format, minRating, favoritesOnly, sort, pathname, defaultStatus, defaultSort]);
 
   // Qualquer mudança de filtro/ordenação volta para a primeira página.
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [status, query, genre, year, format, minRating, favoritesOnly, tag, sort]);
+  }, [status, query, genre, year, format, minRating, favoritesOnly, sort]);
 
   const genreOptions = useMemo(
     () =>
@@ -290,30 +282,13 @@ export function AnimeLibrary({
     () => [...new Set(entries.map(entryFormat))].sort(),
     [entries],
   );
-  // Tags pessoais em uso na biblioteca, com a contagem de títulos de cada
-  // uma (todos os status), para o seletor de filtro.
-  const tagOptions = useMemo(() => {
-    const byId = new Map<string, ProfileTagSummary & { count: number }>();
-    for (const item of entries) {
-      for (const itemTag of item.tags ?? []) {
-        const current = byId.get(itemTag.id);
-        if (current) current.count += 1;
-        else byId.set(itemTag.id, { ...itemTag, count: 1 });
-      }
-    }
-    return [...byId.values()].sort((a, b) =>
-      a.name.localeCompare(b.name, intlLocale(locale)),
-    );
-  }, [entries, locale]);
-
   // Filtros vindos da URL que não existem mais nos entries são limpos.
   useEffect(() => {
     if (!entries.length) return;
     if (genre && !genreOptions.includes(genre)) setGenre("");
     if (year && !yearOptions.includes(Number(year))) setYear("");
     if (format && !formatOptions.includes(format)) setFormat("");
-    if (tag && !tagOptions.some((option) => option.id === tag)) setTag("");
-  }, [entries, genre, year, format, tag, genreOptions, yearOptions, formatOptions, tagOptions]);
+  }, [entries, genre, year, format, genreOptions, yearOptions, formatOptions]);
 
   /** Entries após todos os filtros, exceto o de status (base das contagens das abas). */
   const filteredWithoutStatus = useMemo(() => {
@@ -342,12 +317,9 @@ export function AnimeLibrary({
         if (rating === null || rating < min) return false;
       }
       if (favoritesOnly && !item.anime.ratings[0]?.isFavorite) return false;
-      // Tag entra aqui (antes das contagens das abas), então os números
-      // das abas já respeitam o filtro de tag.
-      if (tag && !(item.tags ?? []).some((itemTag) => itemTag.id === tag)) return false;
       return true;
     });
-  }, [entries, query, genre, year, format, minRating, favoritesOnly, tag]);
+  }, [entries, query, genre, year, format, minRating, favoritesOnly]);
 
   // Contagens das abas respeitam os demais filtros (só ignoram o status),
   // para o número da aba bater com o que aparece ao clicar nela.
@@ -404,7 +376,7 @@ export function AnimeLibrary({
 
   const paged = visible.slice(0, visibleCount);
   const hasActiveFilters = Boolean(
-    query.trim() || genre || year || format || minRating || favoritesOnly || tag,
+    query.trim() || genre || year || format || minRating || favoritesOnly,
   );
 
   function clearFilters() {
@@ -415,7 +387,6 @@ export function AnimeLibrary({
     setFormat("");
     setMinRating("");
     setFavoritesOnly(false);
-    setTag("");
   }
 
   async function remove(item: Entry) {
@@ -450,7 +421,7 @@ export function AnimeLibrary({
     return true;
   }
 
-  const extraFilterCount = [genre, year, format, minRating, tag].filter(Boolean).length + (favoritesOnly ? 1 : 0);
+  const extraFilterCount = [genre, year, format, minRating].filter(Boolean).length + (favoritesOnly ? 1 : 0);
 
   const tabs: Array<{ key: StatusFilter; label: string }> = [
     { key: "ALL", label: t("common.all") },
@@ -613,22 +584,6 @@ export function AnimeLibrary({
               ))}
             </select>
           </label>
-          <label className="library-sort">
-            {t("library.myTag")}
-            <select
-              value={tag}
-              onChange={(event) => setTag(event.target.value)}
-              aria-label={t("library.filterByTag")}
-              style={selectStyle}
-            >
-              <option value="">{t("common.allF")}</option>
-              {tagOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name} ({option.count})
-                </option>
-              ))}
-            </select>
-          </label>
           <label className="library-favorites-toggle">
             <input
               type="checkbox"
@@ -773,31 +728,11 @@ export function AnimeLibrary({
                         {startedAt ? <><br />{t("common.start")}: {startedAt}</> : null}
                         {completedAt ? <><br />{t("common.completion")}: {completedAt}</> : null}
                       </p>
-                      {item.tags?.length ? (
-                        <span className="shelf-tags">
-                          {item.tags.map((itemTag) => {
-                            const color = itemTag.color ?? TAG_DEFAULT_COLOR;
-                            return (
-                              <button
-                                key={itemTag.id}
-                                type="button"
-                                className="shelf-tag"
-                                onClick={() => setTag(itemTag.id)}
-                                aria-label={t("library.filterByTagName", { name: itemTag.name })}
-                                style={{ borderColor: color, background: `${color}2e` }}
-                              >
-                                <span aria-hidden style={{ background: color }} />
-                                {itemTag.name}
-                              </button>
-                            );
-                          })}
-                        </span>
-                      ) : null}
                       <Link href={`/anime/${item.anime.id}`} className="shelf-actions-link">
                         {t("dashboard.openAnime")}
                       </Link>
                       {/* Remover com confirmação: apaga o registro, a
-                          nota e o Top 10 deste perfil, sem desfazer. */}
+                          nota e o Top 10 da sua biblioteca, sem desfazer. */}
                       <div className="shelf-remove-zone">
                         {confirmingRemove ? (
                           <>
