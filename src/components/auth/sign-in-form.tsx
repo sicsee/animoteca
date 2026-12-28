@@ -100,10 +100,20 @@ function mapAuthError(raw: unknown, isSignUp: boolean): MappedAuthError {
 
 type Mode = "sign-in" | "sign-up";
 
-export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) {
+export function SignInForm({
+  initialMode = "sign-in",
+  passwordReset = false,
+}: {
+  initialMode?: Mode;
+  passwordReset?: boolean;
+}) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
-  const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(null);
+  const [message, setMessage] = useState<{ type: "error" | "success"; text: string } | null>(
+    passwordReset
+      ? { type: "success", text: "Senha redefinida! Entre com a senha nova." }
+      : null,
+  );
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -461,7 +471,15 @@ export function SignInForm({ initialMode = "sign-in" }: { initialMode?: Mode }) 
           </Button>
         </form>
 
-        <p className="auth-switch">
+        {!isSignUp ? (
+          <p className="auth-switch">
+            <Link href="/auth/forgot-password" className="text-link-btn">
+              Esqueci minha senha
+            </Link>
+          </p>
+        ) : null}
+
+        <p className={isSignUp ? "auth-switch" : "auth-switch auth-switch-secondary"}>
           {copy.switchText}{" "}
           <Link
             href={copy.switchMode === "sign-in" ? "/auth/sign-in" : "/auth/sign-up"}

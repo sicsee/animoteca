@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   description: "Entre na sua conta do Animoteca para acessar sua coleção de animes.",
 };
 
-export default function SignInPage() {
-  return <SignInForm initialMode="sign-in" />;
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ "senha-redefinida"?: string }>;
+}) {
+  const params = await searchParams;
+  return <SignInForm initialMode="sign-in" passwordReset={params["senha-redefinida"] === "1"} />;
 }
